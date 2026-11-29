@@ -1,35 +1,45 @@
-import { useMemo, useState } from 'react'
-import { ArrowUpRight, Search } from 'lucide-react'
-import { catalogFor, itemLabel, spellLabel, type Edition } from './catalog'
-import { displaySource, isUnofficial, normalizeName, reference } from './reference'
+import { Fragment, useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { DetailButton } from './detail-dialog'
+import { catalogFor, isLegacyItemAlias, itemLabel, spellLabel, type Edition } from './catalog'
+import { categoryLabel, displaySource, isUnofficial, normalizeName, reference, subclassKey } from './reference'
+import { RuleText, type RuleKind } from './rule-display'
 
 const sections = [
   ['spells','Заклинания'],['classes','Классы'],['subclasses','Подклассы'],['species','Происхождение'],
   ['backgrounds','Предыстории'],['feats','Черты'],['items','Снаряжение'],
 ] as const
 type Section=typeof sections[number][0]
-type Card={id:string; name:string; ru:string; url:string; source?:string; sourceGroup?:string; classes?:string[]; level?:number; note?:string; extra?:boolean}
+type CardNote={text:string; kind?:RuleKind}
+type Card={id:string; name:string; ru:string; url:string; source?:string; sourceGroup?:string; classes?:string[]; level?:number; notes?:CardNote[]; extra?:boolean}
 
 function browse(edition:Edition,section:Section):Card[] {
   const ref=reference[edition]
   if(section==='spells'){
     const catalog=catalogFor(edition,'all')
-    return catalog.spells.map(spell=>({...spell,ru:spellLabel(spell),url:spell.url??'',note:spell.level===0?'Заговор':spell.level+' уровень',
+    return catalog.spells.map(spell=>({...spell,ru:spellLabel(spell),url:spell.url??'',notes:[{text:spell.level===0?'Заговор':spell.level+' уровень',kind:'magic'}],
       extra:!!spell.url&&(/\/homebrew\//.test(spell.url)||isUnofficial({...spell,ru:spellLabel(spell),url:spell.url}))}))
   }
   if(section==='items'){
-    return catalogFor(edition,'all').items.map(item=>({...item,ru:itemLabel(item),url:item.url??'',note:[item.rarity,item.attunement?'Настройка':undefined,item.cost].filter(Boolean).join(' · '),extra:/\/homebrew\//.test(item.url??'')}))
+    return catalogFor(edition,'all').items.filter(item=>!isLegacyItemAlias(edition,item.id)).map(item=>({...item,ru:itemLabel(item),url:item.url??'',
+      notes:[item.rarity,item.attunement?'Настройка':undefined,item.cost].filter(Boolean).map(value=>({text:String(value),kind:'condition'})),
+      extra:isUnofficial({...item,ru:itemLabel(item),url:item.url??''})}))
   }
   if(section==='classes'){
     const listed=catalogFor(edition,'all').classes
     const extras=ref.classes.filter(entry=>!listed.some(cls=>cls.id===entry.id))
     return [...listed.map(cls=>({id:cls.id,name:cls.id,ru:cls.name,url:ref.classes.find(entry=>entry.id===cls.id)?.url??(edition==='2024'?'https://next.dnd.su/class/'+cls.id:'https://dnd.su/class/'),
-      source:ref.classes.find(entry=>entry.id===cls.id)?.source??(edition==='2024'?'PH24':'PH14'),note:'Кость хитов 1к'+cls.hp})),...extras.map(entry=>({...entry,extra:isUnofficial(entry)}))]
+      source:ref.classes.find(entry=>entry.id===cls.id)?.source??(edition==='2024'?'PH24':'PH14'),notes:[{text:'Кость хитов 1к'+cls.hp,kind:'magic' as const}],extra:!!ref.classes.find(entry=>entry.id===cls.id&&isUnofficial(entry))})),...extras.map(entry=>({...entry,notes:[{text:'Только справочник'}],extra:isUnofficial(entry)}))]
   }
-  return ref[section].map(entry=>({...entry,extra:isUnofficial(entry),note:'classId' in entry?catalogFor(edition,'official').classes.find(cls=>cls.id===entry.classId)?.name??entry.classId:entry.category}))
+  return ref[section].map(entry=>{
+    if(!('classId' in entry))return {...entry,extra:isUnofficial(entry),notes:entry.category?[{text:categoryLabel(entry.category),kind:'stat'}]:undefined}
+    const available=catalogFor(edition,'all').classes.find(cls=>cls.id===entry.classId)
+    const className=available?.name??ref.classes.find(cls=>cls.id===entry.classId)?.ru??entry.classId
+    return {...entry,extra:isUnofficial(entry),notes:[{text:available?className:className+' · Только справочник'}]}
+  })
 }
 export function ReferenceBrowser({initialEdition}:{initialEdition:Edition}) {
-  const [edition,setEdition]=useState(initialEdition)
+  const [edition]=useState<Edition>(initialEdition==='2024'?initialEdition:'2024')
   const [section,setSection]=useState<Section>('spells')
   const [query,setQuery]=useState('')
   const [source,setSource]=useState('')
@@ -47,7 +57,7 @@ export function ReferenceBrowser({initialEdition}:{initialEdition:Edition}) {
   },[available,source,query,cls,level])
   const reset=()=>{setSource('');setClass('');setLevel('');setLimit(24)}
   return <div className="reference-browser">
-    <div className="segmented reference-editions">{(['2014','2024'] as const).map(year=><button key={year} type="button" aria-pressed={year===edition} onClick={()=>{setEdition(year);reset()}}>D&D {year}</button>)}</div>
+    <div className="segmented reference-editions"><button type="button" aria-pressed={false} disabled title="Временно недоступно">D&D 2014</button><button type="button" aria-pressed>D&D 2024</button></div>
     <div className="segmented reference-tabs" aria-label="Раздел справочника">{sections.map(([id,name])=><button key={id} type="button" aria-pressed={id===section} onClick={()=>{setSection(id);reset()}}>{name}</button>)}</div>
     <label className="search-field"><Search size={16}/><input autoFocus aria-label="Поиск по справочнику" placeholder="Название по-русски или по-английски" value={query} onChange={event=>{setQuery(event.target.value);setLimit(24)}}/></label>
     <div className="reference-filters">
@@ -61,8 +71,9 @@ export function ReferenceBrowser({initialEdition}:{initialEdition:Edition}) {
     <p className="field-note" aria-live="polite">Найдено · {all.length.toLocaleString('ru')}</p>
     <div className="reference-list">
       {all.slice(0,limit).map(card=><div key={card.id+card.url} className="reference-row">
-        <div><strong>{card.ru}</strong><span>{[card.note,card.ru===card.name?undefined:card.name,displaySource(card)].filter(Boolean).join(' · ')}</span></div>
-        {card.url&&<a href={card.url} target="_blank" rel="noreferrer" aria-label={card.ru+' на dnd.su'}>dnd.su <ArrowUpRight size={14}/></a>}
+        <div><strong><RuleText text={card.ru}/></strong><span>{card.notes?.map(({text,kind},index)=><Fragment key={index}><RuleText text={text} kind={kind}/>{' · '}</Fragment>)}
+          {[card.ru===card.name?undefined:card.name,displaySource(card)].filter(Boolean).join(' · ')}</span></div>
+        <DetailButton edition={edition} name={card.ru} entry={{section,id:section==='subclasses'?subclassKey(card.id,card.url):card.id}} url={card.url} source={displaySource(card)}/>
       </div>)}
       {all.length===0&&<p className="muted">Ничего не найдено.</p>}
     </div>

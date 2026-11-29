@@ -1,0 +1,3023 @@
+{
+  "mind-sliver": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "1 раунд",
+    "attackRoll": false
+  },
+  "toll-the-dead": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная",
+    "attackRoll": false
+  },
+  "thunderclap": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "C",
+    "duration": "Мгновенная",
+    "attackRoll": false
+  },
+  "alustriels-mooncloak": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (лунный камень стоимостью не менее 50 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "compelled-duel": {
+    "casting": "Бонусное действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "conjure-barrage": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (Рукопашное или Дальнобойное оружие стоимостью не менее 1 ММ)",
+    "duration": "Мгновенная"
+  },
+  "conjure-volley": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (Рукопашное или Дальнобойное оружие стоимостью не менее 1 ММ)",
+    "duration": "Мгновенная"
+  },
+  "yolandes-regal-presence": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (миниатюрная тиара)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "beast-sense": {
+    "casting": "Действие или Ритуал",
+    "range": "Касание",
+    "components": "C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "cordon-of-arrows": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (декоративная тесьма)",
+    "duration": "8 часов"
+  },
+  "elemental-weapon": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "grasping-vine": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "hail-of-thorns": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по существу атакой Дальнобойным оружием",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "lightning-arrow": {
+    "casting": "Бонусное действие, которое вы совершаете немедленно после попадания или промаха дальнобойной атакой с использованием оружия",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "steel-wind-strike": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "C, М (Рукопашное оружие стоимостью не менее 1 СМ)",
+    "duration": "Мгновенная"
+  },
+  "summon-beast": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (перо, пучок меха и рыбий хвост внутри позолоченного жёлудя стоимостью не менее 200 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-elemental": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (воздух, камешек, пепел и вода внутри флакона с золотой инкрустацией стоимостью не менее 400 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-fey": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (позолоченный цветок стоимостью не менее 300 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "swift-quiver": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (Колчан стоимостью не менее 1 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "arcane-gate": {
+    "casting": "Действие",
+    "range": "500 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "arcane-vigor": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "armor-of-agathys": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (осколок синего стекла)",
+    "duration": "1 час"
+  },
+  "arms-of-hadar": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "aura-of-purity": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "aura-of-vitality": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "banishing-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "blade-ward": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "blinding-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "circle-of-power": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "cloud-of-daggers": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (осколок стекла)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "crown-of-madness": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "crusaders-mantle": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "destructive-wave": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "feign-death": {
+    "casting": "Действие или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (щепотка кладбищенской земли)",
+    "duration": "1 час"
+  },
+  "fount-of-moonlight": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "friends": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "C, М (немного грима)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "hunger-of-hadar": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (маринованное щупальце)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "jallarzis-storm-of-radiance": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (щепоть фосфора)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "power-word-fortify": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "staggering-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "summon-aberration": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (заспиртованные щупальце и глазное яблоко в сосуде с платиновой инкрустацией стоимостью не менее 400 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-celestial": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (реликварий стоимостью не менее 500 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-construct": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (шкатулка стоимостью не менее 400 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-fiend": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (окровавленный фиал стоимостью не менее 600 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "summon-undead": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (позолоченный череп стоимостью не менее 300 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "synaptic-static": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "tashas-bubbling-cauldron": {
+    "casting": "Действие",
+    "range": "5 футов",
+    "components": "В, C, М (позолоченный черпак стоимостью не менее 500 ЗМ)",
+    "duration": "10 минут"
+  },
+  "telepathy": {
+    "casting": "Действие",
+    "range": "Неограниченная",
+    "components": "В, C, М (пара переплетённых колец из серебра)",
+    "duration": "24 часов"
+  },
+  "thorn-whip": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (стебель шипастого растения)",
+    "duration": "Мгновенная",
+    "dealsDamage": true,
+    "attackRoll": true
+  },
+  "thunderous-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "witch-bolt": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (ветка, поражённая молнией)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "word-of-radiance": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, М (предмет с изображением солнечных лучей)",
+    "duration": "Мгновенная",
+    "dealsDamage": true,
+    "attackRoll": false
+  },
+  "wrathful-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "backlash": {
+    "casting": "Реакция, совершаемая вами, когда вы получаете урон",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "blade-of-disaster": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "cacophonic-shield": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-constructs": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (латунная шестерня)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "death-armor": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (оникс стоимостью не менее 50 ЗМ, расходуемый заклинанием)",
+    "duration": "1 час"
+  },
+  "deryans-helpful-homunculi": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (толчёные самоцветы стоимостью не менее 100 ЗМ, расходуемые заклинанием, а также один набор Ремесленных инструментов, которыми вы владеете)",
+    "duration": "8 часов"
+  },
+  "dirge": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "doomtide": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (сажа и сушёный угорь)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "elminsters-effulgent-spheres": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (опал стоимостью не менее 1000 ЗМ)",
+    "duration": "1 час"
+  },
+  "elminsters-elusion": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "holy-star-of-mystra": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "laerals-silver-lance": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (серебряная заколка стоимостью не менее 250 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "simbuls-synostodweomer": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "spellfire-flare": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "songals-elemental-suffusion": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (жемчужина стоимостью не менее 100 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "spellfire-storm": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "sylune-s-viper": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (клык змеи)",
+    "duration": "1 час"
+  },
+  "wardaway": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (миниатюрная глиняная рука)",
+    "duration": "Мгновенная"
+  },
+  "homunculus-servant": {
+    "casting": "1 час или Ритуал",
+    "range": "10 футов",
+    "components": "В, C, М (самоцвет стоимостью не менее 100 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "catnap": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "C, М (щепотка песка)",
+    "duration": "10 минут"
+  },
+  "enervation": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "negative-energy-flood": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, М (сломанная кость и квадратик чёрного шёлка)",
+    "duration": "Мгновенная"
+  },
+  "power-word-pain": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "illusory-dragon": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "invulnerability": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (кусочек адамантина стоимостью не менее 500 ЗМ, расходуемый заклинанием)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "wither-and-bloom": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (увядшая виноградная лоза, свернутая петлёй)",
+    "duration": "Мгновенная"
+  },
+  "aura-of-evasion": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "battle-familiar": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "В, C, М (бриллиант стоимостью не менее 25 ЗМ)",
+    "duration": "1 час"
+  },
+  "detonate": {
+    "casting": "Действие",
+    "range": "500 футов",
+    "components": "В, C, М (трут)",
+    "duration": "Мгновенная"
+  },
+  "disruptive-tune": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "distorted-distance": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 10 минут"
+  },
+  "dueling-ground": {
+    "casting": "10 минут или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (шёлковый флаг стоимостью не менее 100 ЗМ)",
+    "duration": "1 час"
+  },
+  "entrancing-mirrors": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (осколок зеркала)",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "festering-blast": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "fractured-awareness": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "grave-ground": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (горсть могильной земли)",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "hindsight": {
+    "casting": "10 минут",
+    "range": "500 футов",
+    "components": "В, C, М (крошечные песочные часы стоимостью не менее 500 ЗМ, расходуемые заклинанием)",
+    "duration": "Концентрация, до 1 часа"
+  },
+  "inflict-doubt": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "iron-body": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (алмазная пыль стоимостью не менее 250 ЗМ, расходуемая заклинанием)",
+    "duration": "Концентрация, до 1 часа"
+  },
+  "lightning-ring": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (кусочек меха и стеклянное кольцо)",
+    "duration": "Концентрация, до 10 минут"
+  },
+  "moment-of-prescience": {
+    "casting": "Реакция, совершаемая вами, когда вы проваливаете Тест к20 или когда существо попадает по вам броском атаки",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "mordenkainens-lucubration": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "reweave-fate": {
+    "casting": "Реакция, совершаемая вами, когда видимое вами в пределах 60 футов от вас существо проваливает Тест к20",
+    "range": "60 футов",
+    "components": "C",
+    "duration": "Мгновенная"
+  },
+  "spirit-lantern": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (чёрный фонарь)",
+    "duration": "10 минут"
+  },
+  "transfix": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "uncertain-footing": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (искажающая линза)",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "vision-of-elapsing-eons": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "wail-of-the-banshee": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "waves-of-exhaustion": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (кусочек вяленого мяса)",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "zone-of-amicability": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "summon-dinosaur": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (полированная чешуйка стоимостью не менее 600 ЗМ)",
+    "duration": "Концентрация, до 1 часа"
+  },
+  "summon-plant": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (травы стоимостью не менее 500 ЗМ)",
+    "duration": "Концентрация, до 1 часа"
+  },
+  "bonestorm": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "chains-of-ice": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "death-and-decay": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "death-grip": {
+    "casting": "Бонусное действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "frostscythe": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "leeching-strike": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "remorseless-winter": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "rune-strike": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "scourge-strike": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "vampiric-blood": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, до 10 минут"
+  },
+  "combustion": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "flurry": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "frost-nova": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "mass-polymorph": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (кокон гусеницы)",
+    "duration": "Концентрация, до 1 часа"
+  },
+  "explosive-trap": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "freezing-trap": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "serpent-sting": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели оружием",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "consecration": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "find-steed-world-of-warcraft": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "divine-shield": {
+    "casting": "Реакция, совершаемая вами, когда вы получаете урон",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 раунд"
+  },
+  "guided-prayer": {
+    "casting": "Реакция, совершаемая вами, когда вы становитесь Окровавлены или когда вы получаете урон, будучи Окровавлены",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "apotheosis": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "holy-nova": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "prayer-of-mending": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (щепотка серебряного порошка)",
+    "duration": "1 минута"
+  },
+  "psychic-horror": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "shadow-word-pain": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "void-eruption": {
+    "casting": "Бонусное действие",
+    "range": "120 футов",
+    "components": "В",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "curse-of-agony": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "hand-of-guldan": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "rain-of-fire": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "feral-prowl": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "innervate": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "moonfire": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "1 раунд"
+  },
+  "regrowth": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "roar-of-ursoc": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 раунд"
+  },
+  "starfall": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (щепотка звёздной пыли)",
+    "duration": "1 раунд"
+  },
+  "azure-strike": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "1 раунд"
+  },
+  "azure-sweep": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "blistering-scales": {
+    "casting": "Бонусное действие",
+    "range": "30 футов",
+    "components": "В, C, М (драконья чешуйка)",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "breath-of-eons": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "dream-breath": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "dream-flight": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "ebon-might": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "emberstorm": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "emerald-blossom": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "eruption": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "lay-waste": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "living-flame": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "rescue": {
+    "casting": "Бонусное действие",
+    "range": "120 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "shattering-star": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "time-dilation": {
+    "casting": "Реакция, совершаемая вами в ответ на то, что вы или видимое вами в пределах 60 футов от вас существо получаете урон",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "upheaval": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "tranquility": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, до 1 минуты"
+  },
+  "tree-of-life": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "wrath": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная",
+    "dealsDamage": true,
+    "attackRoll": true
+  },
+  "arcane-pulse": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 раунд",
+    "dealsDamage": true,
+    "attackRoll": false
+  },
+  "entropic-embrace": {
+    "casting": "Реакция, совершаемая вами, когда на Тесте к20 с Преимуществом или Помехой у вас выпадает одинаковый результат на обоих кубах",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "hunters-mark": {
+    "casting": "Бонусное действие",
+    "range": "90 футов",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "command": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "commune": {
+    "casting": "1 минута или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (благовония)",
+    "duration": "1 минута"
+  },
+  "commune-with-nature": {
+    "casting": "1 минута или Ритуал",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "comprehend-languages": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (щепотка сажи и соли)",
+    "duration": "1 час"
+  },
+  "compulsion": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "cone-of-cold": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (маленький кристаллический или стеклянный конус)",
+    "duration": "Мгновенная"
+  },
+  "confusion": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (три ореховые скорлупки)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "conjure-animals": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-celestial": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-elemental": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-fey": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-minor-elementals": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "conjure-woodland-beings": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "greater-restoration": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (алмазная пыль стоимостью не менее 100 ЗМ, расходуемая заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "contact-other-plane": {
+    "casting": "1 минута или Ритуал",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "contagion": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "7 дней"
+  },
+  "contingency": {
+    "casting": "10 минут",
+    "range": "На себя",
+    "components": "В, C, М (инкрустированная драгоценными камнями изображающая вас статуэтка стоимостью не менее 1500 ЗМ)",
+    "duration": "10 дней"
+  },
+  "continual-flame": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (порошок рубина стоимостью не менее 50 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "control-water": {
+    "casting": "Действие",
+    "range": "300 футов",
+    "components": "В, C, М (смесь воды и пыли)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "control-weather": {
+    "casting": "10 минут",
+    "range": "На себя",
+    "components": "В, C, М (горящее благовоние)",
+    "duration": "Концентрация, вплоть до 8 часов"
+  },
+  "counterspell": {
+    "casting": "Реакция когда вы видите в пределах 60 футов от вас существо, сотворяющее заклинание с Вербальным, Соматическим или Материальным компонентами",
+    "range": "60 футов",
+    "components": "C",
+    "duration": "Мгновенная"
+  },
+  "create-food-and-water": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "divine-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "heroism": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "ice-storm": {
+    "casting": "Действие",
+    "range": "300 футов",
+    "components": "В, C, М (варежка)",
+    "duration": "Мгновенная"
+  },
+  "tree-stride": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "protection-from-evil-and-good": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (фляга Святой воды стоимостью не менее 25 ЗМ, расходуемая заклинанием)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "protection-from-energy": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "legend-lore": {
+    "casting": "10 минут",
+    "range": "На себя",
+    "components": "В, C, М (благовония стоимостью не менее 250 ЗМ, расходуемые заклинанием, и четыре пластинки из слоновой кости стоимостью не менее 50 ЗМ каждая)",
+    "duration": "Мгновенная"
+  },
+  "banishment": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (пентакль)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "stoneskin": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (алмазная пыль стоимостью не менее 100 ЗМ, расходуемая заклинанием)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "moonbeam": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (листок луносемянника)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "beacon-of-hope": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "magic-weapon": {
+    "casting": "Бонусное действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "guidance": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "scrying": {
+    "casting": "10 минут",
+    "range": "На себя",
+    "components": "В, C, М (фокусировка стоимостью не менее 1000 ЗМ, как хрустальный шар, зеркало или полная водой купель)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "guiding-bolt": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "1 раунд"
+  },
+  "flame-strike": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (щепоть серы)",
+    "duration": "Мгновенная"
+  },
+  "find-steed": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "zone-of-truth": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "ensnaring-strike": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по существу оружием",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "aid": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (полоска белой ткани)",
+    "duration": "8 часов"
+  },
+  "bane": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (капля крови)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "dimension-door": {
+    "casting": "Действие",
+    "range": "500 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "dispel-magic": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "speak-with-animals": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "plant-growth": {
+    "casting": "Действие (Буйный рост) или 8 часов (Удобрение)",
+    "range": "150 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "sacred-flame": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "freedom-of-movement": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (кожаный ремешок)",
+    "duration": "1 час"
+  },
+  "guardian-of-faith": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "8 часов"
+  },
+  "misty-step": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "enhance-ability": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (мех или перо)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "hold-monster": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (ровный кусочек железа)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "hold-person": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (ровный кусочек железа)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "haste": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (стружка корня лакрицы)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "shield-of-faith": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В, C, М (свиток с молитвой)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "alarm": {
+    "casting": "1 минута или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (колокольчик и серебряная проволочка)",
+    "duration": "8 часов"
+  },
+  "animal-friendship": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (кусочек пищи)",
+    "duration": "24 часа"
+  },
+  "animal-messenger": {
+    "casting": "Действие или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (кусочек пищи)",
+    "duration": "24 часа"
+  },
+  "barkskin": {
+    "casting": "Бонусное действие",
+    "range": "Касание",
+    "components": "В, C, М (пригоршня коры)",
+    "duration": "1 час"
+  },
+  "cure-wounds": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "darkvision": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (сушёная морковка)",
+    "duration": "8 часов"
+  },
+  "daylight": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "detect-magic": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "detect-poison-and-disease": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (лист тиса)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "dominate-beast": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "entangle": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "find-traps": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "fog-cloud": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "goodberry": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (веточка омелы)",
+    "duration": "24 часа"
+  },
+  "gust-of-wind": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (фасолина)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "jump": {
+    "casting": "Бонусное действие",
+    "range": "Касание",
+    "components": "В, C, М (задняя лапка кузнечика)",
+    "duration": "1 минута"
+  },
+  "lesser-restoration": {
+    "casting": "Бонусное действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "locate-animals-or-plants": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (кусочек меха ищейки)",
+    "duration": "Мгновенная"
+  },
+  "locate-creature": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (кусочек меха ищейки)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "locate-object": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (раздвоенная веточка)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "longstrider": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (щепоть грязи)",
+    "duration": "1 час"
+  },
+  "meld-into-stone": {
+    "casting": "Действие или Ритуал",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "8 часов"
+  },
+  "nondetection": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (щепоть алмазной пыли стоимостью не менее 25 ЗМ, расходуемая заклинанием)",
+    "duration": "8 часов"
+  },
+  "pass-without-trace": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (пепел омелы)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "protection-from-poison": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "revivify": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (бриллиант стоимостью не менее 300 ЗМ, расходуемый заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "silence": {
+    "casting": "Действие или Ритуал",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "speak-with-plants": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "spike-growth": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (семь шипов растения)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "water-breathing": {
+    "casting": "Действие или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (тростинка)",
+    "duration": "24 часа"
+  },
+  "water-walk": {
+    "casting": "Действие или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (кусочек пробки)",
+    "duration": "1 час"
+  },
+  "wind-wall": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (веер и перо)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "acid-splash": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "alter-self": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "animal-shapes": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "24 часов"
+  },
+  "animate-dead": {
+    "casting": "1 минута",
+    "range": "10 футов",
+    "components": "В, C, М (капля крови, кусочек плоти и щепотка костной пыли)",
+    "duration": "Мгновенная"
+  },
+  "animate-objects": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "antilife-shell": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "antimagic-field": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (железные опилки)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "antipathy-sympathy": {
+    "casting": "1 час",
+    "range": "60 футов",
+    "components": "В, C, М (смесь уксуса и мёда)",
+    "duration": "10 дней"
+  },
+  "arcane-eye": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (немного меха летучей мыши)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "arcane-lock": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (золотая пыль стоимостью не менее 25 ЗМ, расходуемая заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "astral-projection": {
+    "casting": "1 час",
+    "range": "10 футов",
+    "components": "В, C, М (по одному гиацинту стоимостью не менее 1000 ЗМ и по одному слитку серебра стоимостью не менее 100 ЗМ на каждую цель; все компоненты расходуются заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "augury": {
+    "casting": "1 минута или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (палочки, кости, карты или иные специальным образом размеченные предметы для гадания стоимостью не менее 25 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "aura-of-life": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "awaken": {
+    "casting": "8 часов",
+    "range": "Касание",
+    "components": "В, C, М (агат стоимостью не менее 1 000 ЗМ, расходуемый заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "befuddlement": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (кольцо для ключей без ключей)",
+    "duration": "Мгновенная"
+  },
+  "bestow-curse": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "arcane-hand": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (яичная скорлупа и перчатка)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "blade-barrier": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "bless": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (Священный символ стоимостью не менее 5 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "blight": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "blindness-deafness": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "blink": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "blur": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "burning-hands": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "call-lightning": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "calm-emotions": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "chain-lightning": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (три серебряных булавки)",
+    "duration": "Мгновенная"
+  },
+  "charm-monster": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "charm-person": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "chill-touch": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "chromatic-orb": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (бриллиант стоимостью не менее 50 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "circle-of-death": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (порошок толчёной чёрной жемчужины стоимостью не менее 500 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "clairvoyance": {
+    "casting": "10 минут",
+    "range": "1 миля",
+    "components": "В, C, М (фокусировка стоимостью не менее 100 ЗМ: либо украшенный камнями рог для подслушивания, либо стеклянный глаз для подсматривания)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "clone": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (бриллиант стоимостью не менее 1000 ЗМ, расходуемый заклинанием, а также герметично закрываемый сосуд стоимостью не менее 2000 ЗМ, достаточно большой, чтобы вместить клонируемое существо)",
+    "duration": "Мгновенная"
+  },
+  "cloudkill": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "color-spray": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (щепоть цветного песка)",
+    "duration": "Мгновенная"
+  },
+  "create-undead": {
+    "casting": "1 минута",
+    "range": "10 футов",
+    "components": "В, C, М (по одному чёрному ониксу стоимостью не менее 150 ЗМ на каждый труп)",
+    "duration": "Мгновенная"
+  },
+  "create-or-destroy-water": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (смесь воды и песка)",
+    "duration": "Мгновенная"
+  },
+  "creation": {
+    "casting": "1 минута",
+    "range": "30 футов",
+    "components": "В, C, М (кисточка)",
+    "duration": "Особая"
+  },
+  "dancing-lights": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (кусочек фосфора)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "darkness": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, М (мех летучей мыши и кусок угля)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "death-ward": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "8 часов"
+  },
+  "delayed-blast-fireball": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (шарик из гуано летучей мыши и серы)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "demiplane": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "C",
+    "duration": "1 час"
+  },
+  "detect-evil-and-good": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "detect-thoughts": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (1 медная монета)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "disguise-self": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "disintegrate": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (магнит и пыль)",
+    "duration": "Мгновенная"
+  },
+  "dispel-evil-and-good": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (порошок серебра и железа)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "dissonant-whispers": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "divination": {
+    "casting": "Действие или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (благовония стоимостью не менее 25 ЗМ, расходуемые заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "divine-favor": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "divine-word": {
+    "casting": "Бонусное действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "dominate-monster": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "dominate-person": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "dragons-breath": {
+    "casting": "Бонусное действие",
+    "range": "Касание",
+    "components": "В, C, М (острый перец)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "instant-summons": {
+    "casting": "1 минута или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (сапфир стоимостью не менее 1000 ЗМ)",
+    "duration": "Пока не рассеяно"
+  },
+  "dream": {
+    "casting": "1 минута",
+    "range": "Особая",
+    "components": "В, C, М (пригоршня песка)",
+    "duration": "8 часов"
+  },
+  "druidcraft": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "earthquake": {
+    "casting": "Действие",
+    "range": "500 футов",
+    "components": "В, C, М (крошка камня)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "eldritch-blast": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "elementalism": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "enlarge-reduce": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (щепотка толченого железа)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "enthrall": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "etherealness": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "вплоть До 8 часов"
+  },
+  "black-tentacles": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (щупальце)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "expeditious-retreat": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "eyebite": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "fabricate": {
+    "casting": "10 минут",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "faerie-fire": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "false-life": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (капля спиртного)",
+    "duration": "Мгновенная"
+  },
+  "fear": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (белое перо)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "feather-fall": {
+    "casting": "Реакция, совершаемая вами, когда вы или видимое вами в пределах 60 футов от вас существо падаете",
+    "range": "60 футов",
+    "components": "В, М (небольшое перо или кусочек пуха)",
+    "duration": "1 минута"
+  },
+  "find-familiar": {
+    "casting": "1 час или Ритуал",
+    "range": "10 футов",
+    "components": "В, C, М (горящие благовония стоимостью не менее 10 ЗМ, расходуемые заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "find-the-path": {
+    "casting": "1 минута",
+    "range": "На себя",
+    "components": "В, C, М (набор инструментов для гадания — как карты или руны — стоимостью не менее 100 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 дня"
+  },
+  "finger-of-death": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "fire-bolt": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "fire-shield": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (кусочек фосфора или светлячок)",
+    "duration": "10 минут"
+  },
+  "fire-storm": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "fireball": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (комок из гуано летучей мыши и серы)",
+    "duration": "Мгновенная"
+  },
+  "flame-blade": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (лист сумаха)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "flaming-sphere": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (восковый шарик)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "flesh-to-stone": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (перо куролиска)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "fly": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (перо)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "forbiddance": {
+    "casting": "10 минут или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (порошок рубина стоимостью не менее 1000 ЗМ)",
+    "duration": "1 день"
+  },
+  "forcecage": {
+    "casting": "Действие",
+    "range": "100 футов",
+    "components": "В, C, М (порошок рубина стоимостью не менее 1500 ЗМ, расходуемый заклинанием)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "foresight": {
+    "casting": "1 минута",
+    "range": "Касание",
+    "components": "В, C, М (перо колибри)",
+    "duration": "8 часов"
+  },
+  "gaseous-form": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (кусок газовой ткани)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "gate": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (бриллиант стоимостью не менее 5000 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "geas": {
+    "casting": "1 минута",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "30 дней"
+  },
+  "gentle-repose": {
+    "casting": "Действие или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (2 Медные монеты, расходуемые заклинанием)",
+    "duration": "10 дней"
+  },
+  "giant-insect": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "glibness": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 час"
+  },
+  "globe-of-invulnerability": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (стеклянная бусина)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "glyph-of-warding": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (порошок алмаза стоимостью не менее 200 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно или не сработает"
+  },
+  "grease": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (кусочек свиной шкурки или сливочного масла)",
+    "duration": "1 минута"
+  },
+  "greater-invisibility": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "guards-and-wards": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (серебряный жезл стоимостью не менее 10 ЗМ)",
+    "duration": "24 часов"
+  },
+  "hallow": {
+    "casting": "24 часа",
+    "range": "Касание",
+    "components": "В, C, М (благовония стоимостью не менее 1 000 ЗМ, расходуемые заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "hallucinatory-terrain": {
+    "casting": "10 минут",
+    "range": "300 футов",
+    "components": "В, C, М (гриб)",
+    "duration": "24 часа"
+  },
+  "harm": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "heal": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "healing-word": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "heat-metal": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (кусок железа и пламя)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "hellish-rebuke": {
+    "casting": "Реакция, совершаемая вами в ответ на получаемый урон от видимого вами существа, находящегося в пределах 60 футах от вас",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "heroes-feast": {
+    "casting": "10 минут",
+    "range": "На себя",
+    "components": "В, C, М (инскрустированная драгоценными камнями чаша стоимостью не менее 1000 ЗМ, расходуемая заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "hex": {
+    "casting": "Бонусное действие",
+    "range": "90 футов",
+    "components": "В, C, М (окаменелый глаз тритона)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "holy-aura": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (реликварий стоимостью не менее 1000 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "hypnotic-pattern": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "C, М (щепоть конфетти)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "ice-knife": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "C, М (капля воды или кусочек льда)",
+    "duration": "Мгновенная"
+  },
+  "identify": {
+    "casting": "1 минута или Ритуал",
+    "range": "Касание",
+    "components": "В, C, М (жемчужина стоимостью не менее 100 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "illusory-script": {
+    "casting": "1 минута или Ритуал",
+    "range": "Касание",
+    "components": "C, М (чернила стоимостью не менее 10 ЗМ, расходуемые заклинанием)",
+    "duration": "10 дней"
+  },
+  "imprisonment": {
+    "casting": "1 минута",
+    "range": "30 футов",
+    "components": "В, C, М (изображающая цель статуэтка стоимостью не менее 5000 ЗМ)",
+    "duration": "Пока не рассеяно"
+  },
+  "incendiary-cloud": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "inflict-wounds": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "insect-plague": {
+    "casting": "Действие",
+    "range": "300 футов",
+    "components": "В, C, М (саранча)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "invisibility": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (покрытая гуммиарабиком ресница)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "knock": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "secret-chest": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (сундук 3×2×2 фута из редких материалов стоимостью не менее 5000 ЗМ, и его Крошечная копия из тех же материалов стоимостью не менее 50 ЗМ)",
+    "duration": "Пока не рассеяно"
+  },
+  "tiny-hut": {
+    "casting": "1 минута или Ритуал",
+    "range": "На себя",
+    "components": "В, C, М (кристаллическая бусина)",
+    "duration": "8 часов"
+  },
+  "levitate": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (металлическая пружина)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "light": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, М (светлячок или фосфоресцирующий мох)",
+    "duration": "1 час"
+  },
+  "lightning-bolt": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (кусок шерсти и хрустальная палочка)",
+    "duration": "Мгновенная"
+  },
+  "mage-armor": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (кусок выделанной кожи)",
+    "duration": "8 часов"
+  },
+  "mage-hand": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "magic-circle": {
+    "casting": "1 минута",
+    "range": "10 футов",
+    "components": "В, C, М (соль и порошок серебра стоимостью не менее 100 ЗМ, расходуемые заклинанием)",
+    "duration": "1 час"
+  },
+  "magic-jar": {
+    "casting": "1 минута",
+    "range": "На себя",
+    "components": "В, C, М (драгоценный камень, кристалл или реликварий стоимостью не менее 500 ЗМ)",
+    "duration": "Пока не рассеяно"
+  },
+  "magic-missile": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "magic-mouth": {
+    "casting": "1 минута или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (порошок нефрита стоимостью не менее 10 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "major-image": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (кусок флиса)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "mass-cure-wounds": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "mass-heal": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "mass-healing-word": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "mass-suggestion": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, М (язык змеи)",
+    "duration": "24 часов"
+  },
+  "maze": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "acid-arrow": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (порошок листьев ревеня)",
+    "duration": "Мгновенная"
+  },
+  "mending": {
+    "casting": "1 минута",
+    "range": "Касание",
+    "components": "В, C, М (два магнетита)",
+    "duration": "Мгновенная",
+    "dealsDamage": false
+  },
+  "message": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "C, М (медная проволока)",
+    "duration": "1 раунд"
+  },
+  "meteor-swarm": {
+    "casting": "Действие",
+    "range": "1 миля",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "mind-blank": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "24 часов"
+  },
+  "mind-spike": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "minor-illusion": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "C, М (немного овечьей шерсти)",
+    "duration": "1 минута"
+  },
+  "mirage-arcane": {
+    "casting": "10 минут",
+    "range": "В пределах видимости",
+    "components": "В, C",
+    "duration": "10 дней"
+  },
+  "mirror-image": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "mislead": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "C",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "modify-memory": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "faithful-hound": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (серебряный свисток)",
+    "duration": "8 часов"
+  },
+  "magnificent-mansion": {
+    "casting": "1 минута",
+    "range": "300 футов",
+    "components": "В, C, М (миниатюрная дверь стоимостью не менее 15 ЗМ)",
+    "duration": "24 часов"
+  },
+  "private-sanctum": {
+    "casting": "10 минут",
+    "range": "120 футов",
+    "components": "В, C, М (тонкая пластина свинца)",
+    "duration": "24 часов"
+  },
+  "arcane-sword": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (миниатюрный меч стоимостью не менее 250 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "move-earth": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (миниатюрная лопата)",
+    "duration": "Концентрация, вплоть до 2 часов"
+  },
+  "arcanists-magic-aura": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (лоскут шёлка)",
+    "duration": "24 часа"
+  },
+  "freezing-sphere": {
+    "casting": "Действие",
+    "range": "300 футов",
+    "components": "В, C, М (маленький хрустальный шар)",
+    "duration": "Мгновенная"
+  },
+  "resilient-sphere": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (стеклянная сфера)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "irresistible-dance": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "passwall": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (щепотка кунжутных семян)",
+    "duration": "1 час"
+  },
+  "phantasmal-force": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (кусок флиса)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "phantasmal-killer": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "phantom-steed": {
+    "casting": "1 минута или Ритуал",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "1 час"
+  },
+  "planar-ally": {
+    "casting": "10 минут",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "planar-binding": {
+    "casting": "1 час",
+    "range": "60 футов",
+    "components": "В, C, М (драгоценный камень стоимостью не менее 1 000 ЗМ, расходуемый заклинанием)",
+    "duration": "24 часов"
+  },
+  "plane-shift": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (раздвоенный металлический прут, настроенный на конкретный план бытия, стоимостью не менее 250 ЗМ)",
+    "duration": "Мгновенная"
+  },
+  "poison-spray": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "polymorph": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (кокон гусеницы)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "power-word-heal": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "power-word-kill": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "power-word-stun": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "prayer-of-healing": {
+    "casting": "10 минут",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "prestidigitation": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "В, C",
+    "duration": "вплоть до 1 часа",
+    "dealsDamage": false
+  },
+  "prismatic-spray": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "prismatic-wall": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "produce-flame": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "10 минут"
+  },
+  "programmed-illusion": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (порошок нефрита стоимостью не менее 25 ЗМ)",
+    "duration": "Пока не рассеяно"
+  },
+  "project-image": {
+    "casting": "Действие",
+    "range": "500 миль",
+    "components": "В, C, М (изображающая вас статуэтка стоимостью не менее 5 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 дня"
+  },
+  "purify-food-and-drink": {
+    "casting": "Действие или Ритуал",
+    "range": "10 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "raise-dead": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (бриллиант стоимостью не менее 500 ЗМ, расходуемый заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "telepathic-bond": {
+    "casting": "Действие или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (два яйца)",
+    "duration": "1 час"
+  },
+  "ray-of-enfeeblement": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "ray-of-frost": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "ray-of-sickness": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "regenerate": {
+    "casting": "1 минута",
+    "range": "Касание",
+    "components": "В, C, М (молитвенный барабан)",
+    "duration": "1 час"
+  },
+  "reincarnate": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (редкие масла стоимостью не менее 1000 ЗМ, расходуемые заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "remove-curse": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "resistance": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты",
+    "dealsDamage": false
+  },
+  "resurrection": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (бриллиант стоимостью не менее 1000 ЗМ, расходуемый заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "reverse-gravity": {
+    "casting": "Действие",
+    "range": "100 футов",
+    "components": "В, C, М (магнит и железные опилки)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "rope-trick": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (кусок верёвки)",
+    "duration": "1 час"
+  },
+  "sanctuary": {
+    "casting": "Бонусное действие",
+    "range": "30 футов",
+    "components": "В, C, М (осколок зеркала)",
+    "duration": "1 минута"
+  },
+  "scorching-ray": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "searing-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "1 минута"
+  },
+  "see-invisibility": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (щепотка талька)",
+    "duration": "1 час"
+  },
+  "seeming": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C",
+    "duration": "8 часов"
+  },
+  "sending": {
+    "casting": "Действие",
+    "range": "Неограниченная",
+    "components": "В, C, М (медная проволока)",
+    "duration": "Мгновенная"
+  },
+  "sequester": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (порошок драгоценных камней стоимостью не менее 5000 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "shapechange": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (нефритовый обруч стоимостью не менее 1 500 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "shatter": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (кусочек слюды)",
+    "duration": "Мгновенная"
+  },
+  "shield": {
+    "casting": "Реакция, совершаемая вами, когда по вам попадает бросок атаки или на вас нацеливается заклинание Волшебная стрела",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "1 раунд"
+  },
+  "shillelagh": {
+    "casting": "Бонусное действие",
+    "range": "На себя",
+    "components": "В, C, М (омела)",
+    "duration": "1 минута",
+    "dealsDamage": false
+  },
+  "shining-smite": {
+    "casting": "Бонусное действие, совершаемое вами немедленно после попадания по цели Рукопашным оружием или Безоружным ударом",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "shocking-grasp": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "silent-image": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (лоскут флиса)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "simulacrum": {
+    "casting": "12 часов",
+    "range": "Касание",
+    "components": "В, C, М (порошок рубина стоимостью не менее 1500 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно"
+  },
+  "sleep": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (щепотка песка или лепестков роз)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "sleet-storm": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (миниатюрный зонтик)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "slow": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (капля патоки)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "sorcerous-burst": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "spare-the-dying": {
+    "casting": "Действие",
+    "range": "15 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "speak-with-dead": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "В, C, М (горящее благовоние)",
+    "duration": "10 минут"
+  },
+  "spider-climb": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (капля битума и паук)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "spirit-guardians": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (свиток с молитвой)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "spiritual-weapon": {
+    "casting": "Бонусное действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "starry-wisp": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "stinking-cloud": {
+    "casting": "Действие",
+    "range": "90 футов",
+    "components": "В, C, М (тухлое яйцо)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "stone-shape": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (мягкая глина)",
+    "duration": "Мгновенная"
+  },
+  "storm-of-vengeance": {
+    "casting": "Действие",
+    "range": "1 миля",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "suggestion": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, М (капля меда)",
+    "duration": "Концентрация, вплоть до 8 часов"
+  },
+  "summon-dragon": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (объект с выгравированным на нём драконом стоимостью не менее 500 ЗМ)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "sunbeam": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C, М (увеличительное стекло)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "sunburst": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (кусок солнечного камня)",
+    "duration": "Мгновенная"
+  },
+  "symbol": {
+    "casting": "1 минута",
+    "range": "Касание",
+    "components": "В, C, М (порошок алмаза стоимостью не менее 1000 ЗМ, расходуемый заклинанием)",
+    "duration": "Пока не рассеяно или не сработает"
+  },
+  "hideous-laughter": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (пирог и перо)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "telekinesis": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "teleport": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "teleportation-circle": {
+    "casting": "1 минута",
+    "range": "10 футов",
+    "components": "В, М (редкие чернила стоимостью не менее 50 ЗМ, расходуемые заклинанием)",
+    "duration": "1 раунд"
+  },
+  "floating-disk": {
+    "casting": "Действие или Ритуал",
+    "range": "30 футов",
+    "components": "В, C, М (капля ртути)",
+    "duration": "1 час"
+  },
+  "thaumaturgy": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В",
+    "duration": "вплоть До 1 минуты"
+  },
+  "thunderwave": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Мгновенная"
+  },
+  "time-stop": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "tongues": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, М (миниатюрный зиккурат)",
+    "duration": "1 час"
+  },
+  "transport-via-plants": {
+    "casting": "Действие",
+    "range": "10 футов",
+    "components": "В, C",
+    "duration": "1 минута"
+  },
+  "true-polymorph": {
+    "casting": "Действие",
+    "range": "30 футов",
+    "components": "В, C, М (капля ртути, кусок гуммиарабика и клуб дыма)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "true-resurrection": {
+    "casting": "1 час",
+    "range": "Касание",
+    "components": "В, C, М (бриллианты стоимостью не менее 25 000 ЗМ, расходуемые заклинанием)",
+    "duration": "Мгновенная"
+  },
+  "true-seeing": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (грибной порошок стоимостью не менее 25 ЗМ, расходуемый заклинанием)",
+    "duration": "1 час"
+  },
+  "true-strike": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "C, М (оружие, которым вы владеете, стоящее не менее 1 ММ)",
+    "duration": "Мгновенная"
+  },
+  "tsunami": {
+    "casting": "1 минута",
+    "range": "1 миля",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 6 раундов"
+  },
+  "unseen-servant": {
+    "casting": "Действие или Ритуал",
+    "range": "60 футов",
+    "components": "В, C, М (нитка и кусочек дерева)",
+    "duration": "1 час"
+  },
+  "vampiric-touch": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "vicious-mockery": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "vitriolic-sphere": {
+    "casting": "Действие",
+    "range": "150 футов",
+    "components": "В, C, М (капля желчи)",
+    "duration": "Мгновенная"
+  },
+  "wall-of-fire": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (кусок угля)",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "wall-of-force": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (осколок стекла)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "wall-of-ice": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (кусок кварца)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "wall-of-stone": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (гранитный кубик)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "wall-of-thorns": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C, М (пригоршня шипов)",
+    "duration": "Концентрация, вплоть до 10 минут"
+  },
+  "warding-bond": {
+    "casting": "Действие",
+    "range": "Касание",
+    "components": "В, C, М (пара платиновых колец стоимостью не менее 50 ЗМ каждое, которое и вы, и цель заклинания должны носить всё время действия)",
+    "duration": "1 час"
+  },
+  "web": {
+    "casting": "Действие",
+    "range": "60 футов",
+    "components": "В, C, М (немного паутины)",
+    "duration": "Концентрация, вплоть до 1 часа"
+  },
+  "weird": {
+    "casting": "Действие",
+    "range": "120 футов",
+    "components": "В, C",
+    "duration": "Концентрация, вплоть до 1 минуты"
+  },
+  "wind-walk": {
+    "casting": "1 минута",
+    "range": "30 футов",
+    "components": "В, C, М (свеча)",
+    "duration": "8 часов"
+  },
+  "wish": {
+    "casting": "Действие",
+    "range": "На себя",
+    "components": "В",
+    "duration": "Мгновенная"
+  },
+  "word-of-recall": {
+    "casting": "Действие",
+    "range": "5 футов",
+    "components": "В",
+    "duration": "Мгновенная"
+  }
+}

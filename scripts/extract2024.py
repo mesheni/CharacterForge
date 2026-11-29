@@ -23,13 +23,15 @@ def slug(name):
     name = unicodedata.normalize('NFKD', name).lower().replace('’', '').replace("'", '')
     return re.sub(r'[^a-z0-9]+', '-', name).strip('-')
 
-def extract_lines(page):
+def extract_lines(page, use_baseline=False):
     result = []
     for block in doc[page - 1].get_text('dict')['blocks']:
         for line in block.get('lines', []):
             spans = line['spans']
             first = spans[0]
             x, y = first['bbox'][:2]
+            if use_baseline:
+                y = first['origin'][1]
             value = ''.join(span['text'] for span in spans).strip()
             if value and y < 735:
                 result.append((x, y, first['size'], first['font'], value))
@@ -119,7 +121,7 @@ for i, line in enumerate(spell_rows):
 data_spells = []
 for idx, (_, start, spell) in enumerate(spells):
     end = spells[idx + 1][0] if idx + 1 < len(spells) else len(spell_rows)
-    spell['text'] = join_text([line[4] for line in spell_rows[start:end] if line[3].startswith('Cambria') or line[3].startswith('GillSans')])
+    spell['text'] = join_text([line[4] for line in spell_rows[start:end] if line[3].startswith(('Cambria', 'GillSans', 'Optima'))])
     data_spells.append(spell)
 
 class_data = {}
@@ -294,7 +296,8 @@ for name,cost,weight in [
     items.append(dict(id=slug(name), name=name, kind='tool', cost=cost, weight=weight))
 
 magic_items = []
-magic_rows = [line for page in range(209, 254) for line in sorted(extract_lines(page), key=lambda line:(line[0]>=302,line[1],line[0]))]
+magic_heads = []
+magic_rows = [line for page in range(209, 254) for line in sorted(extract_lines(page, use_baseline=True), key=lambda line:(line[0]>=302,line[1],line[0]))]
 for i, (_,_,size,font,value) in enumerate(magic_rows[:-1]):
     if size != 12 or not font.startswith('GillSans-SemiBold'):
         continue
@@ -313,7 +316,17 @@ for i, (_,_,size,font,value) in enumerate(magic_rows[:-1]):
     if not any(r in tag for r in ['Common','Uncommon','Rare','Legendary','Artifact']):
         continue
     name = join_text(title)
-    magic_items.append(dict(id=slug(name), name=name, kind='magic', category=tag))
+    magic_heads.append((i, n, name, tag))
+
+for index, (_, body_start, name, tag) in enumerate(magic_heads):
+    body_end = magic_heads[index + 1][0] if index + 1 < len(magic_heads) else len(magic_rows)
+    body = []
+    for _, _, size, font, value in magic_rows[body_start:body_end]:
+        if value in ('Monsters', 'Animals') and size >= 20:
+            break
+        if size <= 12:
+            body.append(value)
+    magic_items.append(dict(id=slug(name), name=name, kind='magic', category=tag, text=join_text(body)))
 
 species_info = {}
 active_species = None
