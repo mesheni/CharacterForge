@@ -7,10 +7,11 @@ import { fieldKind, RuleText } from './rule-display'
 import { DescriptionText, parseDescription } from './description-text'
 import pugilist24 from './data/pugilist2024.json'
 
-export function Dialog({title, close, children, wide=false}:{title:string;close:()=>void;children:ReactNode;wide?:boolean}) {
+export function Dialog({title, close, children, wide=false, busy=false}:{title:string;close:()=>void;children:ReactNode;wide?:boolean;busy?:boolean}) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const dismiss = () => {
+    if(busy)return
     ref.current?.close()
     close()
   }
@@ -18,7 +19,7 @@ export function Dialog({title, close, children, wide=false}:{title:string;close:
   return <dialog ref={ref} aria-labelledby={titleId} className={wide?'wide-dialog':undefined}
     onCancel={event=>{event.preventDefault();dismiss()}} onClick={event=>{if(event.target===event.currentTarget)dismiss()}}>
     <div className="section-header"><h2 id={titleId}>{title}</h2>
-      <button className="icon-button" type="button" onClick={dismiss} aria-label="Закрыть"><X size={19}/></button>
+      <button className="icon-button" type="button" onClick={dismiss} disabled={busy} aria-label="Закрыть"><X size={19}/></button>
     </div>
     <div className="dialog-content">{children}</div>
   </dialog>

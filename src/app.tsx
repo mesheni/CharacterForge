@@ -14,6 +14,8 @@ import { itemEffectFor } from './item-effects'
 import { ReferenceBrowser } from './reference-browser'
 import { normalizeName } from './reference'
 import { AttackRows, CharacterSheet, InventoryState, MagicStats } from './sheet'
+import { Adventures } from './adventures'
+import { emptyProgression, recordProgression, type JournalAction } from './progression'
 
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
@@ -217,7 +219,7 @@ function withLevel(draft:Draft,level:number,value:Level) {
   return {...draft,levels}
 }
 
-function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sheet:Sheet;preview:Sheet;update:Change;level:number;navigate:(step:string)=>void}) {
+function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sheet:Sheet;preview:Sheet;update:Change;level:number;navigate?:(step:string)=>void}) {
   const row=draft.levels[level-1]
   const cls=sheet.catalog.classes.find(entry=>entry.id===row?.classId)
   const earlier=useMemo(()=>level>1?derive({...draft,target:level-1}):null,[draft,level])
@@ -233,21 +235,21 @@ function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sh
   const entries=preview.choices[level]??[]
   const levelIssues=preview.issues.filter(issue=>issue.step===level)
   return <>
-    <div className="development-nav" aria-label="Уровни развития">
+    {navigate&&<div className="development-nav" aria-label="Уровни развития">
       {Array.from({length:draft.target},(_,i)=>i+1).map(index=>{
         const selected=draft.levels[index-1]?.classId
         const complete=selected&&!sheet.issues.some(issue=>issue.step===index)
-        return <button type="button" key={index} aria-label={'Уровень '+index} aria-current={index===level?'step':undefined} className={complete?'complete':''} onClick={()=>navigate('level:'+index)}>{index}{complete&&<Check size={11}/>}</button>
+        return <button type="button" key={index} aria-label={'Уровень '+index} aria-current={index===level?'step':undefined} className={complete?'complete':''} onClick={()=>navigate?.('level:'+index)}>{index}{complete&&<Check size={11}/>}</button>
       })}
-    </div>
+    </div>}
     <Panel title={level===1?'Начальный класс':'Класс на этом уровне'} icon={Swords}>
       {level===1&&cls?<div className="selected-class"><div className="detail-row"><strong>{cls.name}</strong>
         <DetailButton edition={draft.edition} name={cls.name} entry={{section:'classes',id:cls.id}}/></div>
-        <p>{cls.description&&<RuleText text={cls.description}/>}</p><button type="button" className="text-button" onClick={()=>navigate('origin')}>Изменить класс</button></div>
+        <p>{cls.description&&<RuleText text={cls.description}/>}</p><button type="button" className="text-button" onClick={()=>navigate?.('origin')}>Изменить класс</button></div>
         :<div className="option-grid classes-grid">{sheet.catalog.classes.map(candidate=>{
           const reason=unavailable(candidate)
           return <div className="origin-card" key={candidate.id}><button type="button" className="option-card" aria-pressed={cls?.id===candidate.id} disabled={!!reason}
-            onClick={()=>setLevel(previous=>({...previous,classId:candidate.id,choices:previous.choices,hpRoll:previous.classId===candidate.id?previous.hpRoll:undefined}))}>
+            onClick={()=>setLevel(previous=>!navigate&&previous.classId!==candidate.id?{classId:candidate.id,choices:{}}:{...previous,classId:candidate.id,hpRoll:previous.classId===candidate.id?previous.hpRoll:undefined})}>
             <span className="option-card-title"><strong>{candidate.name}</strong>{cls?.id===candidate.id&&<Check size={15}/>}</span><small><RuleText text={reason||'Уровень класса '+((earlier?.classLevels[candidate.id]??0)+1)} kind={reason?'condition':'stat'}/></small>
           </button><DetailButton edition={draft.edition} name={candidate.name} entry={{section:'classes',id:candidate.id}}/></div>
         })}</div>}
@@ -269,6 +271,48 @@ function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sh
     {levelIssues.length>0&&<ul className="live-issues field-note">{levelIssues.map((issue,index)=><li key={index}>{issue.message}</li>)}</ul>}
     {(cls||earlier)&&<LevelResult sheet={preview} earlier={earlier}/>}
   </>
+}
+
+function LevelUp({draft,sheet,close,save}:{draft:Draft;sheet:Sheet;close:()=>void;save:(candidate:Draft,title:string)=>Promise<void>}) {
+  const level=draft.target+1
+  const [candidate,setCandidate]=useState<Draft>(()=>({...draft,target:level,levels:draft.levels.slice(0,draft.target)}))
+  const [saving,setSaving]=useState(false)
+  const [error,setError]=useState('')
+  const next=useMemo(()=>derive(candidate),[candidate])
+  const extras=Object.entries(next.choices).flatMap(([key,choices])=>{
+    const step=Number(key)
+    if(step>=level)return []
+    const prior=sheet.choices[step]??[]
+    const changed=choices.filter(choice=>{
+      const before=prior.find(entry=>entry.id===choice.id)
+      return !before||before.count!==choice.count||before.value.some(value=>!choice.options.some(option=>option.id===value))
+    })
+    return changed.length?[{step,choices:changed}]:[]
+  })
+  const otherIssues=next.issues.filter(issue=>issue.step!==level)
+  const className=next.catalog.classes.find(cls=>cls.id===candidate.levels[level-1]?.classId)?.name
+  const confirm=async()=>{
+    if(saving||!className||!next.ready||next.completedLevel!==level)return
+    setSaving(true);setError('')
+    try{await save(candidate,`${className}: уровень ${level}`)}
+    catch{setError('Не удалось сохранить новый уровень. Попробуйте ещё раз.');setSaving(false)}
+  }
+  return <Dialog title={'Повышение до уровня '+level} wide busy={saving} close={close}>
+    <DetailProvider sheet={next}><div className="level-up">
+      <p className="muted">Выберите класс и новые способности. Лист изменится только после сохранения.</p>
+      <fieldset className="level-up-fields" disabled={saving}>
+        <Advancement draft={candidate} sheet={next} preview={next} update={setCandidate} level={level}/>
+        {extras.map(({step,choices})=><Panel key={step} title={step<=0?'Новые выборы происхождения':`Дополнительные выборы уровня ${step}`} icon={Gem}>
+          <Choices choices={choices} sheet={next} onChange={(id,value)=>setCandidate(current=>step<=0?{...current,origin:{...current.origin,[id]:value}}:
+            withLevel(current,step,{...current.levels[step-1],choices:{...current.levels[step-1].choices,[id]:value}}))}/>
+        </Panel>)}
+      </fieldset>
+      {otherIssues.length>0&&<ul className="live-issues field-note">{otherIssues.map((issue,index)=><li key={index}>{issue.message}</li>)}</ul>}
+      {error&&<p className="warning" role="alert">{error}</p>}
+      <div className="adventure-actions"><button type="button" className="secondary" disabled={saving} onClick={close}>Отмена</button>
+        <button type="button" className="primary" disabled={saving||!next.ready||next.completedLevel!==level} onClick={()=>void confirm()}>{saving?'Сохраняем…':'Сохранить уровень '+level}</button></div>
+    </div></DetailProvider>
+  </Dialog>
 }
 
 function LevelResult({sheet,earlier}:{sheet:Sheet;earlier:Sheet|null}) {
@@ -593,6 +637,22 @@ export function App() {
       downloadLss(draft,sheet)
     }catch{setPdfError('Не удалось выгрузить персонажа для Long Story Short. Попробуйте ещё раз.')}
   }
+  const record=(action:JournalAction)=>setDraft(current=>{
+    if(current.id!==draft.id||current.step!=='sheet')return current
+    const currentSheet=current===draft?sheet:derive(current)
+    if(!currentSheet.ready)return current
+    const progression=recordProgression(current.progression,action,Math.round(currentSheet.gold*100))
+    if(progression===(current.progression??emptyProgression))return current
+    return {...current,progression,updated:Date.now()}
+  })
+  const saveLevel=async(candidate:Draft,title:string)=>{
+    const at=Date.now()
+    const progression=recordProgression(candidate.progression,{kind:'level',id:crypto.randomUUID(),at,level:candidate.target,title},0)
+    const next={...candidate,progression,updated:at}
+    await saveDraft(next)
+    setDraft(next)
+    setModal('')
+  }
   const jumpToIssue=(step:number)=>navigate(issueStep(step,max))
   return <DetailProvider sheet={preview}><div className="site-shell">
     <header className="site-header"><div className="header-inner">
@@ -630,6 +690,7 @@ export function App() {
               <button type="button" className="secondary" disabled={!sheet.ready} onClick={()=>void exportLss()} title="Файл для загрузки на longstoryshort.app"><Share2 size={17}/> Экспорт в Long Story Short</button>
               <button type="button" className="primary" disabled={!sheet.ready||exporting} onClick={()=>void download()}><ArrowDownToLine size={17}/>{exporting?'Создаём PDF…':'Скачать PDF'}</button>
             </div>
+            {!loading&&sheet.ready&&sheet.completedLevel===draft.target&&<Adventures key={draft.id} draft={draft} sheet={sheet} record={record} levelUp={()=>setModal('level-up')}/>}
             <CharacterSheet draft={draft} sheet={sheet} jump={jumpToIssue}/>
           </>}
           {tried&&blocked.length>0&&<div className="warning" role="alert"><strong>Завершите выборы этого этапа</strong><ul>{blocked.map((issue,i)=><li key={i}>{issue.message}</li>)}</ul></div>}
@@ -643,6 +704,7 @@ export function App() {
       <Overview draft={draft} sheet={preview} expanded={showOverview} close={()=>setShowOverview(false)}/>
     </main>
     <footer className="site-footer"><div className="footer-inner"><span>Кузница персонажей</span><span className="footer-center">D&D {draft.edition} · SRD {draft.rules}</span><button type="button" onClick={()=>setModal('rules')}>Источники и лицензия <ChevronRight size={14}/></button></div></footer>
+    {modal==='level-up'&&<LevelUp draft={draft} sheet={sheet} close={()=>setModal('')} save={saveLevel}/>}
     {modal==='reference'&&<Dialog title="Справочник D&D" wide close={()=>setModal('')}><ReferenceBrowser initialEdition={draft.edition}/></Dialog>}
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
