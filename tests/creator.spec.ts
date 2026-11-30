@@ -1,11 +1,11 @@
 import { expect, test, type Page, type Locator } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 
-test('редакция 2014 временно отключена в редакторе и справочнике',async({page})=>{
+test('редакции 2014 и 2024 доступны в редакторе и справочнике',async({page})=>{
   await page.goto('/')
-  await expect(page.getByRole('button',{name:/D&D 2014/})).toBeDisabled()
+  await expect(page.getByRole('button',{name:/D&D 2014/})).toBeEnabled()
   await page.getByRole('button',{name:'Справочник'}).click()
-  await expect(page.getByRole('dialog').getByRole('button',{name:'D&D 2014'})).toBeDisabled()
+  await expect(page.getByRole('dialog').getByRole('button',{name:'D&D 2014'})).toBeEnabled()
   await expect(page.getByRole('dialog').getByRole('button',{name:'D&D 2024'})).toHaveAttribute('aria-pressed','true')
 })
 
@@ -371,22 +371,22 @@ test('магический бонус связывается с конкретн
   await expect(page.getByRole('dialog',{name:'Оружие +1, +2, +3'}).getByText(/бонус \+3 учтён в атаке и уроне/)).toBeVisible()
 })
 
-test('черновик 2014 сохраняется, но не открывается после перезагрузки',async({page})=>{
+test('черновик 2014 сохраняется и открывается после перезагрузки',async({page})=>{
   await page.goto('/')
   await expect(page.getByText('Сохранено в браузере')).toBeVisible()
   await page.evaluate(async()=>{
     const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('character-forge');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})
     await new Promise<void>((resolve,reject)=>{
       const transaction=db.transaction('drafts','readwrite')
-      transaction.objectStore('drafts').put({id:'legacy-test',schema:1,edition:'2014',name:'Старый персонаж',target:4,updated:Date.now()+10000})
+      transaction.objectStore('drafts').put({id:'legacy-test',schema:1,rules:'5.1',edition:'2014',name:'Старый персонаж',target:4,step:'setup',updated:Date.now()+10000,options:{feats:false,multiclass:false,content:'official'},species:'',background:'',origin:{},method:'array',base:[],rolls:[],levels:[],portrait:'',appearance:'',story:'',bonds:'',goals:'',alignment:'',bonusGear:[],bonusGold:0,otherCoins:{cp:0,sp:0,ep:0,pp:0},spentGold:0,armor:'auto',shield:true})
       transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error)
     })
     db.close()
   })
   await page.reload()
-  await expect(page.getByRole('button',{name:/D&D 2024/})).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByRole('button',{name:/D&D 2014/})).toHaveAttribute('aria-pressed','true')
   await page.getByRole('button',{name:'Мои персонажи'}).click()
-  await expect(page.getByRole('button',{name:/^Старый персонаж D&D 2014/})).toBeDisabled()
+  await expect(page.getByRole('button',{name:/^Старый персонаж D&D 2014/})).toBeEnabled()
   const exists=await page.evaluate(async()=>{
     const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('character-forge');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})
     const row=await new Promise<unknown>((resolve,reject)=>{const request=db.transaction('drafts').objectStore('drafts').get('legacy-test');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})
@@ -673,7 +673,7 @@ test('повтор воззвания сохраняет разные загов
 })
 
 for (const year of ['2014','2024'] as const) {
-  ;(year==='2014'?test.skip:test)(year+' · создание персонажа 1-го уровня и скачивание PDF',async({page},testInfo)=>{
+  test(year+' · создание персонажа 1-го уровня и скачивание PDF',async({page},testInfo)=>{
     await start(page,year,1)
     await fillChoices(page)
     await page.getByRole('button',{name:'К анкете'}).click()
@@ -721,7 +721,7 @@ for (const year of ['2014','2024'] as const) {
     await expect(page.getByRole('heading',{name:'Лист персонажа'})).toBeVisible()
     await expect(page.getByRole('heading',{name:'Алёна Тихая'}).first()).toBeVisible()
   })
-  ;(year==='2014'?test.skip:test)(year+' · прохождение всех 20 уровней с мультиклассом',async({page},testInfo)=>{
+  test(year+' · прохождение всех 20 уровней с мультиклассом',async({page},testInfo)=>{
     await start(page,year,20)
     for(let level=1;level<=20;level++){
       if(level>1)await choose(page.locator('section').filter({has:page.getByRole('heading',{name:'Класс на этом уровне',exact:true})}),level===2?/^Плут /:/^Воин /)
@@ -892,7 +892,7 @@ test('плашки и поля помещаются в адаптивную се
   }
 })
 
-test.skip('справочник показывает локальные правила дополнения и Homebrew',async({page})=>{
+test('справочник показывает локальные правила дополнения и Homebrew',async({page})=>{
   await page.route(/https:\/\/([\w-]+\.)?dnd\.su\//,route=>route.abort())
   await page.goto('/')
   await page.getByRole('button',{name:'Справочник'}).click()
@@ -914,7 +914,7 @@ test.skip('справочник показывает локальные прав
   await expect(page.getByRole('dialog',{name:'Ледяной шар'}).getByText(/8к6 урона холодом/)).toBeVisible()
 })
 
-test.skip('заклинание из дополнения выбирается и попадает в анкету',async({page})=>{
+test('заклинание из дополнения выбирается и попадает в анкету',async({page})=>{
   await start(page,'2014',1,'Волшебник')
   const cantrips=page.locator('fieldset').filter({has:page.getByText('Заговоры · Волшебник',{exact:false})}).first()
   await cantrips.locator('.select-opener').click()

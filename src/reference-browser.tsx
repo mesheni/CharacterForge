@@ -39,7 +39,7 @@ function browse(edition:Edition,section:Section):Card[] {
   })
 }
 export function ReferenceBrowser({initialEdition}:{initialEdition:Edition}) {
-  const [edition]=useState<Edition>(initialEdition==='2024'?initialEdition:'2024')
+  const [edition,setEdition]=useState<Edition>(initialEdition)
   const [section,setSection]=useState<Section>('spells')
   const [query,setQuery]=useState('')
   const [source,setSource]=useState('')
@@ -57,7 +57,7 @@ export function ReferenceBrowser({initialEdition}:{initialEdition:Edition}) {
   },[available,source,query,cls,level])
   const reset=()=>{setSource('');setClass('');setLevel('');setLimit(24)}
   return <div className="reference-browser">
-    <div className="segmented reference-editions"><button type="button" aria-pressed={false} disabled title="Временно недоступно">D&D 2014</button><button type="button" aria-pressed>D&D 2024</button></div>
+    <div className="segmented reference-editions"><button type="button" aria-pressed={edition==='2014'} onClick={()=>{setEdition('2014');reset()}}>D&D 2014</button><button type="button" aria-pressed={edition==='2024'} onClick={()=>{setEdition('2024');reset()}}>D&D 2024</button></div>
     <div className="segmented reference-tabs" aria-label="Раздел справочника">{sections.map(([id,name])=><button key={id} type="button" aria-pressed={id===section} onClick={()=>{setSection(id);reset()}}>{name}</button>)}</div>
     <label className="search-field"><Search size={16}/><input autoFocus aria-label="Поиск по справочнику" placeholder="Название по-русски или по-английски" value={query} onChange={event=>{setQuery(event.target.value);setLimit(24)}}/></label>
     <div className="reference-filters">

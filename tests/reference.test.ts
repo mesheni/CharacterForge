@@ -138,4 +138,109 @@ describe('предыдущие анкеты и требования дополн
       else expect(sheet.profs).toEqual(expect.arrayContaining(['Воинское оружие','Тяжёлые доспехи']))
     }
   })
+  it('предлагает боевой стиль для черты «Посвящённый в боевое искусство» и проверяет владение воинским оружием',()=>{
+    const wizard=createDraft('2014')
+    wizard.target=4
+    wizard.options.feats=true
+    wizard.species='human'
+    wizard.levels=Array.from({length:4},()=>({classId:'wizard',choices:{}}))
+    const wizardFeats=derive(wizard).choices[4]?.find(choice=>choice.id==='advancement')?.options.map(option=>option.id)
+    expect(wizardFeats).not.toContain('fighting-initiate')
+
+    const hexblade=createDraft('2014')
+    hexblade.target=4
+    hexblade.options.feats=true
+    hexblade.species='human'
+    hexblade.levels=[
+      {classId:'warlock',choices:{subclass:['hexblade']}},
+      {classId:'warlock',choices:{}},
+      {classId:'warlock',choices:{}},
+      {classId:'warlock',choices:{}},
+    ]
+    const hexFeats=derive(hexblade).choices[4]?.find(choice=>choice.id==='advancement')?.options.map(option=>option.id)
+    expect(hexFeats).toContain('fighting-initiate')
+
+    const barbVariant=createDraft('2014')
+    barbVariant.species='human-variant'
+    barbVariant.levels=[{classId:'barbarian',choices:{}}]
+    const originFeats=derive(barbVariant).choices[0]?.find(choice=>choice.id==='species-feat')?.options.map(option=>option.id)
+    expect(originFeats).toContain('fighting-initiate')
+    barbVariant.origin['species-feat']=['fighting-initiate']
+    const barbStyle=derive(barbVariant).choices[0]?.find(choice=>choice.id.endsWith('-fighting-initiate'))
+    expect(barbStyle).toBeDefined()
+
+    const rogue=createDraft('2014')
+    rogue.target=4
+    rogue.options.feats=true
+    rogue.species='human'
+    rogue.base=[10,16,12,10,12,10]
+    rogue.levels=[
+      {classId:'rogue',choices:{}},
+      {classId:'rogue',choices:{}},
+      {classId:'rogue',choices:{}},
+      {classId:'rogue',choices:{advancement:['fighting-initiate']}},
+    ]
+    const pending=derive(rogue).choices[4]?.find(choice=>choice.id.endsWith('-fighting-initiate'))
+    expect(pending).toBeDefined()
+    expect(pending?.options.map(option=>option.id)).toEqual(expect.arrayContaining(['archery','defense','dueling','blind-fighting','thrown-weapon-fighting','superior-technique']))
+
+    rogue.levels[3].choices[pending!.id]=['archery']
+    rogue.bonusGear=[{id:'shortbow',quantity:1}]
+    const sheet=derive(rogue)
+    expect(sheet.features.some(feature=>feature.name==='Стрельба')).toBe(true)
+    const bow=sheet.attacks.find(attack=>attack.id==='shortbow')!
+    expect(bow.bonus).toBe(7)
+  })
+  it('добавляет выборы для черт 2014 (метамагия, воззвания, приёмы, изобретатель, языки, оружие, наблюдательность)',()=>{
+    const wizard=createDraft('2014')
+    wizard.target=4
+    wizard.options.feats=true
+    wizard.species='human'
+    wizard.base=[8,12,12,16,12,10]
+    wizard.levels=[
+      {classId:'wizard',choices:{}},
+      {classId:'wizard',choices:{}},
+      {classId:'wizard',choices:{}},
+      {classId:'wizard',choices:{advancement:['metamagic-adept']}},
+    ]
+    const metaChoice=derive(wizard).choices[4]?.find(choice=>choice.id.endsWith('-metamagic-adept'))
+    expect(metaChoice?.count).toBe(2)
+
+    wizard.levels[3].choices={advancement:['eldritch-adept']}
+    const invChoice=derive(wizard).choices[4]?.find(choice=>choice.id.endsWith('-eldritch-adept'))
+    expect(invChoice?.options.map(option=>option.id)).toContain('armor-of-shadows')
+    expect(invChoice?.options.map(option=>option.id)).not.toContain('agonizing-blast')
+
+    wizard.levels[3].choices={advancement:['artificer-initiate']}
+    const artChoices=derive(wizard).choices[4]??[]
+    expect(artChoices.some(choice=>choice.id.endsWith('-artificer-cantrip'))).toBe(true)
+    expect(artChoices.some(choice=>choice.id.endsWith('-artificer-spell'))).toBe(true)
+    expect(artChoices.some(choice=>choice.id.endsWith('-artificer-tool'))).toBe(true)
+
+    wizard.levels[3].choices={advancement:['weapon-master']}
+    const weaponChoice=derive(wizard).choices[4]?.find(choice=>choice.id.endsWith('-weapon-master'))
+    expect(weaponChoice?.count).toBe(4)
+
+    wizard.levels[3].choices={advancement:['linguist']}
+    const linguistChoice=derive(wizard).choices[4]?.find(choice=>choice.id.endsWith('-linguist'))
+    expect(linguistChoice?.count).toBe(3)
+
+    wizard.levels[3].choices={advancement:['observant'],'Волшебник · 4-feat-increase':['wis']}
+    expect(derive(wizard).passive).toBe(17)
+
+    wizard.levels[3].choices={advancement:['initiate-bard']}
+    expect(derive(wizard).features.some(feature=>feature.name==='Посвящённый в магию · Бард')).toBe(true)
+  })
+  it('скрывает зависимые черты 2014 без базовой черты',()=>{
+    const draft=createDraft('2014')
+    draft.target=4
+    draft.options.feats=true
+    draft.species='human'
+    draft.levels=Array.from({length:4},()=>({classId:'fighter',choices:{}}))
+    const ids=derive(draft).choices[4]?.find(choice=>choice.id==='advancement')?.options.map(option=>option.id)
+    expect(ids).toContain('strike-of-the-giants')
+    expect(ids).not.toContain('soul-of-the-storm-giant')
+    expect(ids).not.toContain('strixhaven-mascot')
+    expect(ids).not.toContain('adept-of-the-white-robes')
+  })
 })
