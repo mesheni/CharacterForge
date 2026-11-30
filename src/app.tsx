@@ -1,21 +1,25 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight,
-  CircleHelp, Compass, Dice5, Feather, Flame, Footprints, Gem, Heart, ImagePlus, Library, Minus,
-  Plus, ScrollText, Search, Shield, Sparkles, Sword, Swords, Trash2, Users, X,
+  Compass, Dice5, Feather, Flame, Footprints, Gem, Heart, ImagePlus, Library, Minus,
+  Plus, ScrollText, Search, Share2, Shield, Sparkles, Sword, Swords, Trash2, Users, X,
 } from 'lucide-react'
-import { abilities, abilityName, abilityShort, enabledContent, goldDice14, itemLabel, packageLabel, spellLabel, type ClassInfo, type Edition, type Item, type Option } from './catalog'
-import { createDraft, derive, multiclassRequirements, pointCost, rollDie, rollScores, sign, STANDARD, type Choice, type Draft, type Level, type Sheet } from './rules'
+import { abilities, abilityName, abilityShort, enabledContent, goldDice14, isLegacyItemAlias, itemLabel, packageLabel, type ClassInfo, type Edition, type Item, type Option } from './catalog'
+import { createDraft, derive, giantStrengthBelts, multiclassRequirements, pointCost, rollDie, rollScores, STANDARD, type Choice, type Draft, type Level, type Sheet } from './rules'
 import { deleteDraft, loadDrafts, saveDraft } from './storage'
+import { DetailButton, DetailProvider, Dialog } from './detail-dialog'
+import { itemContext, type DetailSection } from './details'
+import { RuleMark, RuleModifier, RuleText } from './rule-display'
+import { itemEffectFor } from './item-effects'
 import { ReferenceBrowser } from './reference-browser'
 import { normalizeName } from './reference'
-import { CharacterSheet } from './sheet'
+import { AttackRows, CharacterSheet, InventoryState, MagicStats } from './sheet'
 
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
   {id:'setup',name:'Кампания',icon:Compass},
-  {id:'origin',name:'Происхождение',icon:Flame},
-  {id:'abilities',name:'Характеристики',icon:Activity},
+  {id:'origin',name:'Происхождение',shortName:'Истоки',icon:Flame},
+  {id:'abilities',name:'Характеристики',shortName:'Параметры',icon:Activity},
   {id:'level:1',name:'Развитие',icon:Swords},
   {id:'story',name:'Анкета',icon:ScrollText},
 ]
@@ -35,18 +39,9 @@ function Brand() {
   return <span className="brand"><span className="brand-mark"><Dice5 size={25} strokeWidth={1.75} /></span><span>Кузница <strong>персонажей</strong><small>РЕДАКТОР D&D</small></span></span>
 }
 
-function Dialog({title, close, children,wide=false}:{title:string;close:()=>void;children:ReactNode;wide?:boolean}) {
-  const ref=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{ref.current?.showModal()},[])
-  return <dialog ref={ref} className={wide?'wide-dialog':undefined} onCancel={close} onClick={event=>{if(event.target===event.currentTarget)close()}}>
-    <div className="dialog-content"><div className="section-header"><h2>{title}</h2><button className="icon-button" type="button" onClick={close} aria-label="Закрыть"><X size={19}/></button></div>{children}</div>
-  </dialog>
-}
-
-function ChoiceField({choice,change,spells}:{choice:Choice;change:(value:string[])=>void;spells?:Sheet['catalog']['spells']}) {
+function ChoiceField({choice,change,sheet}:{choice:Choice;change:(value:string[])=>void;sheet:Sheet}) {
   const [search,setSearch]=useState('')
   const [open,setOpen]=useState(false)
-  const [detail,setDetail]=useState('')
   const match=normalizeName(search)
   const visible=choice.options.filter(option=>[option.name,option.id,option.description].some(value=>value&&normalizeName(value).includes(match)))
   const many=choice.options.length>10
@@ -55,7 +50,6 @@ function ChoiceField({choice,change,spells}:{choice:Choice;change:(value:string[
     else if(choice.count===1){change([id]);setOpen(false)}
     else if(choice.value.length<choice.count)change([...choice.value,id])
   }
-  const found=spells?.find(spell=>spell.id===detail)
   return <fieldset className="choice-field">
     <legend>{choice.name} <span>{choice.optional?'по желанию':choice.value.length+'/'+choice.count}</span></legend>
     {many&&<button type="button" className="select-opener" aria-expanded={open} onClick={()=>setOpen(!open)}>
@@ -65,20 +59,20 @@ function ChoiceField({choice,change,spells}:{choice:Choice;change:(value:string[
       <div className={many?'choice-list scroll-list':'choice-list'}>
         {visible.map(option=><div className="choice-option" key={option.id}>
           <button type="button" aria-pressed={choice.value.includes(option.id)} className="choice-chip" disabled={choice.count>1&&choice.value.length>=choice.count&&!choice.value.includes(option.id)} onClick={()=>toggle(option.id)} title={option.description}>
-            {choice.value.includes(option.id)?<Check size={14}/>:<span className="choice-dot"/>}<span>{option.name}{option.description && <small>{option.description}</small>}</span>
+            {choice.value.includes(option.id)?<Check size={14}/>:<span className="choice-dot"/>}<span><RuleText text={option.name}/>{option.description && <small><RuleText text={option.description}/></small>}</span>
           </button>
-          {spells?.some(spell=>spell.id===option.id)?<button type="button" className="icon-button spell-info" aria-label={'О заклинании '+option.name} onClick={()=>setDetail(option.id)}><CircleHelp size={15}/></button>:
-            option.url&&<a className="icon-button spell-info" href={option.url} target="_blank" rel="noreferrer" aria-label={option.name+' на dnd.su'}><CircleHelp size={15}/></a>}
+          {(option.detailRef||option.url||option.detail||option.description)&&<DetailButton className="spell-info" edition={sheet.edition}
+            name={option.name} entry={option.detailRef} source={option.source} url={option.url}
+            note={option.detailRef?undefined:option.detail??option.description}/>}
         </div>)}
         {visible.length===0&&<p className="muted empty">Нет совпадений.</p>}
       </div>
     </>}
-    {found&&<Dialog title={spellLabel(found)} close={()=>setDetail('')}><p className="muted">{found.name} · {found.level===0?'Заговор':'Уровень '+found.level}</p>{found.text&&<p className="reference-text">{found.text}</p>}{found.url&&<a className="reference-link" href={found.url} target="_blank" rel="noreferrer">Описание на dnd.su <ChevronRight size={14}/></a>}</Dialog>}
   </fieldset>
 }
 
 function Choices({choices,onChange,sheet}:{choices:Choice[];onChange:(id:string,value:string[])=>void;sheet:Sheet}) {
-  return <div className="choices">{choices.map(choice=><ChoiceField key={choice.id} choice={choice} change={value=>onChange(choice.id,value)} spells={choice.options.some(option=>sheet.catalog.spells.some(spell=>spell.id===option.id))?sheet.catalog.spells:undefined}/>)}</div>
+  return <div className="choices">{choices.map(choice=><ChoiceField key={choice.id} choice={choice} change={value=>onChange(choice.id,value)} sheet={sheet}/>)}</div>
 }
 
 function Panel({title,icon:Icon,children,description}:{title:string;icon?:typeof Compass;children:ReactNode;description?:string}) {
@@ -100,9 +94,9 @@ function Setup({draft,update,edition,locked}:{draft:Draft;update:Change;edition:
   return <>
     <Panel title="Правила кампании" icon={BookOpen} description="Выберите редакцию, по которой вы будете играть.">
       <div className="edition-grid">
-        {(['2024','2014'] as const).map(year=><button key={year} type="button" aria-pressed={draft.edition===year} disabled={locked&&draft.edition!==year} className="edition-card" onClick={()=>edition(year)}>
+        {(['2024','2014'] as const).map(year=><button key={year} type="button" aria-pressed={draft.edition===year} disabled={year==='2014'||(locked&&draft.edition!==year)} className="edition-card" onClick={()=>edition(year)}>
           <span className="edition-icon">{year==='2024'?<BookOpen size={22} strokeWidth={1.65}/>:<ScrollText size={22} strokeWidth={1.65}/>}</span>
-          <span><strong>D&D {year}</strong><small>{year==='2024'?'Обновлённые правила':'Классические правила 5e'}</small></span>
+          <span><strong>D&D {year}</strong><small>{year==='2024'?'Обновлённые правила':'Временно недоступно'}</small></span>
           <span className="radio-indicator">{draft.edition===year&&<Check size={12}/>}</span>
         </button>)}
       </div>
@@ -132,11 +126,11 @@ function Setup({draft,update,edition,locked}:{draft:Draft;update:Change;edition:
 function OptionCard({option,active,onClick,icon:Icon}:{option:Option;active:boolean;onClick:()=>void;icon?:typeof Compass}) {
   return <button type="button" className="option-card" aria-pressed={active} onClick={onClick}>
     <span className="option-card-title">{Icon&&<Icon size={19}/>}<strong>{option.name}</strong>{active&&<Check size={16} className="option-check"/>}</span>
-    {option.description&&<small>{option.description}</small>}
+    {option.description&&<small><RuleText text={option.description}/></small>}
   </button>
 }
 
-function OriginOptions({options,value,change,iconFor,searchLabel}:{options:Option[];value?:string;change:(value:string)=>void;iconFor?:(id:string)=>typeof Sword|undefined;searchLabel:string}) {
+function OriginOptions({options,value,change,iconFor,searchLabel,edition,section}:{options:Option[];value?:string;change:(value:string)=>void;iconFor?:(id:string)=>typeof Sword|undefined;searchLabel:string;edition:Edition;section:DetailSection}) {
   const [query,setQuery]=useState('')
   const [limit,setLimit]=useState(24)
   const words=normalizeName(query)
@@ -146,7 +140,7 @@ function OriginOptions({options,value,change,iconFor,searchLabel}:{options:Optio
     <div className={'option-grid '+(iconFor?'classes-grid':'')}>
       {results.slice(0,limit).map(option=><div className="origin-card" key={option.id}>
         <OptionCard option={{...option,description:option.description??option.source}} active={value===option.id} icon={iconFor?.(option.id)} onClick={()=>change(option.id)}/>
-        {option.url&&<a href={option.url} target="_blank" rel="noreferrer" className="source-link" aria-label={option.name+' на dnd.su'}>dnd.su <ChevronRight size={12}/></a>}
+        <DetailButton edition={edition} name={option.name} entry={{section,id:option.id}} url={option.url} source={option.source}/>
       </div>)}
     </div>
     {results.length===0&&<p className="field-note">Нет совпадений.</p>}
@@ -156,13 +150,13 @@ function OriginOptions({options,value,change,iconFor,searchLabel}:{options:Optio
 function Origin({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}) {
   return <>
     <Panel title={draft.edition==='2014'?'Народ':'Вид персонажа'} icon={Flame}>
-      <OriginOptions options={sheet.catalog.species} value={draft.species} searchLabel="Поиск происхождения" change={species=>update(d=>({...d,species}))}/>
+      <OriginOptions edition={draft.edition} section="species" options={sheet.catalog.species} value={draft.species} searchLabel="Поиск происхождения" change={species=>update(d=>({...d,species}))}/>
     </Panel>
     <Panel title="Предыстория" icon={ScrollText}>
-      <OriginOptions options={sheet.catalog.backgrounds} value={draft.background} searchLabel="Поиск предыстории" change={background=>update(d=>({...d,background}))}/>
+      <OriginOptions edition={draft.edition} section="backgrounds" options={sheet.catalog.backgrounds} value={draft.background} searchLabel="Поиск предыстории" change={background=>update(d=>({...d,background}))}/>
     </Panel>
     <Panel title="Начальный класс" icon={Swords}>
-      <OriginOptions options={sheet.catalog.classes} value={draft.levels[0]?.classId} searchLabel="Поиск класса" iconFor={id=>CLASSES_ICONS[id]??Gem}
+      <OriginOptions edition={draft.edition} section="classes" options={sheet.catalog.classes} value={draft.levels[0]?.classId} searchLabel="Поиск класса" iconFor={id=>CLASSES_ICONS[id]??Gem}
         change={classId=>update(d=>withLevel(d,1,{...d.levels[0],classId,choices:d.levels[0]?.choices??{}}))}/>
     </Panel>
     {!!sheet.choices[0]?.length&&<Panel title="Детали происхождения" icon={Gem}><Choices choices={sheet.choices[0]} onChange={(id,value)=>update(d=>({...d,origin:{...d.origin,[id]:value}}))} sheet={sheet}/></Panel>}
@@ -172,6 +166,8 @@ function Origin({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}) {
 function Abilities({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}) {
   const source=draft.method==='roll'?draft.rolls:STANDARD
   const base=draft.base.length===6?draft.base:draft.method==='points'?[8,8,8,8,8,8]:[0,0,0,0,0,0]
+  const originChoices=sheet.choices[-1]??[]
+  const backgroundBoost=originChoices.find(choice=>choice.id==='boost-method')?.value[0]
   const assigned=base.filter(value=>value>0)
   const pool=[...source]
   for(const value of assigned){
@@ -196,15 +192,22 @@ function Abilities({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change})
         {draft.method==='roll'&&!draft.rolls.length&&<button type="button" className="secondary" onClick={()=>update(d=>({...d,rolls:rollScores(),base:[]}))}><Dice5 size={16}/> Бросить 4к6</button>}
         {draft.method!=='points'&&source.length===6&&<button type="button" className="secondary" onClick={automatic}><Sparkles size={16}/> Распределить</button>}
       </div>
-      <div className="ability-grid">{abilities.map((id,index)=><label className="ability-card" key={id}>
+      <div className="ability-grid">{abilities.map((id,index)=>{
+        const changes:[string,number][]=[['Происхождение',sheet.originValues[id]-sheet.baseValues[id]],
+          ['Развитие',sheet.progressionValues[id]-sheet.originValues[id]],['Снаряжение',sheet.values[id]-sheet.progressionValues[id]]]
+        return <div className="ability-card" key={id}>
         <span>{abilityName[id]}</span><small>{primary.includes(id)?'Основная характеристика':' '}</small>
         {draft.method==='points'
           ?<Stepper label={abilityName[id]} min={8} max={15} value={base[index]} change={value=>{const next=[...base];next[index]=value;if(pointCost(next)<=27)update(d=>({...d,base:next}))}}/>
           :<select aria-label={abilityName[id]} value={base[index]} onChange={e=>{const next=[...base];next[index]=Number(e.target.value);update(d=>({...d,base:next}))}}><option value={0}>—</option>{[...new Set([...pool,base[index]].filter(value=>value>0))].sort((a,b)=>b-a).map(value=><option key={value}>{value}</option>)}</select>}
-        <strong>{base[index]?sheet.values[id]+' · '+sign(sheet.mods[id]):'—'}</strong>
-      </label>)}</div>
+        <strong>{base[index]?<><RuleMark kind="stat" value={sheet.values[id]}/>{' · '}<RuleModifier value={sheet.mods[id]}/></>:'—'}</strong>
+        {!!base[index]&&<ul className="ability-breakdown"><li>База {sheet.baseValues[id]}</li>{changes.filter(([,value])=>value!==0).map(([label,value])=><li key={label}>{label} <RuleModifier value={value}/></li>)}</ul>}
+      </div>})}</div>
     </Panel>
-    {!!sheet.choices[-1]?.length&&<Panel title="Прибавки происхождения" icon={Sparkles}><Choices choices={sheet.choices[-1]} onChange={(id,value)=>update(d=>({...d,origin:{...d.origin,[id]:value}}))} sheet={sheet}/></Panel>}
+    {originChoices.length>0&&<Panel title="Прибавки происхождения" icon={Sparkles}>
+      <Choices choices={originChoices} onChange={(id,value)=>update(d=>({...d,origin:{...d.origin,[id]:value}}))} sheet={sheet}/>
+      {backgroundBoost==='1-1-1'&&sheet.background&&<p className="field-note">Автоматические прибавки предыстории: <RuleText text={sheet.background.scores.map(id=>abilityName[id]+' +1').join(' · ')}/></p>}
+    </Panel>}
   </>
 }
 
@@ -214,20 +217,21 @@ function withLevel(draft:Draft,level:number,value:Level) {
   return {...draft,levels}
 }
 
-function Advancement({draft,sheet,update,level,navigate}:{draft:Draft;sheet:Sheet;update:Change;level:number;navigate:(step:string)=>void}) {
+function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sheet:Sheet;preview:Sheet;update:Change;level:number;navigate:(step:string)=>void}) {
   const row=draft.levels[level-1]
   const cls=sheet.catalog.classes.find(entry=>entry.id===row?.classId)
-  const earlier=level>1?derive({...draft,target:level-1}):null
+  const earlier=useMemo(()=>level>1?derive({...draft,target:level-1}):null,[draft,level])
   const activeClasses=earlier?sheet.catalog.classes.filter(entry=>earlier.classLevels[entry.id]):[]
   const unavailable=(candidate:ClassInfo)=>{
     if(!earlier||activeClasses.some(entry=>entry.id===candidate.id))return ''
     if(!draft.options.multiclass&&activeClasses.length)return 'Нужно разрешение на мультиклассирование'
-    const unmet=[...new Set(activeClasses.flatMap(entry=>multiclassRequirements(entry,candidate,earlier.values)))]
+    const unmet=[...new Set(activeClasses.flatMap(entry=>multiclassRequirements(entry,candidate,earlier.progressionValues)))]
     return unmet.length?'Требуется: '+unmet.join(', '):''
   }
   const setLevel=(action:(previous:Level)=>Level)=>update(d=>withLevel(d,level,action(d.levels[level-1]??{classId:cls?.id??'',choices:{}})))
   const choose=(id:string,value:string[])=>setLevel(previous=>({...previous,choices:{...previous.choices,[id]:value}}))
-  const entries=sheet.choices[level]??[]
+  const entries=preview.choices[level]??[]
+  const levelIssues=preview.issues.filter(issue=>issue.step===level)
   return <>
     <div className="development-nav" aria-label="Уровни развития">
       {Array.from({length:draft.target},(_,i)=>i+1).map(index=>{
@@ -237,13 +241,15 @@ function Advancement({draft,sheet,update,level,navigate}:{draft:Draft;sheet:Shee
       })}
     </div>
     <Panel title={level===1?'Начальный класс':'Класс на этом уровне'} icon={Swords}>
-      {level===1&&cls?<div className="selected-class"><strong>{cls.name}</strong><p>{cls.description}</p><button type="button" className="text-button" onClick={()=>navigate('origin')}>Изменить класс</button></div>
+      {level===1&&cls?<div className="selected-class"><div className="detail-row"><strong>{cls.name}</strong>
+        <DetailButton edition={draft.edition} name={cls.name} entry={{section:'classes',id:cls.id}}/></div>
+        <p>{cls.description&&<RuleText text={cls.description}/>}</p><button type="button" className="text-button" onClick={()=>navigate('origin')}>Изменить класс</button></div>
         :<div className="option-grid classes-grid">{sheet.catalog.classes.map(candidate=>{
           const reason=unavailable(candidate)
-          return <button type="button" key={candidate.id} className="option-card" aria-pressed={cls?.id===candidate.id} disabled={!!reason}
+          return <div className="origin-card" key={candidate.id}><button type="button" className="option-card" aria-pressed={cls?.id===candidate.id} disabled={!!reason}
             onClick={()=>setLevel(previous=>({...previous,classId:candidate.id,choices:previous.choices,hpRoll:previous.classId===candidate.id?previous.hpRoll:undefined}))}>
-            <span className="option-card-title"><strong>{candidate.name}</strong>{cls?.id===candidate.id&&<Check size={15}/>}</span><small>{reason||'Уровень класса '+((earlier?.classLevels[candidate.id]??0)+1)}</small>
-          </button>
+            <span className="option-card-title"><strong>{candidate.name}</strong>{cls?.id===candidate.id&&<Check size={15}/>}</span><small><RuleText text={reason||'Уровень класса '+((earlier?.classLevels[candidate.id]??0)+1)} kind={reason?'condition':'stat'}/></small>
+          </button><DetailButton edition={draft.edition} name={candidate.name} entry={{section:'classes',id:candidate.id}}/></div>
         })}</div>}
     </Panel>
     {level>1&&cls&&!unavailable(cls)&&<Panel title="Прирост хитов" icon={Heart}>
@@ -253,13 +259,39 @@ function Advancement({draft,sheet,update,level,navigate}:{draft:Draft;sheet:Shee
       </div>
       {row?.hpMode==='roll'&&<div className="inline-actions">{row.hpRoll?<strong>Выпало {row.hpRoll}</strong>:<button type="button" className="secondary" onClick={()=>setLevel(previous=>({...previous,hpRoll:rollDie(cls.hp)}))}><Dice5 size={16}/> Бросить кость хитов</button>}</div>}
     </Panel>}
-    {!!sheet.gained[level]?.length&&<Panel title="Полученные способности" icon={Sparkles}><div className="gain-list">
-      {sheet.gained[level].map((feature,index)=><details key={feature.name+index}><summary>{feature.name}<small>{feature.source}</small></summary>{feature.detail&&<p className="reference-text">{feature.detail}</p>}{feature.url&&<a className="reference-link" href={feature.url} target="_blank" rel="noreferrer">Открыть источник <ChevronRight size={14}/></a>}</details>)}
+    {!!preview.gained[level]?.length&&<Panel title="Полученные способности" icon={Sparkles}><div className="gain-list">
+      {preview.gained[level].map((feature,index)=><div className="detail-row" key={feature.name+index}><span>{feature.name}</span>
+        <DetailButton edition={sheet.edition} name={feature.name} entry={feature.detailRef} source={feature.source} url={feature.url} note={feature.detail}/></div>)}
     </div></Panel>}
-    {entries.length>0&&<Panel title="Выборы уровня" icon={Gem}><Choices key={level+':'+cls?.id} choices={entries} onChange={choose} sheet={sheet}/>
+    {entries.length>0&&<Panel title="Выборы уровня" icon={Gem}><Choices key={level+':'+cls?.id} choices={entries} onChange={choose} sheet={preview}/>
       {cls&&row?.choices['starting-gear']?.[0]==='cash'&&draft.edition==='2014'&&<div className="inline-actions">{row.choices['wealth-roll']?.[0]?<strong>Результат: {row.choices['wealth-roll'][0]}</strong>:<button type="button" className="secondary" onClick={()=>choose('wealth-roll',[String(Array.from({length:goldDice14(cls.id)},()=>rollDie(4)).reduce((a,b)=>a+b,0))])}><Dice5 size={16}/> Бросить начальное золото</button>}</div>}
     </Panel>}
-    {level>1&&cls&&sheet.gained[level]?.length===0&&entries.length===0&&<p className="field-note">На этом уровне увеличивается запас хитов. Дополнительных решений для класса нет.</p>}
+    {levelIssues.length>0&&<ul className="live-issues field-note">{levelIssues.map((issue,index)=><li key={index}>{issue.message}</li>)}</ul>}
+    {(cls||earlier)&&<LevelResult sheet={preview} earlier={earlier}/>}
+  </>
+}
+
+function LevelResult({sheet,earlier}:{sheet:Sheet;earlier:Sheet|null}) {
+  const previous=new Set(earlier?[...earlier.profs,...earlier.tools,...earlier.skills.filter(skill=>skill.proficient).map(skill=>skill.name)]:[])
+  const gains=[...new Set([...sheet.profs,...sheet.tools,...sheet.skills.filter(skill=>skill.proficient).map(skill=>skill.name)])].filter(name=>!previous.has(name))
+  const expertise=sheet.skills.filter(skill=>skill.expert&&!earlier?.skills.some(prior=>prior.id===skill.id&&prior.expert))
+  const classes=Object.entries(sheet.classLevels).map(([id,level])=>`${sheet.catalog.classes.find(cls=>cls.id===id)?.name??id} ${level}`)
+  return <section className="panel live-result" aria-label="Итог на этом уровне">
+    <h2>Итог на этом уровне</h2>
+    <p>{classes.join(' · ')||'Класс ещё не выбран'}</p>
+    <p aria-live="polite">Максимум хитов <RuleMark kind="stat" value={sheet.hp}/> · Бонус мастерства <RuleModifier value={sheet.proficiency}/></p>
+    {gains.length>0&&<p>Новые владения · {gains.join(', ')}</p>}
+    {expertise.length>0&&<p>Новая компетентность · {expertise.map(skill=>skill.name).join(', ')}</p>}
+    <MagicResult sheet={sheet}/>
+    {sheet.resources.length>0&&<ul>{sheet.resources.map(({name,source},index)=><li key={index}>{source} · <RuleText text={name}/></li>)}</ul>}
+  </section>
+}
+
+function MagicResult({sheet}:{sheet:Sheet}) {
+  return <>
+    {sheet.magic.map((source,index)=><p key={index}>{source.name} · <MagicStats source={source}/></p>)}
+    {sheet.slots.length>0&&<p>Ячейки · {sheet.slots.map((count,index)=><RuleMark key={index} kind="magic" value={`${index+1} ур. × ${count}`}/>)}</p>}
+    {sheet.pact&&<p>Магия договора · <RuleMark kind="magic" value={`${sheet.pact.level} ур. × ${sheet.pact.count}`}/></p>}
   </>
 }
 
@@ -267,35 +299,128 @@ function GearEditor({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}
   const [search,setSearch]=useState('')
   const [custom,setCustom]=useState('')
   const [quantity,setQuantity]=useState(1)
+  const mundaneArmor=sheet.armorItems.filter(item=>!sheet.itemEffects[item.id]?.effect.armor)
   const [buy,setBuy]=useState(false)
-  const options=search.trim()?sheet.catalog.items.filter(item=>item.id!=='unarmed'&&[item.name,itemLabel(item)].some(name=>name.toLowerCase().includes(search.trim().toLowerCase()))).slice(0,25):[]
+  const options=search.trim()?sheet.catalog.items.filter(item=>item.id!=='unarmed'&&!isLegacyItemAlias(draft.edition,item.id)&&[item.name,itemLabel(item)].some(name=>name.toLowerCase().includes(search.trim().toLowerCase()))).slice(0,25):[]
   const add=(item:Pick<Item,'id'|'name'|'cost'>)=>{
     const cost=buy?priceInGold(item.cost):0
     if(cost*quantity>sheet.gold)return
     update(d=>({...d,bonusGear:[...d.bonusGear,{id:item.id,name:item.name,quantity,price:cost*quantity}],spentGold:d.spentGold+cost*quantity}))
     setSearch('');setCustom('');setQuantity(1)
   }
-  const remove=(index:number)=>update(d=>({...d,bonusGear:d.bonusGear.filter((_,i)=>index!==i),spentGold:Math.max(0,d.spentGold-(d.bonusGear[index]?.price??0))}))
+  const remove=(index:number)=>update(d=>{
+    const removed=d.bonusGear[index]
+    const last=removed&&((sheet.items.find(item=>item.id===removed.id)?.quantity??0)<=removed.quantity)
+    const magicWeaponTargets=last&&d.magicWeaponTargets?Object.fromEntries(Object.entries(d.magicWeaponTargets).filter(([id,target])=>id!==removed.id&&target!==removed.id)):d.magicWeaponTargets
+    const magicWeaponBonuses=last&&d.magicWeaponBonuses?Object.fromEntries(Object.entries(d.magicWeaponBonuses).filter(([id])=>id!==removed.id)):d.magicWeaponBonuses
+    const magicArmorTargets=last&&d.magicArmorTargets?Object.fromEntries(Object.entries(d.magicArmorTargets).filter(([id,target])=>id!==removed.id&&target!==removed.id)):d.magicArmorTargets
+    const magicArmorBonuses=last&&d.magicArmorBonuses?Object.fromEntries(Object.entries(d.magicArmorBonuses).filter(([id])=>id!==removed.id)):d.magicArmorBonuses
+    const magicArmorChoices=last&&d.magicArmorChoices?Object.fromEntries(Object.entries(d.magicArmorChoices).filter(([id,choice])=>id!==removed.id&&choice!==removed.id)):d.magicArmorChoices
+    const magicItemBases=last&&d.magicItemBases?Object.fromEntries(Object.entries(d.magicItemBases).filter(([id])=>id!==removed.id)):d.magicItemBases
+    const magicItemBonuses=last&&d.magicItemBonuses?Object.fromEntries(Object.entries(d.magicItemBonuses).filter(([id])=>id!==removed.id)):d.magicItemBonuses
+    return {...d,bonusGear:d.bonusGear.filter((_,i)=>index!==i),spentGold:Math.max(0,d.spentGold-(removed?.price??0)),armor:last&&d.armor===removed.id?'auto':d.armor,activeMagic:last?d.activeMagic?.filter(id=>id!==removed.id):d.activeMagic,heldMagic:last?d.heldMagic?.filter(id=>id!==removed.id):d.heldMagic,magicWeaponTargets,magicWeaponBonuses,magicArmorTargets,magicArmorBonuses,magicArmorChoices,magicItemBases,magicItemBonuses,magicShield:last&&(removed.id===d.magicShield||removed.id==='shield')?'':d.magicShield,magicShieldChoice:last&&removed.id==='shield-1-2-or-3'?undefined:d.magicShieldChoice,giantBeltVariant:last&&removed.id==='belt-of-giant-strength'?undefined:d.giantBeltVariant}
+  })
+  const setActiveItem=(id:string,active:boolean)=>update(d=>{
+    const family=itemEffectFor(id)?.spell?.family
+    const activeMagic=(d.activeMagic??[]).filter(entry=>entry!==id&&!(active&&family&&itemEffectFor(entry)?.spell?.family===family))
+    if(active)activeMagic.push(id)
+    return {...d,activeMagic,heldMagic:d.heldMagic?.filter(entry=>activeMagic.includes(entry))}
+  })
   return <>
     <div className="coin-grid">
       {([['cp','Медные'],['sp','Серебряные'],['ep','Электрум'],['pp','Платиновые']] as const).map(([code,title])=><label key={code}>{title}<input type="number" min="0" max="9999999" value={draft.otherCoins[code]} onChange={e=>{const n=Math.max(0,Math.min(9999999,Math.floor(Number(e.target.value)||0)));update(d=>({...d,otherCoins:{...d.otherCoins,[code]:n}}))}}/></label>)}
       <label>Добавить золотые<input type="number" min="0" max="9999999" value={draft.bonusGold} onChange={e=>{const bonusGold=Math.max(0,Math.min(9999999,Math.floor(Number(e.target.value)||0)));update(d=>({...d,bonusGold}))}}/></label>
     </div>
-    <p className="mint">Всего золота: <strong>{sheet.gold.toLocaleString('ru')} зм</strong></p>
-    {sheet.items.length>0&&<div className="inventory-list">{sheet.items.map(item=><div key={item.id}><span>{item.name}</span><small>× {item.quantity}</small></div>)}</div>}
+    <p className="mint">Всего золота: <strong><RuleMark kind="condition" value={sheet.gold.toLocaleString('ru')+' зм'}/></strong></p>
+    {sheet.items.length>0&&<div className="inventory-list">{sheet.items.map(item=><div key={item.id}><span><RuleText text={item.name}/></span><small><InventoryState sheet={sheet} item={item}/></small>
+      <DetailButton edition={sheet.edition} name={item.name} entry={{section:'items',id:item.id}} characterItem/></div>)}</div>}
     <div className="gear-add">
       <label className="search-field"><Search size={16}/><input aria-label="Поиск снаряжения" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Найти предмет в каталоге"/></label>
       <Stepper label="Количество предметов" value={quantity} change={setQuantity} max={999}/>
       <label className="toggle"><input type="checkbox" checked={buy} onChange={e=>setBuy(e.target.checked)}/> Покупка</label>
     </div>
-    {search.length>0&&<div className="gear-results">{options.length?options.map(item=><button type="button" className="secondary" key={item.id} disabled={buy&&(!priceInGold(item.cost)||priceInGold(item.cost)*quantity>sheet.gold)} onClick={()=>add({...item,name:itemLabel(item)})}><Plus size={15}/>{itemLabel(item)}{item.cost&&<small>{typeof item.cost==='number'?item.cost+' зм':item.cost}</small>}</button>):<p className="muted">Предмет не найден.</p>}</div>}
+    {search.length>0&&<div className="gear-results">{options.length?options.map(item=><div className="detail-row" key={item.id}>
+      <button type="button" className="secondary" disabled={buy&&(!priceInGold(item.cost)||priceInGold(item.cost)*quantity>sheet.gold)} onClick={()=>add({...item,name:itemLabel(item)})}><Plus size={15}/>{itemLabel(item)}{item.cost&&<small><RuleMark kind="condition" value={typeof item.cost==='number'?item.cost+' зм':item.cost}/></small>}</button>
+      <DetailButton edition={sheet.edition} name={itemLabel(item)} entry={{section:'items',id:item.id}}/>
+    </div>):<p className="muted">Предмет не найден.</p>}</div>}
     <div className="custom-gear"><input aria-label="Название своего предмета" value={custom} onChange={e=>setCustom(e.target.value)} maxLength={120} placeholder="Предмет от мастера"/><button type="button" className="secondary" disabled={!custom.trim()} onClick={()=>add({id:'custom-'+custom.trim().toLowerCase(),name:custom.trim()})}><Plus size={16}/> Добавить</button></div>
     {draft.bonusGear.map((item,index)=><div className="removable" key={item.id+index}><span>{item.name} × {item.quantity}</span><button type="button" className="icon-button" aria-label={'Убрать '+item.name} onClick={()=>remove(index)}><Trash2 size={15}/></button></div>)}
     {!!draft.spentGold&&<label className="field">Потрачено золота<input type="number" min="0" step=".01" value={draft.spentGold} onChange={e=>{const spentGold=Math.max(0,Number(e.target.value)||0);update(d=>({...d,spentGold}))}}/></label>}
     <div className="settings-stack">
-      <label className="field">Надетый доспех<select value={draft.armor} onChange={e=>{const armor=e.target.value;update(d=>({...d,armor}))}}><option value="auto">Автоматически</option><option value="none">Без доспеха</option>{sheet.armorItems.map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      <label className="field">Надетый доспех<select value={draft.armor} onChange={e=>{const armor=e.target.value;update(d=>({...d,armor}))}}><option value="auto">Автоматически</option><option value="none">Без доспеха</option>{draft.armor!=='auto'&&draft.armor!=='none'&&!sheet.armorItems.some(item=>item.id===draft.armor)&&<option value={draft.armor}>Выбранный доспех недоступен</option>}{sheet.armorItems.map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      {!!sheet.classLevels.pugilist&&<><label className="toggle"><input type="checkbox" checked={!!draft.pugilistFisticuffs} onChange={e=>{const pugilistFisticuffs=e.target.checked;update(d=>({...d,pugilistFisticuffs}))}}/> В руках нет оружия или только простое рукопашное / импровизированное оружие</label>{draft.pugilistFisticuffs&&!sheet.pugilistFisticuffsActive&&<p className="field-note">Кулачный бой не применяется со щитом, средним или тяжёлым доспехом.</p>}</>}
+      {draft.edition==='2024'&&[1,2,3].filter(bonus=>sheet.items.some(item=>item.id==='armor-'+bonus)).map(bonus=>{
+        const id='armor-'+bonus,selected=draft.magicArmorTargets?.[id]??''
+        return <label className="field" key={id}>Тип для доспеха +{bonus}<select value={mundaneArmor.some(item=>item.id===selected)?selected:''} onChange={e=>{const target=e.target.value;update(d=>({...d,magicArmorTargets:{...d.magicArmorTargets,[id]:target}}))}}><option value="">Не выбран</option>{mundaneArmor.map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      })}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='armor-1-2-or-3')&&<>
+        <label className="field">Бонус общего магического доспеха<select value={draft.magicArmorBonuses?.['armor-1-2-or-3']||''} onChange={e=>{const bonus=Number(e.target.value);update(d=>({...d,magicArmorBonuses:{...d.magicArmorBonuses,'armor-1-2-or-3':bonus}}))}}><option value="">Не выбран</option>{[1,2,3].map(bonus=><option key={bonus} value={bonus}>+{bonus}</option>)}</select></label>
+        <label className="field">Тип общего магического доспеха<select value={mundaneArmor.some(item=>item.id===draft.magicArmorTargets?.['armor-1-2-or-3'])?draft.magicArmorTargets?.['armor-1-2-or-3']??'':''} onChange={e=>{const target=e.target.value;update(d=>({...d,magicArmorTargets:{...d.magicArmorTargets,'armor-1-2-or-3':target}}))}}><option value="">Не выбран</option>{mundaneArmor.map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      </>}
+      {draft.edition==='2024'&&Object.entries(sheet.magicArmors).map(([id,variants])=>{
+        const item=sheet.armorItems.find(entry=>entry.id===id)!
+        const ordinary=(sheet.items.find(entry=>entry.id===id)?.quantity??0)>variants.reduce((total,variant)=>total+variant.quantity,0)
+        const chosen=draft.magicArmorChoices?.[id]??'auto'
+        const value=chosen==='auto'||chosen==='none'&&ordinary||variants.some(variant=>variant.id===chosen)?chosen:'auto'
+        return <label className="field" key={id}>Экземпляр: {itemLabel(item)}<select value={value} onChange={e=>{const choice=e.target.value;update(d=>({...d,magicArmorChoices:{...d.magicArmorChoices,[id]:choice}}))}}><option value="auto">Автоматически: лучший</option>{ordinary&&<option value="none">Обычный</option>}{variants.map(variant=><option key={variant.id} value={variant.id}>+{variant.bonus}{variant.id==='armor-1-2-or-3'?' (общая запись)':''}</option>)}</select></label>
+      })}
+      {draft.edition==='2024'&&[1,2,3].filter(bonus=>sheet.items.some(item=>item.id==='weapon-'+bonus)).map(bonus=>{
+        const id='weapon-'+bonus
+        const weapons=sheet.catalog.items.filter(item=>item.kind==='weapon'&&item.id!=='unarmed'&&sheet.items.some(owned=>owned.id===item.id))
+        const selected=draft.magicWeaponTargets?.[id]??''
+        return <label className="field" key={id}>Тип для оружия +{bonus}<select value={weapons.some(item=>item.id===selected)?selected:''} onChange={e=>{const target=e.target.value;update(d=>({...d,magicWeaponTargets:{...d.magicWeaponTargets,[id]:target}}))}}><option value="">Не выбран</option>{weapons.map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      })}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='weapon-1-2-or-3')&&<>
+        <label className="field">Бонус общего магического оружия<select value={draft.magicWeaponBonuses?.['weapon-1-2-or-3']||''} onChange={e=>{const bonus=Number(e.target.value);update(d=>({...d,magicWeaponBonuses:{...d.magicWeaponBonuses,'weapon-1-2-or-3':bonus}}))}}><option value="">Не выбран</option>{[1,2,3].map(bonus=><option key={bonus} value={bonus}>+{bonus}</option>)}</select></label>
+        <label className="field">Тип общего магического оружия<select value={sheet.items.some(item=>item.id===draft.magicWeaponTargets?.['weapon-1-2-or-3'])?draft.magicWeaponTargets?.['weapon-1-2-or-3']??'':''} onChange={e=>{const target=e.target.value;update(d=>({...d,magicWeaponTargets:{...d.magicWeaponTargets,'weapon-1-2-or-3':target}}))}}><option value="">Не выбран</option>{sheet.catalog.items.filter(item=>item.kind==='weapon'&&item.id!=='unarmed'&&sheet.items.some(owned=>owned.id===item.id)).map(item=><option key={item.id} value={item.id}>{itemLabel(item)}</option>)}</select></label>
+      </>}
       {sheet.items.some(item=>item.id==='shield')&&<label className="toggle"><input type="checkbox" checked={draft.shield} onChange={e=>{const shield=e.target.checked;update(d=>({...d,shield}))}}/> Использовать щит</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='shield')&&['shield-1','shield-2','shield-3','shield-1-2-or-3'].some(id=>sheet.items.some(item=>item.id===id))&&<label className="field">Магический щит<select value={sheet.items.some(item=>item.id===draft.magicShield)?draft.magicShield??'':''} onChange={e=>{const magicShield=e.target.value;update(d=>({...d,magicShield}))}}><option value="">Обычный щит</option>{[1,2,3].filter(bonus=>sheet.items.some(item=>item.id==='shield-'+bonus)).map(bonus=><option key={bonus} value={'shield-'+bonus}>Щит +{bonus}</option>)}{sheet.items.some(item=>item.id==='shield-1-2-or-3')&&<option value="shield-1-2-or-3">Щит +1, +2, +3</option>}</select></label>}
+      {draft.edition==='2024'&&sheet.magicShieldId==='shield-1-2-or-3'&&<label className="field">Бонус общего магического щита<select value={draft.magicShieldChoice||''} onChange={e=>{const magicShieldChoice=Number(e.target.value);update(d=>({...d,magicShieldChoice}))}}><option value="">Не выбран</option>{[1,2,3].map(bonus=><option key={bonus} value={bonus}>+{bonus}</option>)}</select></label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='ring-of-protection')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('ring-of-protection')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'ring-of-protection'])]:(d.activeMagic??[]).filter(id=>id!=='ring-of-protection')}))}}/> Кольцо защиты надето и настроено</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='cloak-of-protection')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('cloak-of-protection')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'cloak-of-protection'])]:(d.activeMagic??[]).filter(id=>id!=='cloak-of-protection')}))}}/> Плащ защиты надет и настроен</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='stone-of-good-luck-luckstone')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('stone-of-good-luck-luckstone')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'stone-of-good-luck-luckstone'])]:(d.activeMagic??[]).filter(id=>id!=='stone-of-good-luck-luckstone')}))}}/> Камень удачи при себе и настроен</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='amulet-of-health')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('amulet-of-health')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'amulet-of-health'])]:(d.activeMagic??[]).filter(id=>id!=='amulet-of-health')}))}}/> Амулет здоровья надет и настроен</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='bracers-of-defense')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('bracers-of-defense')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'bracers-of-defense'])]:(d.activeMagic??[]).filter(id=>id!=='bracers-of-defense')}))}}/> Наручи защиты надеты и настроены</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='headband-of-intellect')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('headband-of-intellect')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'headband-of-intellect'])]:(d.activeMagic??[]).filter(id=>id!=='headband-of-intellect')}))}}/> Повязка интеллекта надета и настроена</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='gauntlets-of-ogre-power')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('gauntlets-of-ogre-power')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'gauntlets-of-ogre-power'])]:(d.activeMagic??[]).filter(id=>id!=='gauntlets-of-ogre-power')}))}}/> Рукавицы силы огра надеты и настроены</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='eyes-of-deceit')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('eyes-of-deceit')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'eyes-of-deceit'])]:(d.activeMagic??[]).filter(id=>id!=='eyes-of-deceit')}))}}/> Очи обмана надеты</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='ring-of-swimming')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('ring-of-swimming')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'ring-of-swimming'])]:(d.activeMagic??[]).filter(id=>id!=='ring-of-swimming')}))}}/> Кольцо плавания надето</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='boots-of-elvenkind')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('boots-of-elvenkind')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'boots-of-elvenkind'])]:(d.activeMagic??[]).filter(id=>id!=='boots-of-elvenkind')}))}}/> Эльфийские сапоги надеты</label>}
+      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='belt-of-giant-strength')&&<label className="field">Вид пояса силы великана<select value={Object.hasOwn(giantStrengthBelts,draft.giantBeltVariant??'')?draft.giantBeltVariant??'':''} onChange={e=>{const giantBeltVariant=e.target.value;update(d=>({...d,giantBeltVariant}))}}><option value="">Не выбран</option>{Object.entries(giantStrengthBelts).map(([id,score])=><option key={id} value={id}>{sheet.catalog.items.find(item=>item.id===id)?.ru??id} · Сила {score}</option>)}</select></label>}
+      {Object.values(sheet.itemEffects).map(({item,effect,bases,base,spellBonus,canAttune})=>{
+        const name=itemLabel(item)
+        const attuned=!!draft.activeMagic?.includes(item.id)
+        const status=itemContext(sheet,item.id).find(([label])=>label==='Магические эффекты')?.[1]
+        return <div className="equipment-effect" key={item.id}>
+          {bases.length>1&&<label className="field">Базовый тип · {name}<select value={base?.id??''} onChange={event=>{
+            const id=event.target.value
+            update(d=>({...d,magicItemBases:{...d.magicItemBases,[item.id]:id}}))
+          }}><option value="">Не выбран</option>{bases.map(option=><option key={option.id} value={option.id}>{itemLabel(option)}</option>)}</select></label>}
+          {effect.spell?.bonus==='choice'&&<label className="field">Бонус · {name}<select value={spellBonus||''} onChange={event=>{
+            const bonus=Number(event.target.value)
+            update(d=>({...d,magicItemBonuses:{...d.magicItemBonuses,[item.id]:bonus}}))
+          }}><option value="">Не выбран</option>{[1,2,3].map(bonus=><option key={bonus} value={bonus}>+{bonus}</option>)}</select></label>}
+          {item.attunement?<label className="toggle"><input type="checkbox" checked={attuned} onChange={event=>setActiveItem(item.id,event.target.checked)}/> {name} — {effect.armor||effect.spell?'настроен':'используется и настроен'}</label>:<strong>{name}</strong>}
+          {effect.spell&&<label className="toggle"><input type="checkbox" disabled={!attuned||!canAttune} checked={!!draft.heldMagic?.includes(item.id)} onChange={event=>{
+            const held=event.target.checked
+            update(d=>({...d,heldMagic:held?[...new Set([...(d.heldMagic??[]),item.id])]:(d.heldMagic??[]).filter(id=>id!==item.id)}))
+          }}/> Держать · {name}</label>}
+          {status&&<p className="field-note"><RuleText text={status}/></p>}
+        </div>
+      })}
+      {draft.edition==='2024'&&sheet.items.filter(item=>!sheet.itemEffects[item.id]&&!['ring-of-protection','cloak-of-protection','stone-of-good-luck-luckstone','amulet-of-health','bracers-of-defense','headband-of-intellect','gauntlets-of-ogre-power'].includes(item.id)&&sheet.catalog.items.some(entry=>entry.id===item.id&&entry.attunement)).map(item=><label className="toggle" key={item.id}><input type="checkbox" checked={!!draft.activeMagic?.includes(item.id)} onChange={e=>setActiveItem(item.id,e.target.checked)}/> {item.name} — {item.id==='boots-of-striding-and-springing'?'надеты и настроены':giantStrengthBelts[item.id]||['belt-of-giant-strength','cloak-of-elvenkind'].includes(item.id)?'надет и настроен':'настроен'}</label>)}
+      {draft.edition==='2024'&&sheet.attunementCount>0&&<p className={sheet.attunementCount>sheet.attunementLimit?'warning':'muted'}>Отмечено настроенных предметов: {sheet.attunementCount} из {sheet.attunementLimit}.</p>}
     </div>
+    <section className="live-result" aria-label="Текущие показатели снаряжения">
+      <h3>Текущие показатели снаряжения</h3>
+      <p aria-live="polite">КД <RuleMark kind="stat" value={sheet.armor}/> · Скорость <RuleMark kind="stat" value={sheet.speed+' фт.'}/></p>
+      {sheet.climbSpeed>0&&<p>Лазание <RuleMark kind="stat" value={sheet.climbSpeed+' фт.'}/></p>}
+      {sheet.swimSpeed>0&&<p>Плавание <RuleMark kind="stat" value={sheet.swimSpeed+' фт.'}/></p>}
+      {sheet.armorTrainingPenalty&&<p className="field-note">Доспех без тренированности · помеха проверкам, спасброскам и атакам Силой или Ловкостью. Сотворение заклинаний недоступно.</p>}
+      <MagicResult sheet={sheet}/>
+      <AttackRows attacks={sheet.attacks}/>
+    </section>
   </>
 }
 
@@ -339,12 +464,16 @@ function Story({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}) {
       <label className="field">Связи<textarea maxLength={4000} rows={2} value={draft.bonds} onChange={e=>setText('bonds',e.target.value)} placeholder="Люди, места и обещания"/></label>
       <label className="field">Цели<textarea maxLength={4000} rows={2} value={draft.goals} onChange={e=>setText('goals',e.target.value)} placeholder="Чего герой хочет добиться?"/></label>
     </Panel>
-    <details className="panel manual-rules"><summary>Дополнительные правила кампании</summary>
-      <p className="field-note">Сюда можно внести эффекты из книги или домашние правила, которые рассчитываются вручную.</p>
-      <label className="field">Черты, способности и заметки<textarea rows={3} maxLength={12000} value={manual.features} onChange={event=>setManual('features',event.target.value)}/></label>
-      <label className="field">Дополнительные владения<input value={manual.proficiencies} onChange={event=>setManual('proficiencies',event.target.value)} placeholder="Через запятую"/></label>
-      <div className="manual-grid">{([['hp','Хиты'],['ac','Класс доспеха'],['speed','Скорость, фт.'],['initiative','Инициатива']] as const).map(([id,caption])=>
-        <label key={id} className="field">{caption}<input type="number" min={-999} max={999} value={manual[id]} onChange={event=>setManual(id,Math.min(999,Math.max(-999,Math.trunc(Number(event.target.value)||0))))}/></label>)}</div>
+    <details className="panel collapsible manual-rules">
+      <summary><span className="panel-icon"><BookOpen size={19}/></span>
+        <span className="collapsible-title"><strong>Дополнительные правила кампании</strong>
+          <small>Эффекты из книги или домашние правила, которые рассчитываются вручную.</small></span></summary>
+      <div className="collapsible-body">
+        <label className="field">Черты, способности и заметки<textarea rows={3} maxLength={12000} value={manual.features} onChange={event=>setManual('features',event.target.value)}/></label>
+        <label className="field">Дополнительные владения<input value={manual.proficiencies} onChange={event=>setManual('proficiencies',event.target.value)} placeholder="Через запятую"/></label>
+        <div className="manual-grid">{([['hp','Хиты'],['ac','Класс доспеха'],['speed','Скорость, фт.'],['initiative','Инициатива']] as const).map(([id,caption])=>
+          <label key={id} className="field">{caption}<input type="number" min={-999} max={999} value={manual[id]} onChange={event=>setManual(id,Math.min(999,Math.max(-999,Math.trunc(Number(event.target.value)||0))))}/></label>)}</div>
+      </div>
     </details>
     <Panel title="Инвентарь и монеты"  icon={Gem} description="Добавьте покупки или снаряжение, выданное мастером."><GearEditor draft={draft} sheet={sheet} update={update}/></Panel>
   </>
@@ -355,17 +484,17 @@ function Overview({draft,sheet,expanded,close}:{draft:Draft;sheet:Sheet;expanded
   return <aside className={'overview '+(expanded?'overview-open':'')} aria-label="Сводка персонажа">
     <div className="portrait"><img src={draft.portrait||ART} alt={draft.portrait?'Портрет персонажа':''}/>
       <div className="portrait-shade"/>
-      <span className="portrait-tag"><span/> УРОВЕНЬ {draft.target}</span>
+      <span className="portrait-tag"><span/> {sheet.completedLevel?'УРОВЕНЬ '+sheet.completedLevel:'ЦЕЛЬ · '+draft.target+' УР.'}</span>
       <button type="button" className="icon-button close-overview" onClick={close} aria-label="Закрыть сводку"><X size={20}/></button>
       <div className="portrait-title"><p>ВАШ ПЕРСОНАЖ</p><h2>{draft.name.trim()||'Безымянный герой'}</h2><span>{[sheet.species?.name,classNames].filter(Boolean).join(' · ')||'История ещё впереди'}</span></div>
     </div>
     <div className="overview-body">
       <div className="summary-grid">
-        <div><Shield size={17}/><strong>{draft.levels[0]?.classId?sheet.armor:'—'}</strong><span>КД</span></div>
-        <div><Heart size={17}/><strong>{draft.levels[0]?.classId?sheet.hp:'—'}</strong><span>Хиты</span></div>
-        <div><Footprints size={17}/><strong>{draft.base.length===6?sign(sheet.initiative):'—'}</strong><span>Инициатива</span></div>
+        <div><Shield size={17}/><strong><RuleMark kind="stat" value={draft.levels[0]?.classId?sheet.armor:'—'}/></strong><span>КД</span></div>
+        <div><Heart size={17}/><strong><RuleMark kind="stat" value={draft.levels[0]?.classId?sheet.hp:'—'}/></strong><span>Хиты</span></div>
+        <div><Footprints size={17}/><strong>{draft.base.length===6?<RuleModifier value={sheet.initiative}/>:'—'}</strong><span>Инициатива</span></div>
       </div>
-      <div className="summary-abilities">{abilities.map((id,index)=><div key={id}><span>{abilityShort[index]}</span><strong>{draft.base[index]?sheet.values[id]:'—'}</strong></div>)}</div>
+      <div className="summary-abilities">{abilities.map((id,index)=><div key={id}><span>{abilityShort[index]}</span><strong><RuleMark kind="stat" value={draft.base[index]?sheet.values[id]:'—'}/></strong></div>)}</div>
       <div className="overview-origin"><span><Flame size={15}/> Происхождение</span><strong>{sheet.species?.name??'—'}</strong></div>
       <div className="overview-origin"><span><Swords size={15}/> Класс</span><strong>{classNames||'—'}</strong></div>
     </div>
@@ -402,13 +531,16 @@ export function App() {
   const [tried,setTried]=useState(false)
   const [exporting,setExporting]=useState(false)
   const [pdfError,setPdfError]=useState('')
+  const level=levelStep(draft.step)
   const sheet=useMemo(()=>derive(draft),[draft])
+  const preview=useMemo(()=>level>0&&level<draft.target?derive({...draft,target:level}):sheet,[draft,level,sheet])
   useEffect(()=>{
     let active=true
     loadDrafts().then(saved=>{
       if(!active)return
       setDrafts(saved)
-      if(saved[0])setDraft(saved[0])
+      const available=saved.find(entry=>entry.edition==='2024')
+      if(available)setDraft(available)
     }).catch(()=>{if(active)setStorageStatus('Не удалось открыть черновики')}).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[])
@@ -426,10 +558,9 @@ export function App() {
     window.scrollTo({top:0,behavior:'instant'})
     requestAnimationFrame(()=>document.getElementById('page-title')?.focus({preventScroll:true}))
   }
-  const level=levelStep(draft.step)
   const stepIndex=STAGES.findIndex(stage=>stage.id===stageOf(draft.step))
   const max=draft.target
-  const blocked=draft.step==='origin'?sheet.issues.filter(issue=>issue.step===0):draft.step==='abilities'?sheet.issues.filter(issue=>issue.step===-1):level?sheet.issues.filter(issue=>issue.step===level):[]
+  const blocked=draft.step==='origin'?sheet.issues.filter(issue=>issue.step===0):draft.step==='abilities'?sheet.issues.filter(issue=>issue.step===-1):level?preview.issues.filter(issue=>issue.step===level):[]
   const next = draft.step==='setup'?'origin':draft.step==='origin'?'abilities':draft.step==='abilities'?'level:1':level?level<max?'level:'+(level+1):'story':'sheet'
   const previous=draft.step==='origin'?'setup':draft.step==='abilities'?'origin':level?level===1?'abilities':'level:'+(level-1):draft.step==='story'?'level:'+max:'story'
   const nextLabel=draft.step==='setup'?'К происхождению':draft.step==='origin'?'К характеристикам':draft.step==='abilities'?'К первому уровню':level?level<max?'К уровню '+(level+1):'К анкете':'Открыть анкету'
@@ -443,7 +574,7 @@ export function App() {
     void loadDrafts().then(saved=>setDrafts([draft,...saved.filter(entry=>entry.id!==draft.id)])).catch(()=>setDrafts([draft]))
   }
   const removeDraft=async(id:string)=>{
-    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
+    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others.find(entry=>entry.edition==='2024')??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
     setConfirm('')
   }
   const download=async()=>{
@@ -455,19 +586,29 @@ export function App() {
     }catch{setPdfError('Не удалось создать PDF. Попробуйте скачать его ещё раз.')}
     finally{setExporting(false)}
   }
+  const exportLss=async()=>{
+    if(!sheet.ready)return
+    setPdfError('')
+    try{
+      const {downloadLss}=await import('./lss')
+      downloadLss(draft,sheet)
+    }catch{setPdfError('Не удалось выгрузить персонажа для Long Story Short. Попробуйте ещё раз.')}
+  }
   const jumpToIssue=(step:number)=>navigate(issueStep(step,max))
-  return <div className="site-shell">
+  return <DetailProvider sheet={preview}><div className="site-shell">
     <header className="site-header"><div className="header-inner">
       <button className="brand-button" type="button" onClick={()=>navigate('setup')} aria-label="Кузница персонажей · кампания"><Brand/></button>
       <div className="header-actions"><button type="button" className="header-link" aria-label="Справочник" onClick={()=>setModal('reference')}><BookOpen size={17}/><span>Справочник</span></button>
         <button type="button" className="secondary header-library" onClick={openDrafts}><Users size={17}/><span>Мои персонажи</span></button></div>
     </div></header>
     <nav className="progress-nav" aria-label="Этапы создания"><div className="progress-inner">
-      {STAGES.map(({id,name,icon:Icon},i)=>{
+      {STAGES.map(({id,name,shortName,icon:Icon},i)=>{
         const active=stepIndex===i
         const completed=i<stepIndex&&(i===0||i===1&&!sheet.issues.some(issue=>issue.step===0)||i===2&&!sheet.issues.some(issue=>issue.step===-1)||i===3&&!sheet.issues.some(issue=>issue.step>0&&issue.step<=max))
-        return <div className="progress-cell" key={id}><button type="button" aria-current={active?'step':undefined} className={'progress-step '+(completed?'completed':'')} onClick={()=>navigate(id)}>
-          <span>{completed?<Check size={15}/>:<Icon size={17}/>}</span><strong>{name}</strong>
+        return <div className="progress-cell" key={id}><button type="button" aria-label={name} aria-current={active?'step':undefined} className={'progress-step '+(completed?'completed':'')} onClick={()=>navigate(id)}>
+          <span>{completed?<Check size={15}/>:<Icon size={17}/>}</span>
+          <strong className={shortName?'progress-label-full':undefined}>{name}</strong>
+          {shortName&&<strong className="progress-label-short" aria-hidden="true">{shortName}</strong>}
         </button>{i<STAGES.length-1&&<i/>}</div>
       })}
     </div></nav>
@@ -482,11 +623,12 @@ export function App() {
           {draft.step==='setup'&&<Setup draft={draft} update={update} locked={!!(draft.species||draft.background||draft.levels[0]?.classId||draft.base.length)} edition={edition=>update(d=>d.edition===edition?d:{...createDraft(edition),id:d.id,target:d.target,options:{feats:edition==='2024',multiclass:edition==='2024',content:d.options.content}})}/>}
           {draft.step==='origin'&&<Origin draft={draft} sheet={sheet} update={update}/>}
           {draft.step==='abilities'&&<Abilities draft={draft} sheet={sheet} update={update}/>}
-          {!!level&&<Advancement draft={draft} sheet={sheet} update={update} level={level} navigate={navigate}/>}
+          {!!level&&<Advancement draft={draft} sheet={sheet} preview={preview} update={update} level={level} navigate={navigate}/>}
           {draft.step==='story'&&<Story draft={draft} sheet={sheet} update={update}/>}
           {draft.step==='sheet'&&<>
             <div className="bottom-actions">
               <button type="button" className="secondary back" onClick={()=>navigate('story')}><ArrowLeft size={17}/> Редактировать</button>
+              <button type="button" className="secondary" disabled={!sheet.ready} onClick={()=>void exportLss()} title="Файл для загрузки на longstoryshort.app"><Share2 size={17}/> Экспорт в Long Story Short</button>
               <button type="button" className="primary" disabled={!sheet.ready||exporting} onClick={()=>void download()}><ArrowDownToLine size={17}/>{exporting?'Создаём PDF…':'Скачать PDF'}</button>
             </div>
             <CharacterSheet draft={draft} sheet={sheet} jump={jumpToIssue}/>
@@ -499,15 +641,15 @@ export function App() {
           </div>}
         </div>
       </div>
-      <Overview draft={draft} sheet={sheet} expanded={showOverview} close={()=>setShowOverview(false)}/>
+      <Overview draft={draft} sheet={preview} expanded={showOverview} close={()=>setShowOverview(false)}/>
     </main>
     <footer className="site-footer"><div className="footer-inner"><span>Кузница персонажей</span><span className="footer-center">D&D {draft.edition} · SRD {draft.rules}</span><button type="button" onClick={()=>setModal('rules')}>Источники и лицензия <ChevronRight size={14}/></button></div></footer>
     {modal==='reference'&&<Dialog title="Справочник D&D" wide close={()=>setModal('')}><ReferenceBrowser initialEdition={draft.edition}/></Dialog>}
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
-      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
+      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" disabled={entry.edition==='2014'} onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}{entry.edition==='2014'?' · временно недоступен':''}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>
       <button type="button" className="primary" onClick={newCharacter}><Plus size={17}/> Новый персонаж</button>
     </Dialog>}
-  </div>
+  </div></DetailProvider>
 }

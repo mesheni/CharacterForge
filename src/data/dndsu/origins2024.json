@@ -1722,7 +1722,7 @@
       "id": "arfist",
       "name": "Harper",
       "ru": "Арфист",
-      "url": "https://next.dnd.su/backgrounds/913-arfist/",
+      "url": "https://next.dnd.su/backgrounds/913-harper/",
       "source": "FRHoF",
       "scores": [
         "dex",
@@ -5342,6 +5342,21 @@
         "wis"
       ],
       "prerequisite": "4 уровень, Ловкость и Мудрость не менее 13"
+    },
+    {
+      "id": "inscription-adept",
+      "name": "Inscription Adept",
+      "ru": "Адепт начертания",
+      "url": "https://next.dnd.su/feats/548-inscription-adept",
+      "source": "WoW",
+      "category": "General",
+      "minimumLevel": 4,
+      "abilityOptions": [
+        "cha",
+        "int",
+        "wis"
+      ],
+      "prerequisite": "4 уровень, владение Инструментами каллиграфа, картографа или художника"
     }
   ]
 }

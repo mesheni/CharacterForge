@@ -3,7 +3,10 @@ import source14 from './data/srd2014.json'
 import source24 from './data/srd2024.json'
 import extra14 from './data/srd2014-extra.json'
 import spellRu from './data/spells-ru.json'
+import spellMetadata24 from './data/spell-metadata2024.json'
+import itemAttunement24 from './data/item-attunement2024.json'
 import itemRu from './data/items-ru.json'
+import pugilist24 from './data/pugilist2024.json'
 
 export type Edition = '2014' | '2024'
 export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
@@ -31,13 +34,17 @@ export const instruments = ['Барабан', 'Виола', 'Волынка', '�
 export const artisanTools = ['Алхимика', 'Гончара', 'Каллиграфа', 'Каменщика', 'Картографа', 'Кожевника', 'Кузнеца', 'Пивовара', 'Плотника', 'Повара', 'Резчика', 'Сапожника', 'Стеклодува', 'Ткача', 'Художника', 'Ювелира']
 export const games = ['Игральные кости', 'Игральные карты', 'Драконьи шахматы', 'Трёхдраконовое анте']
 export const slug = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+const masteryNames:Record<string,string> = {slow:'Замедление',nick:'Быстрый удар',push:'Толчок',vex:'Досада',sap:'Ослабление',topple:'Опрокидывание',graze:'Скользящий удар',cleave:'Рассечение'}
+export const masteryLabel = (value?:string) => value ? masteryNames[value.toLowerCase()]??value : undefined
+export const isLegacyItemAlias = (edition:Edition,id:string) => edition==='2024'&&id==='half-plate-armor'
 
-export type Item = { id:string; name:string; ru?:string; url?:string; source?:string; rarity?:string; attunement?:boolean; kind:string; cost?:string|number; damage?:string; ac?:number|string; properties?:string|string[]; mastery?:string; category?:string; range?:string; text?:string; strength?:number }
-export type Spell = { id:string; name:string; ru?:string; url?:string; source?:string; sourceGroup?:string; subclassIds?:number[]; concentration?:boolean; level:number; classes:string[]; school?:string; text?:string; range?:string; casting?:string; duration?:string; components?:string; ritual?:boolean }
+export type Item = { id:string; name:string; ru?:string; url?:string; source?:string; rarity?:string; attunement?:boolean; attunementCondition?:string; kind:string; cost?:string|number; damage?:string; ac?:number|string; properties?:string|string[]; mastery?:string; category?:string; range?:string; text?:string; strength?:number;
+  referenceStats?:{damage?:string;properties?:string|string[];weight?:string;stealth?:string|boolean} }
+export type Spell = { id:string; name:string; ru?:string; url?:string; source?:string; sourceGroup?:string; subclassIds?:number[]; concentration?:boolean; level:number; classes:string[]; school?:string; text?:string; range?:string; casting?:string; duration?:string; components?:string; ritual?:boolean; attackRoll?:boolean; dealsDamage?:boolean }
 export type Progress = { slots?:number[]; cantrips?:number; prepared?:number; known?:number; mastery?:number; invocations?:number; pactSlots?:number; pactLevel?:number; [key:string]: number | number[] | string | undefined }
-type SourceItem = Item & { armorType?:string; weaponType?:string; ranged?:boolean };
+type SourceItem = Item & { armorType?:string; weaponType?:string; ranged?:boolean; weight?:string; stealth?:string|boolean };
 type Source = { spellProgressions?:Record<string,Record<string,Progress>>; magicItems?:SourceItem[]; invocations?: (Option & {text?:string; minLevel?:number; requiresInvocation?:string; repeatable?:boolean})[]; speciesDescriptions?:Record<string,string>; progressions?:Record<string,Record<string,Progress|string[]>>; feats?:Record<string,Option[]>; classDescriptions?:Record<string,Record<string,string>>; subclassFeatures?:Record<string,Record<string,string[]>>; spells:Spell[]; features:Record<string, Record<string, string[]>>; descriptions?:Record<string,string>; items?:SourceItem[]; subclasses?:Record<string,string|{name:string;features:Record<string,string[]>}> }
-export type Option = { id:string; name:string; description?:string; url?:string; source?:string; manual?:boolean }
+export type Option = { id:string; name:string; description?:string; detail?:string; url?:string; source?:string; manual?:boolean; detailRef?:import('./details').DetailRef }
 export type Package = { gold:number; items:string[]; selects?:string[][] }
 
 const classRows = [
@@ -170,7 +177,7 @@ const commonItems: Item[] = [
 const alternateIds: Record<string,string> = { 'padded':'padded-armor','leather':'leather-armor','studded-leather':'studded-leather-armor','hide':'hide-armor','splint':'splint-armor','plate':'plate-armor','crossbow-light':'light-crossbow','crossbow-hand':'hand-crossbow','crossbow-heavy':'heavy-crossbow' }
 const spellNames: Record<string,string> = Object.fromEntries(names('acid-splash:Брызги кислоты|aid:Подмога|alarm:Сигнал тревоги|animal-friendship:Дружба с животными|bane:Порча|bless:Благословение|burning-hands:Огненные ладони|charm-person:Очарование личности|chill-touch:Леденящее прикосновение|command:Приказ|cure-wounds:Лечение ран|dancing-lights:Пляшущие огоньки|detect-magic:Обнаружение магии|detect-poison-and-disease:Обнаружение яда и болезней|disguise-self:Маскировка|divine-favor:Божественное благоволение|eldritch-blast:Мистический заряд|entangle:Опутывание|feather-fall:Плавное падение|fire-bolt:Огненный снаряд|fireball:Огненный шар|fog-cloud:Туманное облако|goodberry:Чудо-ягоды|guidance:Указание|guiding-bolt:Направляющий снаряд|healing-word:Лечащее слово|hex:Сглаз|hunters-mark:Метка охотника|inflict-wounds:Нанесение ран|light:Свет|longstrider:Скороход|mage-armor:Доспехи мага|mage-hand:Волшебная рука|magic-missile:Волшебная стрела|mending:Починка|message:Сообщение|minor-illusion:Малая иллюзия|misty-step:Туманный шаг|poison-spray:Ядовитые брызги|prestidigitation:Фокусы|produce-flame:Сотворение пламени|protection-from-evil-and-good:Защита от добра и зла|ray-of-frost:Луч холода|resistance:Сопротивление|sacred-flame:Священное пламя|shield:Щит|shield-of-faith:Щит веры|shillelagh:Дубинка|shocking-grasp:Электрошок|silent-image:Безмолвный образ|sleep:Сон|spare-the-dying:Уход за умирающим|speak-with-animals:Разговор с животными|thaumaturgy:Чудотворство|thunderwave:Волна грома|true-strike:Верный удар|vicious-mockery:Злая насмешка|wish:Исполнение желаний|counterspell:Контрзаклинание|darkness:Тьма|daylight:Дневной свет|detect-thoughts:Обнаружение мыслей|dispel-magic:Рассеивание магии|divine-smite:Божественная кара|faerie-fire:Огонь фей|find-familiar:Поиск фамильяра|fly:Полёт|haste:Ускорение|hellish-rebuke:Адское возмездие|identify:Опознание|invisibility:Невидимость|knock:Открывание|levitate:Левитация|mirror-image:Отражения|revivify:Возрождение|scorching-ray:Палящий луч|slow:Замедление|spiritual-weapon:Духовное оружие|stinking-cloud:Зловонное облако|teleport:Телепортация|web:Паутина').map(x=>[x.id,x.name]))
 export const spellLabel = (spell:Spell) => spell.ru ?? (spellRu as Record<string,string>)[spell.id] ?? spellNames[spell.id] ?? spell.name
-export const itemLabel = (item:Item) => commonItems.find(entry=>entry.id===item.id)?.name ?? item.ru ?? (itemRu as Record<string,string>)[item.id] ?? item.name
+export const itemLabel = (item:Item) => item.ru ?? commonItems.find(entry=>entry.id===item.id)?.name ?? (itemRu as Record<string,string>)[item.id] ?? item.name
 
 function makeCatalog(edition:Edition, source:Source) {
   const items = new Map(commonItems.map(item=>[item.id,item]))
@@ -180,11 +187,19 @@ function makeCatalog(edition:Edition, source:Source) {
     const known = items.get(id)
     const baseCategory = (sourceItem.category??sourceItem.weaponType??'').toLowerCase()
     const category = sourceItem.kind==='weapon' && baseCategory ? (baseCategory.includes('martial')?'martial':'simple')+(baseCategory.includes('ranged')||sourceItem.ranged?' ranged':'') : sourceItem.armorType??sourceItem.category
-    const original = {...sourceItem,id,category}
+    const {damage,properties,weight,stealth}=sourceItem
+    const original = {...sourceItem,id,category,referenceStats:{damage,properties,weight,stealth}}
     items.set(id,known ? {...original,...known,cost:sourceItem.cost,mastery:sourceItem.mastery,text:sourceItem.text} : original)
   }
   const subclassFeatures = source.subclassFeatures ?? Object.fromEntries(Object.entries(source.subclasses??{}).flatMap(([id,value])=>typeof value==='string'?[]:[[id,value.features]]))
   if (edition==='2024') {
+    const halfPlate=items.get('half-plate')
+    const halfPlateSource=items.get('half-plate-armor')
+    const halfPlateStats=halfPlateSource?.referenceStats
+    if(halfPlate&&halfPlateSource&&halfPlateStats){
+      items.set('half-plate',{...halfPlate,referenceStats:halfPlateStats})
+      items.set('half-plate-armor',{...halfPlateSource,...halfPlate,id:'half-plate-armor',referenceStats:halfPlateStats,cost:halfPlateSource.cost})
+    }
     for (const [id, damage] of [['lance','1d10'],['trident','1d8']] as const) {
       const item = items.get(id)!
       items.set(id,{...item,damage})
@@ -215,6 +230,11 @@ function artificer(edition:Edition):ClassInfo {
     hp:8,primary:['int'],saves:['con','int'],skillCount:2,skills:['arcana','history','investigation','medicine','nature','perception','sleight'],
     profs:['light','medium','shield','simple'],multiclass:['light','medium','shield'],pack:edition==='2014'?artificerPack14:{gold:artificerRevision.pack.gold,items:artificerRevision.pack.items.map(id=>id==='dungeoneers-pack'?'dungeoneer-s-pack':id)},cash:150,spellAbility:'int',subclassAt:3}
 }
+function pugilist():ClassInfo {
+  return {id:'pugilist',name:'Кулачник',description:'Неофициальный класс бойца ближнего боя.',subclass:'Борец ринга',hp:10,primary:['str'],saves:['str','con'],skillCount:2,
+    skills:['acrobatics','athletics','perception','intimidation','sleight','deception','stealth'],profs:['light','simple','improvised'],multiclass:[],
+    pack:{gold:31,items:['club','handaxe','pugilist-game','dungeoneer-s-pack']},cash:0,subclassAt:3}
+}
 const artificerFeatures14:Record<string,string[]> = {1:['Магическое мастерство','Spellcasting'],2:['Инфузии предметов'],3:['Правильный инструмент для работы'],4:['Ability Score Improvement'],6:['Экспертиза в инструментах'],7:['Проблеск гениальности'],8:['Ability Score Improvement'],10:['Мастер магических предметов'],11:['Хранящий заклинание предмет'],12:['Ability Score Improvement'],14:['Знаток магических предметов'],16:['Ability Score Improvement'],18:['Великий мастер магических предметов'],19:['Ability Score Improvement'],20:['Душа изобретателя']}
 export const enabledContent = (mode?:ContentMode) => mode??'srd'
 function withSource(entry:ReferenceEntry) {
@@ -234,8 +254,10 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
     const id=spellIdFor(card.id)
     const current=spells.get(id)
     if(!current&&!inMode(card,mode))continue
+    const metadata=edition==='2024'?(spellMetadata24 as Record<string,{range?:string;casting?:string;duration?:string;components?:string;attackRoll?:boolean;dealsDamage?:boolean}>)[id]:undefined
+    const extra=current?.text && metadata ? {...(metadata.components ? {components:metadata.components} : {}),...(metadata.attackRoll!==undefined ? {attackRoll:metadata.attackRoll} : {}),...(metadata.dealsDamage!==undefined ? {dealsDamage:metadata.dealsDamage} : {})} : metadata
     spells.set(id,{
-      ...card,...current,id,ru:card.ru,source:displaySource(card),url:card.url,
+      ...card,...current,...extra,id,ru:card.ru,source:displaySource(card),url:card.url,
       classes:current&&mode==='srd'?current.classes:[...new Set([...(current?.classes??[]),...card.classes,...(card.optionalClasses??[])])],
       ritual:card.ritual??current?.ritual,
     })
@@ -243,7 +265,16 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
   const species=new Map(base.species.map(entry=>[entry.id,entry]))
   for(const card of ref.species){
     const current=species.get(card.id)
-    if(current)species.set(card.id,{...current,...withSource(card),reference:card,languageCount:card.languageCount??current.languageCount})
+    if(current){
+      // Показываем ровно те названия, что на dnd.su: имя и черты вида берём с сайта,
+      // а названия наследий подставляем в собственные записи, сохраняя их механику.
+      const lineages=card.lineages?.map(ref=>{
+        const own=current.lineages?.find(option=>option.id===ref.id)
+        return {...own,id:ref.id,name:ref.name,description:own?.description??ref.description}
+      })??current.lineages
+      species.set(card.id,{...current,...withSource(card),reference:card,languageCount:card.languageCount??current.languageCount,
+        name:card.ru||current.name,traits:card.traits??current.traits,lineages})
+    }
     else if(inMode(card,mode)&&!card.referenceOnly)species.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,speed:card.speed??30,
       size:sizeLabel(card.size)??'Средний',traits:card.traits??[],bonuses:card.bonuses,languages:card.languages,lineages:card.lineages,
       languageCount:card.languageCount,manual:!card.speed||edition==='2014'&&!card.bonuses&&!card.abilityBoost&&!card.abilityPatterns})
@@ -251,23 +282,29 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
   const backgrounds=new Map(base.backgrounds.map(entry=>[entry.id,entry]))
   for(const card of ref.backgrounds){
     const current=backgrounds.get(card.id)
-    if(current)backgrounds.set(card.id,{...current,...withSource(card),reference:card,cash:card.cashGold})
+    if(current)backgrounds.set(card.id,{...current,...withSource(card),reference:card,cash:card.cashGold,
+      name:card.ru||current.name,trait:card.feature??card.trait??current.trait})
     else if(inMode(card,mode)&&!card.referenceOnly)backgrounds.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,
       skills:card.skills??[],scores:card.scores??[],feat:card.feat,featCategory:card.featCategory,tool:card.tool,trait:card.feature??card.trait,languageCount:card.languageCount,cash:card.cashGold,
       pack:{gold:card.gold??0,items:card.items??[]},manual:card.skills?.length!==2||edition==='2024'&&card.scores?.length!==3})
   }
-  const active = (mode==='srd'?base.classes:[...base.classes,artificer(edition)]).map(cls=>{
+  const active = (mode==='srd'?base.classes:[...base.classes,artificer(edition),...(edition==='2024'&&mode==='all'?[pugilist()]:[])]).map(cls=>{
     const match=ref.classes.find(entry=>entry.id===cls.id&&inMode(entry,'official'))
-    return match?{...cls,...withSource(match)}:cls
+    return match?{...cls,...withSource(match),name:match.ru||cls.name}:cls
   })
   const subclassOptions={...base.subclassOptions}
   for(const cls of active){
     const defaultOption=subclassOptions[cls.id]?.[0]
     const cards=ref.subclasses.filter(entry=>entry.classId===cls.id)
     const equivalent=defaultOption&&cards.filter(card=>inMode(card,'official')).find(card=>[defaultOption.name,...(aliasesForSubclass[cls.id]??[])].some(name=>normalizeName(name)===normalizeName(card.name)||normalizeName(name)===normalizeName(card.id)))
+    // Название подкласса всегда показываем по-русски, как на dnd.su: английское имя остаётся
+    // только у записей, для которых русского перевода на сайте нет.
+    const standard=defaultOption&&(equivalent
+      ?{...equivalent,id:'default',name:equivalent.ru||defaultOption.name,ru:equivalent.ru||defaultOption.ru}
+      :{...defaultOption,name:defaultOption.ru||defaultOption.name})
     subclassOptions[cls.id]=[
-      ...(defaultOption?[equivalent?{...equivalent,id:'default',ru:defaultOption.ru}:defaultOption]:[]),
-      ...cards.filter(card=>card!==equivalent&&inMode(card,mode)),
+      ...(standard?[standard]:[]),
+      ...cards.filter(card=>card!==equivalent&&inMode(card,mode)).map(card=>({...card,name:card.ru||card.name})),
     ]
   }
   const items=new Map(base.items.map(item=>[item.id,item]))
@@ -276,10 +313,10 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
     const id=alternateIds[card.id]??(items.has(card.id)?card.id:byName.get(normalizeName(card.name))??card.id)
     const current=items.get(id)
     if(!current&&!inMode(card,mode))continue
-    items.set(id,{...card,kind:card.kind??'gear',...current,id,ru:card.ru,url:card.url,source:displaySource(card),rarity:card.rarity,attunement:card.attunement})
+    items.set(id,{...card,kind:card.kind??'gear',...current,id,ru:card.ru,url:card.url,source:displaySource(card),rarity:card.rarity,attunement:card.attunement,attunementCondition:edition==='2024'?(itemAttunement24 as Record<string,string>)[card.id]:undefined})
   }
   const catalog={...base,classes:active,subclassOptions,spells:[...spells.values()],species:[...species.values()],backgrounds:[...backgrounds.values()],items:[...items.values()],
-    features:mode==='srd'?base.features:{...base.features,artificer:edition==='2014'?artificerFeatures14:Object.fromEntries(Object.entries(artificerRevision.features).map(([level,entries])=>[level,entries.map(entry=>entry.name)]))},
+    features:mode==='srd'?base.features:{...base.features,artificer:edition==='2014'?artificerFeatures14:Object.fromEntries(Object.entries(artificerRevision.features).map(([level,entries])=>[level,entries.map(entry=>entry.name)])),...(edition==='2024'&&mode==='all'?{pugilist:pugilist24.features}:{})},
     referenceFeats:ref.feats.filter(entry=>inMode(entry,mode)),referenceClasses:ref.classes.filter(entry=>inMode(entry,mode))}
   memo.set(key,catalog)
   return catalog

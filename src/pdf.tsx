@@ -1,7 +1,7 @@
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer'
 import { abilities, abilityName, spellLabel } from './catalog'
 import { sign, type Draft, type Sheet } from './rules'
-import { biography, coins, combatValues, sheetIdentity } from './sheet'
+import { biography, coins, combatValues, inventoryItemState, saveRollStatus, sheetIdentity, skillRollStatus } from './sheet'
 
 const fontPath = import.meta.env.BASE_URL + 'fonts/'
 Font.register({ family:'Character', fonts:[
@@ -46,8 +46,8 @@ function CharacterDocument({draft,sheet}:{draft:Draft;sheet:Sheet}) {
       <Group title="Характеристики"><Rows values={abilities.map(id=>[abilityName[id],sheet.values[id]+' · '+sign(sheet.mods[id])])}/></Group>
       <Group title="Боевые показатели"><Rows values={combatValues(sheet)}/><Text style={styles.manual}>Текущие хиты __________    Временные хиты __________    Ресурсы __________</Text></Group>
       <Group title="Атаки"><Rows values={sheet.attacks.map(attack=>[attack.name+(attack.detail?' · '+attack.detail:''),sign(attack.bonus)+' / '+attack.damage])}/></Group>
-      <Group title="Спасброски"><Rows values={sheet.saves.map(save=>[save.name+(save.proficient?' •':''),sign(save.value)])}/></Group>
-      <Group title="Навыки"><Rows values={sheet.skills.map(skill=>[skill.name+(skill.expert?' · компетентность':skill.proficient?' •':''),sign(skill.value)])}/></Group>
+      <Group title="Спасброски"><Rows values={sheet.saves.map(save=>[save.name+(save.proficient?' •':'')+(saveRollStatus(save)?' · '+saveRollStatus(save):''),sign(save.value)])}/></Group>
+      <Group title="Навыки"><Rows values={sheet.skills.map(skill=>[skill.name+(skill.expert?' · компетентность':skill.proficient?' •':'')+(skillRollStatus(skill)?' · '+skillRollStatus(skill):''),sign(skill.value)])}/></Group>
       <Group title="Владения и языки"><Text style={styles.info}>{[...sheet.profs,...sheet.tools].join(', ')||'—'}</Text><Text style={styles.info}>{sheet.languages.join(', ')}</Text></Group>
       {sheet.features.length>0&&<Group title="Черты и способности">
         {sheet.features.map((feature,i)=><View key={i}><Text minPresenceAhead={12} style={styles.feature}>{feature.name} · {feature.source}</Text>
@@ -62,7 +62,7 @@ function CharacterDocument({draft,sheet}:{draft:Draft;sheet:Sheet}) {
           <Rows values={source.spells.map(({spell,status})=>[spellLabel(spell)+' · '+(spell.level===0?'заговор':spell.level+' ур.'),status])}/>
         </View>)}
       </Group>}
-      <Group title="Инвентарь"><Text style={styles.info}>{coins(draft,sheet)}</Text><Rows values={sheet.items.map(item=>[item.name,'× '+item.quantity])}/></Group>
+      <Group title="Инвентарь"><Text style={styles.info}>{coins(draft,sheet)}</Text><Rows values={sheet.items.map(item=>[item.name,inventoryItemState(sheet,item)])}/></Group>
       {biography(draft).map(([name,text])=><Group title={name} key={name}>{paragraphs(text).map((part,index)=><Text key={index} style={styles.info}>{part}</Text>)}</Group>)}
       <View style={styles.group}><Text style={styles.info}>{Copyright[draft.edition]}</Text></View>
       <Text fixed style={styles.footer} render={({pageNumber,totalPages})=>sheet.name+'  /  D&D '+sheet.edition+'  /  '+pageNumber+' из '+totalPages}/>
