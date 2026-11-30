@@ -303,6 +303,16 @@ function LevelUp({draft,sheet,close,save}:{draft:Draft;sheet:Sheet;close:()=>voi
   return <Dialog title={'Повышение до уровня '+level} wide busy={saving} close={close}>
     <DetailProvider sheet={next}><div className="level-up">
       <p className="muted">Выберите класс и новые способности. Лист изменится только после сохранения.</p>
+      <Panel title="Характеристики" icon={Activity}><div className="level-up-abilities">
+        {abilities.map(id=>{
+          const before=sheet.values[id],after=next.values[id],changed=after!==before
+          return <div key={id} className={'level-up-ability'+(changed?' changed':'')}>
+            <span>{abilityName[id]}</span>
+            <RuleMark kind="stat" value={before}/><RuleModifier value={Math.floor((before-10)/2)}/>
+            {changed&&<><span aria-hidden="true">→</span><RuleMark kind="stat" value={after}/><RuleModifier value={Math.floor((after-10)/2)}/></>}
+          </div>
+        })}
+      </div></Panel>
       <fieldset className="level-up-fields" disabled={saving}>
         <Advancement draft={candidate} sheet={next} preview={next} update={setCandidate} level={level}/>
         {extras.map(({step,choices})=><Panel key={step} title={step<=0?'Новые выборы происхождения':`Дополнительные выборы уровня ${step}`} icon={Gem}>

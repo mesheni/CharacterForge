@@ -550,6 +550,10 @@ details.disclosure > summary:hover { background:#ffffff05; }
 .adventure-stock button:hover,.adventure-stock button[aria-pressed=true] { background:#354244; }
 .adventure-stock small { text-align:right; color:var(--ledger-debit); }
 .level-up-fields { border:0; padding:0; margin:0; }
+.level-up-abilities { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:6px; }
+.level-up-ability { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:0.86rem; }
+.level-up-ability > span:first-child { flex:1 1 100%; color:var(--muted); }
+.level-up-ability.changed { border-color:var(--gold, #c9a25e); background:rgba(201,162,94,0.08); }
 @media (max-width:480px) {
   .adventure-header,.adventure-body { padding-left:14px; padding-right:14px; }
   .adventure-nav { padding:0 14px; gap:0 8px; }
