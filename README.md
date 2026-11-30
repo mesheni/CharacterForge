@@ -19,16 +19,32 @@
 
 Понадобится [Node.js](https://nodejs.org/) 24 LTS (минимум 20.x) вместе с npm.
 
-**Windows (PowerShell)** — в папке проекта:
+В корне проекта есть готовые скрипты запуска: **`start.cmd`** для Windows и **`start.sh`** для Linux и macOS. Они проверяют Node.js, при необходимости устанавливают зависимости и открывают приложение в браузере.
+
+**Windows** — двойной щелчок по `start.cmd` или в PowerShell:
 
 ```powershell
-npm.cmd ci
-npm.cmd run dev
+.\start.cmd
 ```
 
 **Linux и macOS** — в папке проекта:
 
 ```bash
+./start.sh
+```
+
+Без аргументов запускается сервер разработки. Другие режимы: `preview` (собрать и открыть готовую версию), `build`, `test`, `e2e`, `install`, `help`. Например, `start.cmd preview` или `./start.sh preview`.
+
+Вручную, без скрипта:
+
+```powershell
+# Windows
+npm.cmd ci
+npm.cmd run dev
+```
+
+```bash
+# Linux и macOS
 npm ci
 npm run dev
 ```
@@ -65,6 +81,7 @@ E2E-тесты сами запускают сервер разработки н�
 ## Структура проекта
 
 ```
+start.cmd, start.sh     запуск, сборка и тесты одной командой
 src/                    React-приложение и движок правил
   data/                 каталоги SRD, дополнительные материалы и русские тексты
   description-text.tsx  разбор и оформление справочных описаний
