@@ -16,6 +16,9 @@ import { normalizeName } from './reference'
 import { AttackRows, CharacterSheet, InventoryState, MagicStats } from './sheet'
 import { Adventures } from './adventures'
 import { emptyProgression, recordProgression, type JournalAction } from './progression'
+import { PdfExportDialog } from './pdf-export-dialog'
+import type { PdfExportOptions } from './pdf/reference-sheet'
+import type { PdfResolvedDescriptions } from './pdf/descriptions'
 
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
@@ -620,12 +623,13 @@ export function App() {
     try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
     setConfirm('')
   }
-  const download=async()=>{
+  const download=async(options:PdfExportOptions,details?:PdfResolvedDescriptions)=>{
     if(!sheet.ready||exporting)return
     setExporting(true);setPdfError('')
     try{
       const {downloadPdf}=await import('./pdf')
-      await downloadPdf(draft,sheet)
+      await downloadPdf(draft,sheet,options,details)
+      setModal('')
     }catch{setPdfError('Не удалось создать PDF. Попробуйте скачать его ещё раз.')}
     finally{setExporting(false)}
   }
@@ -688,7 +692,7 @@ export function App() {
             <div className="bottom-actions">
               <button type="button" className="secondary back" onClick={()=>navigate('story')}><ArrowLeft size={17}/> Редактировать</button>
               <button type="button" className="secondary" disabled={!sheet.ready} onClick={()=>void exportLss()} title="Файл для загрузки на longstoryshort.app"><Share2 size={17}/> Экспорт в Long Story Short</button>
-              <button type="button" className="primary" disabled={!sheet.ready||exporting} onClick={()=>void download()}><ArrowDownToLine size={17}/>{exporting?'Создаём PDF…':'Скачать PDF'}</button>
+              <button type="button" className="primary" disabled={!sheet.ready||exporting} onClick={()=>{setPdfError('');setModal('pdf-export')}}><ArrowDownToLine size={17}/>{exporting?'Создаём PDF…':'Экспорт в PDF'}</button>
             </div>
             {!loading&&sheet.ready&&sheet.completedLevel===draft.target&&<Adventures key={draft.id} draft={draft} sheet={sheet} record={record} levelUp={()=>setModal('level-up')}/>}
             <CharacterSheet draft={draft} sheet={sheet} jump={jumpToIssue}/>
@@ -707,6 +711,7 @@ export function App() {
     {modal==='level-up'&&<LevelUp draft={draft} sheet={sheet} close={()=>setModal('')} save={saveLevel}/>}
     {modal==='reference'&&<Dialog title="Справочник D&D" wide close={()=>setModal('')}><ReferenceBrowser initialEdition={draft.edition}/></Dialog>}
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
+    {modal==='pdf-export'&&<PdfExportDialog draft={draft} sheet={sheet} exporting={exporting} error={pdfError} onClose={()=>setModal('')} onExport={download}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
       <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>

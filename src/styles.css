@@ -556,3 +556,29 @@ details.disclosure > summary:hover { background:#ffffff05; }
   .adventure-nav button { padding-inline:2px; }
   .adventure-nav button svg { display:none; }
 }
+.pdf-export-dialog { display:grid; gap:16px; }
+.pdf-export-section { display:grid; gap:10px; }
+.pdf-export-label { font-weight:700; font-size:0.95rem; color:var(--ink); }
+.pdf-edition-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pdf-edition-option { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm, 8px); background:var(--paper-soft, rgba(255,255,255,0.03)); cursor:pointer; transition:border-color .15s, background .15s; }
+.pdf-edition-option.active { border-color:var(--gold, #c9a25e); background:rgba(201,162,94,0.08); }
+.pdf-edition-option input { margin-top:3px; }
+.pdf-edition-option strong { display:block; font-size:0.95rem; color:var(--ink); }
+.pdf-edition-option span { display:block; font-size:0.82rem; color:var(--muted); margin-top:2px; }
+.pdf-ref-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+.pdf-master-toggle { display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer; }
+.pdf-ref-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.pdf-ref-actions button.small { padding:5px 10px; font-size:0.82rem; }
+.pdf-ref-body { display:grid; gap:12px; max-height:320px; overflow-y:auto; padding-right:4px; }
+.pdf-ref-loading { margin:0; color:var(--muted); font-size:0.9rem; }
+.pdf-ref-group { display:grid; gap:6px; }
+.pdf-ref-group-title { font-weight:700; font-size:0.85rem; color:var(--gold, #c9a25e); text-transform:uppercase; letter-spacing:0.03em; }
+.pdf-ref-checklist { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:6px; }
+.pdf-ref-item { display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; cursor:pointer; font-size:0.86rem; min-width:0; }
+.pdf-ref-item-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdf-ref-item-meta { font-size:0.76rem; color:var(--muted); white-space:nowrap; }
+.pdf-export-error { margin:0; color:#e57373; font-size:0.9rem; }
+.pdf-export-footer { display:flex; justify-content:flex-end; gap:10px; padding-top:8px; border-top:1px solid var(--line); }
+@media (max-width:540px) {
+  .pdf-edition-grid { grid-template-columns:1fr; }
+}

@@ -117,9 +117,14 @@ function DetailDialog({request,close}:{request:DetailRequest;close:()=>void}) {
   const descriptionBlocks = useMemo(() => description ? parseDescription(description) : [], [description])
   const hideSummary = Boolean(description) && (entry?.section === 'spells' || entry?.section === 'items') &&
     descriptionBlocks.some(block => block.type === 'meta' || block.type === 'section')
+  const normLabel = (label: string) => label.trim().toLocaleLowerCase('ru').replace(/^требование$/, 'требования')
   const metaLabels = new Set(descriptionBlocks.flatMap(block =>
-    block.type === 'meta' ? block.fields.map(([label]) => label.trim().toLocaleLowerCase('ru')) : []))
-  const shownFields = hideSummary ? [] : fields.filter(([label]) => !metaLabels.has(label.trim().toLocaleLowerCase('ru')))
+    block.type === 'meta'
+      ? block.fields.map(([label]) => normLabel(label))
+      : block.type === 'fact'
+        ? [normLabel(block.label)]
+        : []))
+  const shownFields = hideSummary ? [] : fields.filter(([label]) => !metaLabels.has(normLabel(label)))
   return <Dialog title={name} close={close}>
     <p className="muted">D&D {edition}{source&&' · '+source}</p>
     {shownFields.length>0&&<FieldList fields={shownFields}/>}
