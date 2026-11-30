@@ -707,7 +707,7 @@ export function derive(draft:Draft) {
       if(ability)addSpells('species',species.name,ability,lineage==='forest'?['minor-illusion','speak-with-animals']:['mending','prestidigitation'],'Врождённое')
     }
     if(species.id==='gnome'&&old)tools.add('Инструменты ремонтника')
-    for(const trait of species.traits.filter(name=>!(species.id==='elf'&&lineage==='drow'&&name.includes('Тёмное зрение'))))features.push({name:trait,source:species.name,url:species.url})
+    for(const trait of species.traits.filter(name=>!(species.id==='elf'&&lineage==='drow'&&name.includes('Тёмное зрение'))))features.push({name:trait,source:species.name,url:species.url,detailRef:{section:'species',id:species.id}})
     if(!old&&species.id==='elf'&&lineage==='drow')features.push({name:'Тёмное зрение 120 фт.',source:species.name,url:species.url})
     if(!old&&species.id==='goliath'){
       if(lineage)bonusFeatures.set('giant-gift',lineage)

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, CircleHelp, X } from 'lucide-react'
 import type { Edition } from './catalog'
-import { descriptionFor, detailFor, itemContext, subclassFeatureDescription, classFeatureDescription, type DetailRef, type DetailField, type RuleDescriptions } from './details'
+import { descriptionFor, detailFor, itemContext, subclassFeatureDescription, classFeatureDescription, speciesTraitDescription, type DetailRef, type DetailField, type RuleDescriptions } from './details'
 import type { Sheet } from './rules'
 import { fieldKind, RuleText } from './rule-display'
 import { DescriptionText, parseDescription } from './description-text'
@@ -110,9 +110,15 @@ function DetailDialog({request,close}:{request:DetailRequest;close:()=>void}) {
     return () => { active = false }
   }, [edition, subclassFeature])
   const subclassId = subclassFeature && (detailFor(edition, 'subclasses', subclassFeature.subclassId)?.descriptionId ?? subclassFeature.subclassId)
-  const description = (data && entry && descriptionFor(data, entry.section, card?.descriptionId ?? entry.id)) ||
+  const fullDescription = (data && entry && descriptionFor(data, entry.section, card?.descriptionId ?? entry.id)) ||
     (classes && classFeature && classFeatureDescription(classes, classFeature)) ||
     (subclasses && subclassFeature && subclassId && subclassFeatureDescription(subclasses, {...subclassFeature, subclassId}))
+  // Черта вида: показываем только её абзац из текста вида, без таблицы вида.
+  const isSpeciesTrait = entry?.section === 'species' && Boolean(card) && name !== card?.name
+  const speciesTraits = (fields.find(([label]) => label === 'Особенности')?.[1] ?? '').split(', ')
+  const description = isSpeciesTrait
+    ? (fullDescription && speciesTraitDescription(fullDescription, name, speciesTraits)) || undefined
+    : fullDescription
   // Полное описание уже содержит параметры карточки: не дублируем их сводной таблицей.
   const descriptionBlocks = useMemo(() => description ? parseDescription(description) : [], [description])
   const hideSummary = Boolean(description) && (entry?.section === 'spells' || entry?.section === 'items') &&
@@ -124,14 +130,14 @@ function DetailDialog({request,close}:{request:DetailRequest;close:()=>void}) {
       : block.type === 'fact'
         ? [normLabel(block.label)]
         : []))
-  const shownFields = hideSummary ? [] : fields.filter(([label]) => !metaLabels.has(normLabel(label)))
+  const shownFields = hideSummary || isSpeciesTrait ? [] : fields.filter(([label]) => !metaLabels.has(normLabel(label)))
   return <Dialog title={name} close={close}>
     <p className="muted">D&D {edition}{source&&' · '+source}</p>
     {shownFields.length>0&&<FieldList fields={shownFields}/>}
     {edition==='2024'&&entry?.section==='classes'&&entry.id==='pugilist'&&<section><h3>Описания умений</h3>{Object.entries(pugilist24.features).map(([level,features])=><div key={level}>{features.filter(feature=>!['Подкласс кулачника','Умение подкласса'].includes(feature)).map(feature=><div className="detail-row" key={feature}><span>{level} ур. · {feature}</span><DetailButton edition={edition} name={feature} entry={{section:'features',id:'pugilist/'+level+'/'+feature}}/></div>)}</div>)}</section>}
     {context&&context.length>0&&<section><h3>У вашего персонажа</h3><FieldList fields={context}/></section>}
     {description&&<ReferenceText text={description} species={entry?.section==='species'}/>}
-    {!description&&card?.summary&&<ReferenceText text={card.summary} species={entry?.section==='species'}/>}
+    {!description&&!isSpeciesTrait&&card?.summary&&<ReferenceText text={card.summary} species={entry?.section==='species'}/>}
     {!description&&note&&note!==card?.original&&<ReferenceText text={note}/>}
     {section&&!data&&!failed&&<p role="status">Загружаем правила…</p>}
     {failed&&<div><p role="status">Не удалось загрузить правила.</p>

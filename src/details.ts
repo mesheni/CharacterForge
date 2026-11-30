@@ -323,6 +323,22 @@ export function itemContext(sheet: Sheet, id: string): DetailField[] {
 
 export type RuleDescriptions = Record<string, string>
 
+// Абзац одной черты вида из общего текста вида. Текст вида: заголовки черт («Название.»)
+// на отдельных строках, после последней черты идёт общее описание расы — его отрезаем.
+export function speciesTraitDescription(text: string, trait: string, traits: string[]) {
+  const norm = (value: string) => value.trim().replace(/\.$/, '').replace(/\s+\d+\s*фт\.?$/i, '').replace(/ё/gi, 'е').toLocaleLowerCase('ru')
+  const target = norm(trait)
+  const headers = new Set(traits.map(norm))
+  const lines = text.split('\n')
+  const start = lines.findIndex(line => norm(line) === target)
+  if (start < 0) return undefined
+  const isLast = norm(traits[traits.length - 1] ?? '') === target
+  // Последняя черта: за заголовком идёт один абзац описания, дальше начинается общее описание вида.
+  const end = isLast ? start + 2 : lines.findIndex((line, index) => index > start && headers.has(norm(line)))
+  const body = lines.slice(start, end < 0 ? lines.length : Math.min(end, lines.length))
+  return body.join('\n').trim() || undefined
+}
+
 export function descriptionFor(data: RuleDescriptions, section: DetailSection, id: string) {
   const key = section + '/'
   if (section === 'spells') return data[key + spellIdFor(id)] ?? data[key + referenceIdFor(id)]

@@ -3,6 +3,7 @@ import {
   classFeatureDescription,
   descriptionFor,
   detailFor,
+  speciesTraitDescription,
   subclassFeatureDescription,
   type DetailField,
   type DetailSection,
@@ -118,8 +119,15 @@ export async function loadPdfDescriptions(
       card?.summary ||
       card?.original
 
+    // Черта вида: только её абзац из текста вида, без таблицы параметров вида.
+    const isSpeciesTrait = entry?.section === 'species' && Boolean(card) && feature.name !== card?.name
+    const speciesTraits = (card?.fields.find(([label]) => label === 'Особенности')?.[1] ?? '').split(', ')
+    const description = isSpeciesTrait
+      ? (fullDescription && speciesTraitDescription(fullDescription, feature.name, speciesTraits)) || undefined
+      : fullDescription
+
     const note =
-      feature.detail && (!fullDescription || !fullDescription.includes(feature.detail.trim()))
+      feature.detail && (!description || !description.includes(feature.detail.trim()))
         ? feature.detail.trim()
         : undefined
 
@@ -129,8 +137,8 @@ export async function loadPdfDescriptions(
       source: feature.source,
       level: feature.level,
       note,
-      fields: card?.fields ?? [],
-      description: fullDescription || (!note ? feature.detail : undefined),
+      fields: isSpeciesTrait ? [] : card?.fields ?? [],
+      description: description || (!note ? feature.detail : undefined),
       isSpecies: entry?.section === 'species',
     }
   })
