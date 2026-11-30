@@ -1,13 +1,22 @@
 {
   "name": "character-forge",
   "version": "1.0.0",
+  "description": "Русскоязычный конструктор персонажей D&D",
+  "homepage": "https://github.com/mesheni/CharacterForge",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "electron:dev": "node electron/dev.mjs",
+    "electron:start": "npm run build && electron .",
+    "electron:pack": "npm run build && electron-builder --dir",
+    "electron:appimage": "npm run build && electron-builder --linux AppImage",
+    "electron:exe": "npm run build && electron-builder --win",
+    "electron:dist": "npm run build && electron-builder --linux AppImage --win"
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "^5.3.0",
@@ -22,6 +31,8 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4"

@@ -94,9 +94,9 @@ function Setup({draft,update,edition,locked}:{draft:Draft;update:Change;edition:
   return <>
     <Panel title="Правила кампании" icon={BookOpen} description="Выберите редакцию, по которой вы будете играть.">
       <div className="edition-grid">
-        {(['2024','2014'] as const).map(year=><button key={year} type="button" aria-pressed={draft.edition===year} disabled={year==='2014'||(locked&&draft.edition!==year)} className="edition-card" onClick={()=>edition(year)}>
+        {(['2024','2014'] as const).map(year=><button key={year} type="button" aria-pressed={draft.edition===year} disabled={locked&&draft.edition!==year} className="edition-card" onClick={()=>edition(year)}>
           <span className="edition-icon">{year==='2024'?<BookOpen size={22} strokeWidth={1.65}/>:<ScrollText size={22} strokeWidth={1.65}/>}</span>
-          <span><strong>D&D {year}</strong><small>{year==='2024'?'Обновлённые правила':'Временно недоступно'}</small></span>
+          <span><strong>D&D {year}</strong><small>{year==='2024'?'Обновлённые правила':'Классические правила 5e'}</small></span>
           <span className="radio-indicator">{draft.edition===year&&<Check size={12}/>}</span>
         </button>)}
       </div>
@@ -539,8 +539,7 @@ export function App() {
     loadDrafts().then(saved=>{
       if(!active)return
       setDrafts(saved)
-      const available=saved.find(entry=>entry.edition==='2024')
-      if(available)setDraft(available)
+      if(saved[0])setDraft(saved[0])
     }).catch(()=>{if(active)setStorageStatus('Не удалось открыть черновики')}).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[])
@@ -574,7 +573,7 @@ export function App() {
     void loadDrafts().then(saved=>setDrafts([draft,...saved.filter(entry=>entry.id!==draft.id)])).catch(()=>setDrafts([draft]))
   }
   const removeDraft=async(id:string)=>{
-    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others.find(entry=>entry.edition==='2024')??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
+    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
     setConfirm('')
   }
   const download=async()=>{
@@ -647,7 +646,7 @@ export function App() {
     {modal==='reference'&&<Dialog title="Справочник D&D" wide close={()=>setModal('')}><ReferenceBrowser initialEdition={draft.edition}/></Dialog>}
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
-      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" disabled={entry.edition==='2014'} onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}{entry.edition==='2014'?' · временно недоступен':''}</small></button>
+      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>
       <button type="button" className="primary" onClick={newCharacter}><Plus size={17}/> Новый персонаж</button>
     </Dialog>}
