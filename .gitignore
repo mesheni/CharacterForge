@@ -3,3 +3,7 @@ dist/
 release/
 test-results/
 playwright-report/
+
+# Локальные артефакты
+.vs/
+__pycache__/
