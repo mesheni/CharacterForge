@@ -500,6 +500,62 @@ details.disclosure > summary:hover { background:#ffffff05; }
   .disclosure-body { padding:13px 13px 16px; }
 }
 
+.adventures {
+  --ledger-ink:#1c2224;
+  --ledger-rule:#3a4748;
+  --ledger-paper:#eae4d6;
+  --ledger-credit:#b5c6a3;
+  --ledger-debit:#edbf91;
+  min-width:0;
+  background:var(--ledger-ink);
+  border:1px solid var(--ledger-rule);
+  border-top:2px solid #788d82;
+  border-radius:9px;
+}
+.adventure-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:20px 22px 16px; }
+.adventure-header h2 { color:var(--ledger-paper); font:600 clamp(1.4rem,3vw,1.85rem)/1.2 var(--serif); }
+.adventure-header p { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:8px; color:var(--soft); font-size:.8rem; }
+.adventure-header p > span + span { color:var(--ledger-debit); font-variant-numeric:tabular-nums; }
+.adventure-header svg { margin-right:2px; }
+.adventure-nav { display:flex; flex-wrap:wrap; gap:2px 12px; padding:0 22px; border-bottom:1px solid var(--ledger-rule); }
+.adventure-nav button { display:inline-flex; align-items:center; gap:6px; padding:10px 4px; border-bottom:2px solid transparent; color:var(--soft); background:none; font-size:.82rem; }
+.adventure-nav button:hover,.adventure-nav button[aria-pressed=true] { color:var(--ledger-paper); }
+.adventure-nav button[aria-pressed=true] { border-bottom-color:var(--ledger-credit); }
+.adventure-body { padding:16px 22px 20px; }
+.adventure-history,.adventure-quests,.adventure-loot-list { margin:0; padding:0; list-style:none; }
+.adventure-history li,.adventure-quests li,.adventure-loot-list li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; }
+.adventure-history li:first-child { padding-top:0; }
+.adventure-history li:last-child { padding-bottom:0; }
+.adventure-history li + li,.adventure-quests li + li,.adventure-loot-list li + li { border-top:1px solid var(--ledger-rule); }
+.adventure-history li p,.adventure-quests li,.adventure-loot-list li { font-size:.85rem; overflow-wrap:anywhere; }
+.adventure-history li small { color:var(--muted); }
+.adventure-history li h3 { margin-top:3px; font-size:.95rem; }
+.adventure-credit,.adventure-debit { white-space:nowrap; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.adventure-credit { color:var(--ledger-credit); }
+.adventure-debit { color:var(--ledger-debit); }
+.adventure-form,.adventure-loot,.level-up,.level-up-fields { display:grid; gap:12px; min-width:0; }
+.adventure-form > .field,.adventure-form > .field-note,.adventure-loot > .field { margin-top:0; }
+.adventure-form > .adventure-form { border-top:1px solid var(--ledger-rule); padding-top:16px; }
+.adventure-form h3 { font-size:1rem; }
+.adventure-fields { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.adventure-fields .field { flex:1 1 125px; min-width:0; margin:0; }
+.adventure-gold { max-width:200px; }
+.adventure-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.adventure-selection { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; border-left:2px solid var(--ledger-credit); padding-left:10px; overflow-wrap:anywhere; }
+.adventure-selection small { flex-basis:100%; color:var(--muted); }
+.adventure-loot { margin:0; padding:10px 12px 12px; border:1px solid var(--ledger-rule); }
+.adventure-loot legend { padding:0 5px; font-size:.84rem; }
+.adventure-stock { display:grid; gap:2px; margin-top:5px; }
+.adventure-stock button { display:flex; justify-content:space-between; gap:8px; padding:8px 10px; text-align:left; color:var(--text); background:#293235; border-radius:4px; overflow-wrap:anywhere; }
+.adventure-stock button:hover,.adventure-stock button[aria-pressed=true] { background:#354244; }
+.adventure-stock small { text-align:right; color:var(--ledger-debit); }
+.level-up-fields { border:0; padding:0; margin:0; }
+@media (max-width:480px) {
+  .adventure-header,.adventure-body { padding-left:14px; padding-right:14px; }
+  .adventure-nav { padding:0 14px; gap:0 8px; }
+  .adventure-nav button { padding-inline:2px; }
+  .adventure-nav button svg { display:none; }
+}
 .pdf-export-dialog { display:grid; gap:16px; }
 .pdf-export-section { display:grid; gap:10px; }
 .pdf-export-label { font-weight:700; font-size:0.95rem; color:var(--ink); }

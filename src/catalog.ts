@@ -39,7 +39,7 @@ export const masteryLabel = (value?:string) => value ? masteryNames[value.toLowe
 export const isLegacyItemAlias = (edition:Edition,id:string) => edition==='2024'&&id==='half-plate-armor'
 
 export type Item = { id:string; name:string; ru?:string; url?:string; source?:string; rarity?:string; attunement?:boolean; attunementCondition?:string; kind:string; cost?:string|number; damage?:string; ac?:number|string; properties?:string|string[]; mastery?:string; category?:string; range?:string; text?:string; strength?:number;
-  referenceStats?:{damage?:string;properties?:string|string[];weight?:string;stealth?:string|boolean} }
+  quantity?:number; referenceStats?:{damage?:string;properties?:string|string[];weight?:string;stealth?:string|boolean} }
 export type Spell = { id:string; name:string; ru?:string; url?:string; source?:string; sourceGroup?:string; subclassIds?:number[]; concentration?:boolean; level:number; classes:string[]; school?:string; text?:string; range?:string; casting?:string; duration?:string; components?:string; ritual?:boolean; attackRoll?:boolean; dealsDamage?:boolean }
 export type Progress = { slots?:number[]; cantrips?:number; prepared?:number; known?:number; mastery?:number; invocations?:number; pactSlots?:number; pactLevel?:number; [key:string]: number | number[] | string | undefined }
 type SourceItem = Item & { armorType?:string; weaponType?:string; ranged?:boolean; weight?:string; stealth?:string|boolean };

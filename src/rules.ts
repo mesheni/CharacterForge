@@ -14,6 +14,7 @@ import hunter14 from './data/hunter-options2014-ru.json'
 import arcaneShotsRu from './data/arcane-shots2024-ru.json'
 import pugilist24 from './data/pugilist2024.json'
 import { itemEffectFor, type ItemEffect } from './item-effects'
+import { progressionTotals, type Progression } from './progression'
 import {
   abilities, abilityName, artisanTools, catalogFor, catalogs, fixedPackages, games, goldDice14, fighterPack24, instruments, itemLabel, masteryLabel,
   languages14, languages24, packageLabel, skillAbility, skillIds, skillNames, slug, spellLabel, weaponGroups,
@@ -33,6 +34,7 @@ export type Draft = {
   customRules?:{features:string; proficiencies:string; hp:number; ac:number; speed:number; initiative:number};
   bonusGear:Gear[]; bonusGold:number; otherCoins:{cp:number;sp:number;ep:number;pp:number}; armor:string; shield:boolean; spentGold:number; activeMagic?:string[]; magicWeaponTargets?:Record<string,string>; magicWeaponBonuses?:Record<string,number>; magicArmorTargets?:Record<string,string>; magicArmorBonuses?:Record<string,number>; magicArmorChoices?:Record<string,string>; magicShield?:string; magicShieldChoice?:number; giantBeltVariant?:string; pugilistFisticuffs?:boolean;
   magicItemBases?:Record<string,string>; magicItemBonuses?:Record<string,number>; heldMagic?:string[];
+  progression?:Progression;
 }
 export type Feature = {name:string; detail?:string; source:string; level?:number; url?:string; detailRef?:Option['detailRef']}
 export type MagicSource = {id:string; name:string; ability:Ability; dc:number; attack:number; spells:{spell:Spell; status:string}[]}
@@ -1319,13 +1321,14 @@ export function derive(draft:Draft) {
   }
   features.push(...resources)
   const inventory = new Map<string,Gear>()
+  const journalTotals = progressionTotals(draft.progression)
   for(const item of draft.bonusGear)if(!item.id.startsWith('custom-')&&!catalog.items.some(card=>card.id===item.id)){
     issues.push({step:target+1,message:'В выбранных материалах нет предмета «'+(item.name??item.id)+'»'})
   }
-  for(const item of [...items,...draft.bonusGear]) {
+  for(const item of [...items,...draft.bonusGear,...journalTotals.items]) {
     if(item.quantity<=0)continue
     const recent=inventory.get(item.id)
-    inventory.set(item.id,{...item,quantity:item.quantity+(recent?.quantity??0)})
+    inventory.set(item.id,{...recent,...item,quantity:item.quantity+(recent?.quantity??0)})
   }
   const progressionValues = {...values}
   const completedLevel = hpDice.length
@@ -1469,7 +1472,9 @@ export function derive(draft:Draft) {
     if(entry.effect.armor&&!entry.reason&&entry.item.id!==armorId)entry.reason='Выберите этот доспех как надетый.'
   }
   if(armorId!=='none'&&!armorItems.some(item=>item.id===armorId))issues.push({step:target+1,message:'Выбранный доспех отсутствует в инвентаре'})
-  if(draft.spentGold>gold+draft.bonusGold)issues.push({step:target+1,message:'Покупки превышают доступное золото'})
+  const baseBalance=(gold+draft.bonusGold-draft.spentGold)*100
+  const balanceCopper=(draft.progression?Math.round(baseBalance):baseBalance)+journalTotals.copper
+  if(balanceCopper<0)issues.push({step:target+1,message:'Покупки превышают доступное золото'})
   if(!draft.name.trim())issues.push({step:target+1,message:'Укажите имя персонажа'})
   const clazz = classLevels
   const wornArmor=armorItems.find(item=>item.id===armorId)
@@ -1569,7 +1574,7 @@ export function derive(draft:Draft) {
     speed,climbSpeed:roving||!old&&featIds.has('athlete')?speed:0,swimSpeed:Math.max(roving?speed:0,swimmingRing?40:0),initiativeDisadvantage:armorDisadvantage('dex'),passive:10+(skills.find(skill=>skill.id==='perception')?.value??mods.wis)+(old&&featIds.has('observant')?5:0), skills,
     saves:abilities.map(id=>({id,name:abilityName[id],proficient:saves.has(id),advantage:(clazz.pugilist??0)>=14&&(['str','dex','con'] as Ability[]).includes(id),disadvantage:armorDisadvantage(id),value:mods[id]+(saves.has(id)?proficiency:0)+aura+protectionBonus+Number(luckstone)})),protectionRing,protectionCloak,luckstone,eyesOfDeceit,stridingBoots,swimmingRing,elvenBoots,elvenCloak,healthAmulet,intellectHeadband,ogreGauntlets,activeGiantBelts,genericGiantBeltScore,bracersDefense,bracersDefenseActive,attunedItems,attunementCount,attunementLimit,itemEffects,resources,
     profs:[...profs].map(id=>equipmentProfs[id]??(catalog.items.find(item=>item.id===id)?.name??id)),tools:[...tools,...(custom?.proficiencies.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)??[])],languages:[...languages],
-    features,items:[...inventory.values()].map(entry=>({...entry,name:entry.name??packageLabel(entry.id,catalog)})),gold:Math.max(0,gold+draft.bonusGold-draft.spentGold), slots,pact,magic:magicSources,magicWeapons,attacks,ready:issues.length===0,
+    features,items:[...inventory.values()].map(entry=>({...entry,name:entry.name??packageLabel(entry.id,catalog)})),gold:Math.max(0,balanceCopper/100), slots,pact,magic:magicSources,magicWeapons,attacks,ready:issues.length===0,
   }
 }
 export type Sheet = ReturnType<typeof derive>

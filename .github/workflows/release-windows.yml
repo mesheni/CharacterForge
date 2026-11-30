@@ -1,0 +1,30 @@
+name: Windows release asset
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm.cmd ci
+      - run: npm.cmd run electron:exe -- --x64 --publish never
+      - name: Attach portable EXE to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @(Get-ChildItem -LiteralPath release -Filter '*.exe' -File)
+          if ($assets.Count -ne 1) {
+            throw "Expected exactly one EXE in release/, found $($assets.Count)"
+          }
+          gh release upload "$env:GITHUB_REF_NAME" "$($assets[0].FullName)" --repo "$env:GITHUB_REPOSITORY"
