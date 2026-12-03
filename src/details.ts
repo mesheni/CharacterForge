@@ -1,6 +1,6 @@
 import featureNames from './data/features-ru.json'
 import pugilist24 from './data/pugilist2024.json'
-import { abilityName, catalogFor, itemLabel, masteryLabel, skillNames, spellLabel, type Edition } from './catalog'
+import { abilityName, canonicalItemId, catalogFor, itemLabel, masteryLabel, skillNames, spellLabel, type Edition } from './catalog'
 import { featureLabel, giantStrengthBelts, sign, type Sheet } from './rules'
 import { categoryLabel, displaySource, isPlaceholderFeature, reference, referenceIdFor, spellIdFor, subclassKey } from './reference'
 
@@ -115,6 +115,13 @@ function indexFor(edition: Edition) {
       word=>weaponPropertyNames[word.toLowerCase()]).replace(/unless mounted/gi,'вне седла').replace(/(\d)d(\d)/gi,'$1к$2'))
     add(fields, 'Мастерство оружия', masteryLabel(item.mastery))
     put('items', item.id, { name: itemLabel(item), source: item.source, url: item.url, fields, original: item.text })
+  }
+  // Старые ссылки на dnd.su id (например, weapon-1-2-3) открывают каноническую карточку.
+  for (const card of ref.items) {
+    const id = canonicalItemId(card.id)
+    if (id === card.id) continue
+    const target = sections.get('items')?.get(id)
+    if (target) put('items', card.id, target)
   }
 
   for (const cls of catalog.classes) {
@@ -265,18 +272,18 @@ export function itemContext(sheet: Sheet, id: string): DetailField[] {
     add(fields,'Магические эффекты',[applied?'Учтено: '+applied+'.':undefined,reason??holdReason].filter(Boolean).join(' ')||'Базовые параметры оружия учтены.')
     if(named.base)add(fields,'Базовый тип',itemLabel(named.base))
   }
-  else if(sheet.edition==='2024'&&sheet.items.some(entry=>entry.id===id)&&/^weapon-(?:1|2|3|1-2-or-3)$/.test(id)){
+  else if(sheet.items.some(entry=>entry.id===id)&&/^weapon-(?:1|2|3|1-2-or-3)$/.test(id)){
     const target=Object.entries(sheet.magicWeapons).find(([,values])=>values.some(value=>value.id===id))
     const selected=target?.[1].find(value=>value.id===id)
     add(fields,'Тип оружия',target&&selected?'Связано с оружием «'+(sheet.catalog.items.find(entry=>entry.id===target[0])?.ru??target[0])+'»: бонус +'+selected.bonus+' учтён в атаке и уроне.':'Эта общая запись не задаёт тип оружия и не создаёт атаку. Добавьте конкретное оружие и выберите его тип и бонус в настройках инвентаря.')
   }
-  if(sheet.edition==='2024'&&/^armor-(?:[123]|1-2-or-3)$/.test(id)&&sheet.items.some(entry=>entry.id===id)){
+  if(/^armor-(?:[123]|1-2-or-3)$/.test(id)&&sheet.items.some(entry=>entry.id===id)){
     const target=Object.entries(sheet.magicArmors).find(([,values])=>values.some(value=>value.id===id))
     const selected=target?.[1].find(value=>value.id===id)
     const worn=target&&selected&&sheet.armorId===target[0]&&sheet.magicArmorWornId===id
     add(fields,'Магические эффекты',target&&selected?'Связан с доспехом «'+(sheet.catalog.items.find(entry=>entry.id===target[0])?.ru??target[0])+'»: '+(worn?'этот экземпляр надет, +'+selected.bonus+' к КД учтён.':'этот экземпляр не надет; выберите нужный экземпляр в настройках инвентаря.'):'Добавьте доспех и выберите его тип в настройках инвентаря; бонус применяется, когда этот доспех надет.')
   }
-  else if(sheet.edition==='2024'&&/^shield-(?:[123]|1-2-or-3)$/.test(id)&&sheet.items.some(entry=>entry.id===id))
+  else if(/^shield-(?:[123]|1-2-or-3)$/.test(id)&&sheet.items.some(entry=>entry.id===id))
     add(fields,'Магические эффекты',sheet.magicShieldId!==id?'Добавьте обычный щит и выберите этот вариант в настройках инвентаря.':!sheet.shieldEquipped?'Вариант выбран, но щит не используется: бонус к КД не применяется.':!sheet.shieldBonus?'Щит используется, но нет обучения: бонус к КД не применяется.':!sheet.magicShieldBonus?'Выберите величину магического бонуса в настройках инвентаря.':'Выбран и используется: дополнительный бонус +'+sheet.magicShieldBonus+' к КД учтён.')
   else if(['boots-of-elvenkind','cloak-of-elvenkind'].includes(id)&&sheet.items.some(entry=>entry.id===id))
     add(fields,'Магические эффекты',(id==='boots-of-elvenkind'?sheet.elvenBoots:sheet.elvenCloak)?'Преимущество к проверкам Ловкости (Скрытность) учтено; помеха от доспеха его отменяет.':'Отметьте в инвентаре, что предмет надет'+(id==='cloak-of-elvenkind'?' и настроен':'')+', чтобы учесть преимущество к Скрытности.')

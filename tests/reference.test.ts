@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { catalogFor } from '../src/catalog'
+import { canonicalItemId, catalogFor } from '../src/catalog'
+import { detailFor } from '../src/details'
 import { createDraft, derive } from '../src/rules'
+import { normalizeDraftItemIds } from '../src/storage'
 
 describe('расширенные справочники',()=>{
   for(const edition of ['2014','2024'] as const){
@@ -29,6 +31,39 @@ describe('расширенные справочники',()=>{
     draft.levels=[{classId:'wizard',choices:{}}]
     const names=derive(draft).choices[1].find(choice=>choice.id==='cantrips')?.options.map(option=>option.id)
     expect(names).toContain('sword-burst')
+  })
+})
+
+describe('общие магические предметы «+1/+2/+3»',()=>{
+  const families=['ammunition','armor','shield','weapon','wand-of-the-war-mage']
+  for(const edition of ['2014','2024'] as const){
+    it(edition+' показывает каждое семейство один раз',()=>{
+      const ids=catalogFor(edition,'all').items.map(item=>item.id)
+      for(const family of families){
+        expect(ids.filter(id=>id.startsWith(family+'-1-2')),family).toEqual([family+'-1-2-or-3'])
+        expect(ids,family).not.toContain(family+'-1-2-3')
+      }
+    })
+  }
+  it('канонизирует legacy-идентификаторы dnd.su 2014',()=>{
+    expect(canonicalItemId('weapon-1-2-3')).toBe('weapon-1-2-or-3')
+    expect(canonicalItemId('shield-1-2-3')).toBe('shield-1-2-or-3')
+    expect(canonicalItemId('longsword')).toBe('longsword')
+  })
+  it('переносит legacy-идентификаторы из сохранённого черновика',()=>{
+    const draft=createDraft('2014')
+    draft.bonusGear=[{id:'weapon-1-2-3',quantity:2}]
+    draft.activeMagic=['wand-of-the-war-mage-1-2-3']
+    draft.magicWeaponTargets={'weapon-1-2-3':'longsword'}
+    draft.magicWeaponBonuses={'weapon-1-2-3':2}
+    const normalized=normalizeDraftItemIds(draft)
+    expect(normalized.bonusGear[0].id).toBe('weapon-1-2-or-3')
+    expect(normalized.activeMagic).toEqual(['wand-of-the-war-mage-1-2-or-3'])
+    expect(normalized.magicWeaponTargets).toEqual({'weapon-1-2-or-3':'longsword'})
+    expect(normalized.magicWeaponBonuses).toEqual({'weapon-1-2-or-3':2})
+  })
+  it('находит описания всех пяти семейств 2014',()=>{
+    for(const family of families)expect(detailFor('2014','items',family+'-1-2-or-3'),family).toBeDefined()
   })
 })
 

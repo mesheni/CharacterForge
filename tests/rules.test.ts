@@ -1062,3 +1062,77 @@ describe('магические предметы в редакции 2014', () =>
     expect(off.attunementCount).toBe(0)
   })
 })
+
+describe('общие магические предметы +1/+2/+3 в редакции 2014', () => {
+  it('добавляет выбранный бонус оружия к атаке и урону', () => {
+    const draft=createDraft('2014')
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.bonusGear=[{id:'longsword',quantity:1},{id:'weapon-1-2-or-3',quantity:1}]
+    const base=derive(draft).attacks.find(attack=>attack.id==='longsword')!
+    draft.magicWeaponTargets={'weapon-1-2-or-3':'longsword'}
+    expect(derive(draft).attacks.find(attack=>attack.id==='longsword')!.bonus).toBe(base.bonus)
+    draft.magicWeaponBonuses={'weapon-1-2-or-3':2}
+    const active=derive(draft).attacks.find(attack=>attack.id==='longsword')!
+    expect(active.bonus).toBe(base.bonus+2)
+    expect(active.name).toContain('+2')
+    draft.magicWeaponBonuses={'weapon-1-2-or-3':4}
+    expect(derive(draft).attacks.find(attack=>attack.id==='longsword')!.bonus).toBe(base.bonus)
+  })
+
+  it('добавляет выбранный бонус доспеха к КД', () => {
+    const draft=createDraft('2014')
+    draft.levels=[{classId:'wizard',choices:{}}]
+    draft.bonusGear=[{id:'leather-armor',quantity:1},{id:'armor-1-2-or-3',quantity:1}]
+    draft.armor='leather-armor'
+    const base=derive(draft).armor
+    draft.magicArmorTargets={'armor-1-2-or-3':'leather-armor'}
+    expect(derive(draft).armor).toBe(base)
+    draft.magicArmorBonuses={'armor-1-2-or-3':2}
+    expect(derive(draft).armor).toBe(base+2)
+  })
+
+  it('применяет магический бонус щита в 2014 и без владения', () => {
+    const wizard=createDraft('2014')
+    wizard.levels=[{classId:'wizard',choices:{}}]
+    wizard.bonusGear=[{id:'shield',quantity:1},{id:'shield-1-2-or-3',quantity:1}]
+    wizard.shield=true
+    const base=derive(wizard).armor
+    wizard.magicShield='shield-1-2-or-3'
+    wizard.magicShieldChoice=3
+    expect(derive(wizard).armor).toBe(base+3)
+    expect(derive(wizard).magicShieldBonus).toBe(3)
+
+    const fighter=createDraft('2014')
+    fighter.levels=[{classId:'fighter',choices:{}}]
+    fighter.bonusGear=[{id:'shield',quantity:1},{id:'shield-1-2-or-3',quantity:1}]
+    fighter.shield=true
+    const fighterBase=derive(fighter).armor
+    fighter.magicShield='shield-1-2-or-3'
+    fighter.magicShieldChoice=2
+    expect(derive(fighter).armor).toBe(fighterBase+2)
+  })
+
+  it('добавляет бонус палочки боевого мага к атаке заклинаний', () => {
+    const draft=createDraft('2014')
+    draft.levels=[{classId:'wizard',choices:{cantrips:['fire-bolt']}}]
+    draft.bonusGear=[{id:'wand-of-the-war-mage-1-2-or-3',quantity:1}]
+    draft.activeMagic=['wand-of-the-war-mage-1-2-or-3']
+    draft.heldMagic=['wand-of-the-war-mage-1-2-or-3']
+    const before=derive({...draft,activeMagic:[],heldMagic:[]})
+    const after=derive({...draft,magicItemBonuses:{'wand-of-the-war-mage-1-2-or-3':2}})
+    expect(after.magic.find(source=>source.id==='wizard')!.attack).toBe(before.magic.find(source=>source.id==='wizard')!.attack+2)
+    expect(after.magic.find(source=>source.id==='wizard')!.dc).toBe(before.magic.find(source=>source.id==='wizard')!.dc)
+  })
+
+  it('добавляет бонус жезла договора колдуну', () => {
+    const draft=createDraft('2014')
+    draft.levels=[{classId:'warlock',choices:{cantrips:['eldritch-blast']}}]
+    draft.bonusGear=[{id:'rod-of-the-pact-keeper',quantity:1}]
+    draft.activeMagic=['rod-of-the-pact-keeper']
+    draft.heldMagic=['rod-of-the-pact-keeper']
+    const before=derive({...draft,activeMagic:[],heldMagic:[]})
+    const after=derive({...draft,magicItemBonuses:{'rod-of-the-pact-keeper':2}})
+    const base=before.magic.find(source=>source.id==='warlock')!
+    expect(after.magic.find(source=>source.id==='warlock')).toMatchObject({attack:base.attack+2,dc:base.dc+2})
+  })
+})

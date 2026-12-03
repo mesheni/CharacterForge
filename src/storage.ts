@@ -1,3 +1,4 @@
+import { canonicalItemId } from './catalog'
 import type { Draft } from './rules'
 
 const DATABASE = 'character-forge'
@@ -15,11 +16,32 @@ function open() {
   }
   return database
 }
+function rekey<T>(record?:Record<string,T>) {
+  return record && Object.fromEntries(Object.entries(record).map(([key,value])=>[canonicalItemId(key),value])) as Record<string,T>|undefined
+}
+function remap(record?:Record<string,string>) {
+  return record && Object.fromEntries(Object.entries(record).map(([key,value])=>[canonicalItemId(key),canonicalItemId(value)])) as Record<string,string>|undefined
+}
+export function normalizeDraftItemIds(draft:Draft):Draft {
+  return {...draft,
+    bonusGear:draft.bonusGear.map(item=>({...item,id:canonicalItemId(item.id)})),
+    magicWeaponTargets:remap(draft.magicWeaponTargets),
+    magicWeaponBonuses:rekey(draft.magicWeaponBonuses),
+    magicArmorTargets:remap(draft.magicArmorTargets),
+    magicArmorBonuses:rekey(draft.magicArmorBonuses),
+    magicArmorChoices:remap(draft.magicArmorChoices),
+    magicItemBases:remap(draft.magicItemBases),
+    magicItemBonuses:rekey(draft.magicItemBonuses),
+    activeMagic:draft.activeMagic?.map(canonicalItemId),
+    heldMagic:draft.heldMagic?.map(canonicalItemId),
+    magicShield:draft.magicShield?canonicalItemId(draft.magicShield):draft.magicShield,
+  }
+}
 export async function loadDrafts() {
   const db = await open()
   return new Promise<Draft[]>((resolve,reject) => {
     const request = db.transaction(STORE).objectStore(STORE).getAll()
-    request.onsuccess = () => resolve((request.result as Draft[]).filter(draft=>draft.schema===1).sort((a,b)=>b.updated-a.updated))
+    request.onsuccess = () => resolve((request.result as Draft[]).filter(draft=>draft.schema===1).map(normalizeDraftItemIds).sort((a,b)=>b.updated-a.updated))
     request.onerror = () => reject(request.error)
   })
 }

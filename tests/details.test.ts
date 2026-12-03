@@ -440,6 +440,28 @@ it('находит описание умения при другом перев�
   expect(classFeatureDescription(data, magic)).toContain('заговор')
 })
 
+it('объясняет учёт общих магических предметов в редакции 2014', () => {
+  const draft=createDraft('2014')
+  draft.levels=[{classId:'fighter',choices:{}}]
+  draft.bonusGear=[{id:'longsword',quantity:1},{id:'weapon-1-2-or-3',quantity:1}]
+  draft.magicWeaponTargets={'weapon-1-2-or-3':'longsword'}
+  draft.magicWeaponBonuses={'weapon-1-2-or-3':3}
+  expect(itemContext(derive(draft),'weapon-1-2-or-3').some(([,value])=>value.includes('бонус +3 учтён в атаке и уроне'))).toBe(true)
+
+  draft.bonusGear.push({id:'leather-armor',quantity:1},{id:'armor-1-2-or-3',quantity:1})
+  draft.armor='leather-armor'
+  draft.magicArmorTargets={'armor-1-2-or-3':'leather-armor'}
+  draft.magicArmorBonuses={'armor-1-2-or-3':2}
+  draft.magicArmorChoices={'leather-armor':'armor-1-2-or-3'}
+  expect(itemContext(derive(draft),'armor-1-2-or-3').some(([,value])=>value.includes('+2 к КД учтён'))).toBe(true)
+
+  draft.bonusGear.push({id:'shield',quantity:1},{id:'shield-1-2-or-3',quantity:1})
+  draft.shield=true
+  draft.magicShield='shield-1-2-or-3'
+  draft.magicShieldChoice=2
+  expect(itemContext(derive(draft),'shield-1-2-or-3').some(([,value])=>value.includes('дополнительный бонус +2 к КД учтён'))).toBe(true)
+})
+
 describe('descriptionFor · черты видов 2014 с величиной в имени', () => {
   it('находит текст черты «Тёмное зрение» по имени без суффикса «60 фт.»', () => {
     const data = {

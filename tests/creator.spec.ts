@@ -371,6 +371,25 @@ test('магический бонус связывается с конкретн
   await expect(page.getByRole('dialog',{name:'Оружие +1, +2, +3'}).getByText(/бонус \+3 учтён в атаке и уроне/)).toBeVisible()
 })
 
+test('общие магические предметы 2014 связываются с оружием и не дублируются',async({page})=>{
+  await start(page,'2014',1)
+  await fillChoices(page)
+  await page.getByRole('button',{name:'К последним штрихам'}).click()
+  await page.getByRole('textbox',{name:'Поиск снаряжения'}).fill('Длинный меч')
+  await page.locator('.gear-results').getByRole('button',{name:/^Длинный меч(?:\s|$)/}).first().click()
+  await page.getByRole('textbox',{name:'Поиск снаряжения'}).fill('Оружие +1, +2, +3')
+  await expect(page.locator('.gear-results').getByRole('button',{name:/^Оружие \+1, \+2/})).toHaveCount(1)
+  await page.locator('.gear-results').getByRole('button',{name:'Оружие +1, +2, +3',exact:true}).click()
+  await page.getByLabel('Бонус общего магического оружия').selectOption('2')
+  await page.getByLabel('Тип общего магического оружия').selectOption('longsword')
+  await page.locator('.inventory-list').getByRole('button',{name:'Подробнее: Оружие +1, +2, +3'}).click()
+  await expect(page.getByRole('dialog',{name:'Оружие +1, +2, +3'}).getByText(/бонус \+2 учтён в атаке и уроне/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('textbox',{name:'Имя персонажа'}).fill('Проверка 2014')
+  await page.getByRole('button',{name:'Открыть анкету'}).click()
+  await expect(page.locator('#combat .sheet-table > div').filter({hasText:'Длинный меч +2'})).toBeVisible()
+})
+
 test('черновик 2014 сохраняется и открывается после перезагрузки',async({page})=>{
   await page.goto('/')
   await expect(page.getByText('Сохранено в браузере')).toBeVisible()

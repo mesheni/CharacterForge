@@ -1340,10 +1340,11 @@ export function derive(draft:Draft) {
   const catalogItems = new Map(catalog.items.map(item=>[item.id,item]))
   const canCast = magic.size>0 || spellcasting.length>0 || !!pact
   const arcane = ['wizard','warlock','sorcerer'].some(id=>classLevels[id])
-  if(!old)for(const id of inventory.keys()){
+  for(const id of inventory.keys()){
     const item = catalogItems.get(id)
     const effect = itemEffectFor(id)
     if(!item||!effect)continue
+    if(old&&effect.spell?.family!=='wand'&&effect.spell?.family!=='rod')continue
     const baseIds = effect.weapon?.bases ?? effect.armor?.bases ?? []
     const bases = baseIds.flatMap(baseId=>catalogItems.get(baseId)??[])
     const base = bases.length===1 ? bases[0] : bases.find(option=>option.id===draft.magicItemBases?.[id])
@@ -1432,7 +1433,7 @@ export function derive(draft:Draft) {
   const armorItems=[...catalog.items.filter(item=>item.kind==='armor'&&item.id!=='shield'&&inventory.has(item.id)),
     ...registeredEffects.filter(item=>item.effect.armor&&item.base).map(withBase)]
   const magicArmors:Record<string,{id:string;bonus:number;quantity:number}[]>={}
-  if(!old)for(const id of ['armor-1','armor-2','armor-3','armor-1-2-or-3']){
+  for(const id of ['armor-1','armor-2','armor-3','armor-1-2-or-3']){
     const bonus=id==='armor-1-2-or-3'?draft.magicArmorBonuses?.[id]:Number(id.slice(-1)),targetId=draft.magicArmorTargets?.[id]
     if(!bonus||![1,2,3].includes(bonus))continue
     if(!targetId||!inventory.has(id)||itemEffects[targetId]?.effect.armor||!armorItems.some(item=>item.id===targetId))continue
@@ -1450,9 +1451,9 @@ export function derive(draft:Draft) {
   const magicArmorBonusOf=(id:string)=>magicArmorVariantOf(id)?.bonus??(!itemEffects[id]?.reason?itemEffects[id]?.effect.armor?.bonus??0:0)
   const armorTrained=(item:Item)=>profs.has(item.category??'')||!!itemEffects[item.id]?.effect.armor?.training
   const bracersDefense=inventory.has('bracers-of-defense')&&!!draft.activeMagic?.includes('bracers-of-defense')
-  const magicShieldId=!old&&/^shield-(?:[123]|1-2-or-3)$/.test(draft.magicShield??'')&&inventory.has(draft.magicShield!)?draft.magicShield:undefined
+  const magicShieldId=/^shield-(?:[123]|1-2-or-3)$/.test(draft.magicShield??'')&&inventory.has(draft.magicShield!)?draft.magicShield:undefined
   const chosenShieldBonus=magicShieldId==='shield-1-2-or-3'?draft.magicShieldChoice:Number(magicShieldId?.slice(-1))
-  const magicShieldBonus=shield&&profs.has('shield')&&chosenShieldBonus&&[1,2,3].includes(chosenShieldBonus)?chosenShieldBonus:0
+  const magicShieldBonus=shield&&(old||profs.has('shield'))&&chosenShieldBonus&&[1,2,3].includes(chosenShieldBonus)?chosenShieldBonus:0
   const acWithShield=shield&&(old||profs.has('shield'))?2+magicShieldBonus:0
   const unarmored=[10+mods.dex]
   const firstUnarmored=Object.keys(classLevels).find(id=>id==='barbarian'||id==='monk')
@@ -1491,7 +1492,7 @@ export function derive(draft:Draft) {
   if(wornArmor?.strength&&values.str<wornArmor.strength&&!(old&&species?.id==='dwarf')&&!stridingBoots)speed=Math.max(0,speed-10)
   const attacks:Attack[]=[]
   const magicWeapons:Record<string,{id:string;bonus:number;quantity:number}[]>={}
-  if(!old)for(const id of ['weapon-1','weapon-2','weapon-3','weapon-1-2-or-3']){
+  for(const id of ['weapon-1','weapon-2','weapon-3','weapon-1-2-or-3']){
     const bonus=id==='weapon-1-2-or-3'?draft.magicWeaponBonuses?.[id]:Number(id.slice(-1)),targetId=draft.magicWeaponTargets?.[id]
     if(!bonus||![1,2,3].includes(bonus))continue
     if(!targetId||!inventory.has(id)||!inventory.has(targetId)||!catalog.items.some(item=>item.id===targetId&&item.kind==='weapon'&&item.id!=='unarmed'))continue
