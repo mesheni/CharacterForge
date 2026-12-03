@@ -1030,3 +1030,35 @@ describe.each(['2014','2024'] as const)('сборка героев %s', edition=
     })
   }
 })
+
+describe('магические предметы в редакции 2014', () => {
+  it('применяет настроенные предметы и считает лимит настройки', () => {
+    const draft=createDraft('2014')
+    draft.base=[10,10,12,10,10,10]
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.bonusGear=[{id:'plate-armor',quantity:1},{id:'amulet-of-health',quantity:1},
+      {id:'ring-of-protection',quantity:1},{id:'cloak-of-protection',quantity:1},
+      {id:'boots-of-striding-and-springing',quantity:1},{id:'gauntlets-of-ogre-power',quantity:1}]
+    draft.armor='plate-armor'
+    const base=derive(draft)
+    expect(base.values.con).toBe(12)
+    expect(base.speed).toBe(20)
+    draft.activeMagic=['amulet-of-health','ring-of-protection','cloak-of-protection',
+      'boots-of-striding-and-springing','gauntlets-of-ogre-power']
+    const active=derive(draft)
+    expect(active.values.con).toBe(19)
+    expect(active.values.str).toBe(19)
+    expect(active.armor).toBe(base.armor+2)
+    expect(active.saves.find(save=>save.id==='con')!.value).toBe(base.saves.find(save=>save.id==='con')!.value+5)
+    expect(active.speed).toBe(30)
+    expect(active.attunementCount).toBe(5)
+    expect(active.attunementLimit).toBe(3)
+    expect(active.issues.some(issue=>issue.message.includes('Превышен лимит настройки'))).toBe(true)
+    draft.activeMagic=[]
+    const off=derive(draft)
+    expect(off.values.con).toBe(12)
+    expect(off.armor).toBe(base.armor)
+    expect(off.speed).toBe(20)
+    expect(off.attunementCount).toBe(0)
+  })
+})

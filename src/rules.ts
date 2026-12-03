@@ -1394,23 +1394,23 @@ export function derive(draft:Draft) {
     languages.add('Дварфский')
     if(!['dwarf','duergar','dwarf-duergar'].includes(species?.id??''))features.push({name:'Тёмное зрение 60 фт. и сопротивление яду',source:itemLabel(dwarvenBelt.item)})
   }
-  const healthAmulet=!old&&inventory.has('amulet-of-health')&&!!draft.activeMagic?.includes('amulet-of-health')
-  const intellectHeadband=!old&&inventory.has('headband-of-intellect')&&!!draft.activeMagic?.includes('headband-of-intellect')
-  const ogreGauntlets=!old&&inventory.has('gauntlets-of-ogre-power')&&!!draft.activeMagic?.includes('gauntlets-of-ogre-power')
-  const activeGiantBelts=old?[]:Object.keys(giantStrengthBelts).filter(id=>inventory.has(id)&&draft.activeMagic?.includes(id))
-  const genericGiantBeltScore=!old&&inventory.has('belt-of-giant-strength')&&draft.activeMagic?.includes('belt-of-giant-strength')&&Object.hasOwn(giantStrengthBelts,draft.giantBeltVariant??'')?giantStrengthBelts[draft.giantBeltVariant!]:0
+  const healthAmulet=inventory.has('amulet-of-health')&&!!draft.activeMagic?.includes('amulet-of-health')
+  const intellectHeadband=inventory.has('headband-of-intellect')&&!!draft.activeMagic?.includes('headband-of-intellect')
+  const ogreGauntlets=inventory.has('gauntlets-of-ogre-power')&&!!draft.activeMagic?.includes('gauntlets-of-ogre-power')
+  const activeGiantBelts=Object.keys(giantStrengthBelts).filter(id=>inventory.has(id)&&draft.activeMagic?.includes(id))
+  const genericGiantBeltScore=inventory.has('belt-of-giant-strength')&&draft.activeMagic?.includes('belt-of-giant-strength')&&Object.hasOwn(giantStrengthBelts,draft.giantBeltVariant??'')?giantStrengthBelts[draft.giantBeltVariant!]:0
   if(healthAmulet)values.con=Math.max(values.con,19)
   if(intellectHeadband)values.int=Math.max(values.int,19)
   if(ogreGauntlets)values.str=Math.max(values.str,19)
   for(const id of activeGiantBelts)values.str=Math.max(values.str,giantStrengthBelts[id])
   if(genericGiantBeltScore)values.str=Math.max(values.str,genericGiantBeltScore)
   const mods=statsMap(abilities.map(id=>modifier(values[id])))
-  const protectionRing=!old&&inventory.has('ring-of-protection')&&!!draft.activeMagic?.includes('ring-of-protection')
-  const protectionCloak=!old&&inventory.has('cloak-of-protection')&&!!draft.activeMagic?.includes('cloak-of-protection')
+  const protectionRing=inventory.has('ring-of-protection')&&!!draft.activeMagic?.includes('ring-of-protection')
+  const protectionCloak=inventory.has('cloak-of-protection')&&!!draft.activeMagic?.includes('cloak-of-protection')
   const protectionBonus=Number(protectionRing)+Number(protectionCloak)+sum(focusItems.map(({effect})=>effect.defense??0))
   const luckstone=!old&&inventory.has('stone-of-good-luck-luckstone')&&!!draft.activeMagic?.includes('stone-of-good-luck-luckstone')
   const eyesOfDeceit=!old&&inventory.has('eyes-of-deceit')&&!!draft.activeMagic?.includes('eyes-of-deceit')
-  const stridingBoots=!old&&inventory.has('boots-of-striding-and-springing')&&!!draft.activeMagic?.includes('boots-of-striding-and-springing')
+  const stridingBoots=inventory.has('boots-of-striding-and-springing')&&!!draft.activeMagic?.includes('boots-of-striding-and-springing')
   const swimmingRing=inventory.has('ring-of-swimming')&&!!draft.activeMagic?.includes('ring-of-swimming')
   const elvenBoots=inventory.has('boots-of-elvenkind')&&!!draft.activeMagic?.includes('boots-of-elvenkind')
   const elvenCloak=inventory.has('cloak-of-elvenkind')&&!!draft.activeMagic?.includes('cloak-of-elvenkind')
@@ -1449,7 +1449,7 @@ export function derive(draft:Draft) {
   }
   const magicArmorBonusOf=(id:string)=>magicArmorVariantOf(id)?.bonus??(!itemEffects[id]?.reason?itemEffects[id]?.effect.armor?.bonus??0:0)
   const armorTrained=(item:Item)=>profs.has(item.category??'')||!!itemEffects[item.id]?.effect.armor?.training
-  const bracersDefense=!old&&inventory.has('bracers-of-defense')&&!!draft.activeMagic?.includes('bracers-of-defense')
+  const bracersDefense=inventory.has('bracers-of-defense')&&!!draft.activeMagic?.includes('bracers-of-defense')
   const magicShieldId=!old&&/^shield-(?:[123]|1-2-or-3)$/.test(draft.magicShield??'')&&inventory.has(draft.magicShield!)?draft.magicShield:undefined
   const chosenShieldBonus=magicShieldId==='shield-1-2-or-3'?draft.magicShieldChoice:Number(magicShieldId?.slice(-1))
   const magicShieldBonus=shield&&profs.has('shield')&&chosenShieldBonus&&[1,2,3].includes(chosenShieldBonus)?chosenShieldBonus:0
