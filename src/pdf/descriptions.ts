@@ -58,9 +58,14 @@ export function defaultSectionLoader(edition: Edition, section: DetailSection): 
   const existing = cachedSections.get(key)
   if (existing) return existing
   const base = import.meta.env?.BASE_URL ?? '/'
-  const request = fetch(`${base}reference-details/${key}.json`)
-    .then((response) => (response.ok ? (response.json() as Promise<RuleDescriptions>) : {}))
-    .catch(() => ({} as RuleDescriptions))
+  const load = (path: string) =>
+    fetch(`${base}reference-details/${path}.json`)
+      .then((response) => (response.ok ? (response.json() as Promise<RuleDescriptions>) : {}))
+      .catch(() => ({} as RuleDescriptions))
+  // Точные тексты черт видов лежат в отдельном файле с ключами species/<вид>/<черта>.
+  const request = section === 'species'
+    ? Promise.all([load(key), load(`${key}-traits`)]).then(([data, traits]) => ({ ...data, ...traits }))
+    : load(key)
   cachedSections.set(key, request)
   return request
 }
@@ -119,11 +124,15 @@ export async function loadPdfDescriptions(
       card?.summary ||
       card?.original
 
-    // Черта вида: только её абзац из текста вида, без таблицы параметров вида.
+    // Черта вида: только её описание, без таблицы параметров вида.
     const isSpeciesTrait = entry?.section === 'species' && Boolean(card) && feature.name !== card?.name
     const speciesTraits = (card?.fields.find(([label]) => label === 'Особенности')?.[1] ?? '').split(', ')
+    // Точный текст черты из species-traits.json; старый разбор по заголовкам — запасной вариант.
+    const traitDescription = isSpeciesTrait && sectionData
+      ? descriptionFor(sectionData, 'species', `${entry.id}/${feature.name}`)
+      : undefined
     const description = isSpeciesTrait
-      ? (fullDescription && speciesTraitDescription(fullDescription, feature.name, speciesTraits)) || undefined
+      ? traitDescription || (fullDescription && speciesTraitDescription(fullDescription, feature.name, speciesTraits)) || undefined
       : fullDescription
 
     const note =

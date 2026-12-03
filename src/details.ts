@@ -339,10 +339,23 @@ export function speciesTraitDescription(text: string, trait: string, traits: str
   return body.join('\n').trim() || undefined
 }
 
+// В данных 2014 года имена черт могут содержать величину («Тёмное зрение 60 фт.»), а в карточке её нет.
+// Сопоставляем по имени без числового суффикса; точное совпадение всегда имеет приоритет.
+const stripTraitUnits = (name: string) => name.replace(/\s+\d+\s*(фт\.?|футов)$/iu, '').trim()
+function speciesTraitByBaseName(data: RuleDescriptions, id: string) {
+  // id имеет вид «<вид>/<черта>»; ключи в данных — «species/<вид>/<черта>».
+  const slash = id.indexOf('/')
+  if (slash < 0) return undefined
+  const prefix = 'species/' + id.slice(0, slash) + '/'
+  const wanted = stripTraitUnits(id.slice(slash + 1))
+  const match = Object.keys(data).find(key => key.startsWith(prefix) && stripTraitUnits(key.slice(prefix.length)) === wanted)
+  return match ? data[match] : undefined
+}
+
 export function descriptionFor(data: RuleDescriptions, section: DetailSection, id: string) {
   const key = section + '/'
   if (section === 'spells') return data[key + spellIdFor(id)] ?? data[key + referenceIdFor(id)]
-  const text = data[key + id]
+  const text = data[key + id] ?? speciesTraitByBaseName(data, id)
   // Для простого снаряжения dnd.su отдаёт не описание, а строку параметров вида «Мыло · 2 мм · —».
   if (section === 'items' && text && /^[^·\n]{1,60} · [^·\n]{1,40} · —$/u.test(text.trim())) return undefined
   return text

@@ -43,10 +43,15 @@ function loadDescriptions(edition: Edition, section: DetailRef['section']) {
   const key = edition + '/' + section
   const cached = pending.get(key)
   if (cached) return cached
-  const request = fetch(import.meta.env.BASE_URL + 'reference-details/' + key + '.json').then(response => {
+  const load = (path: string) => fetch(import.meta.env.BASE_URL + 'reference-details/' + path + '.json').then(response => {
     if (!response.ok) throw new Error('Не удалось загрузить правила')
     return response.json() as Promise<RuleDescriptions>
-  }).catch(error => {
+  })
+  // Черты видов лежат отдельно от описания вида: ключи species/<вид>/<черта>.
+  const extras = section === 'species'
+    ? load(key + '-traits').catch(() => ({} as RuleDescriptions))
+    : Promise.resolve({} as RuleDescriptions)
+  const request = Promise.all([load(key), extras]).then(([data, traitData]) => ({...data, ...traitData})).catch(error => {
     pending.delete(key)
     throw error
   })
@@ -113,11 +118,13 @@ function DetailDialog({request,close}:{request:DetailRequest;close:()=>void}) {
   const fullDescription = (data && entry && descriptionFor(data, entry.section, card?.descriptionId ?? entry.id)) ||
     (classes && classFeature && classFeatureDescription(classes, classFeature)) ||
     (subclasses && subclassFeature && subclassId && subclassFeatureDescription(subclasses, {...subclassFeature, subclassId}))
-  // Черта вида: показываем только её абзац из текста вида, без таблицы вида.
+  // Черта вида: показываем только её описание, без таблицы вида.
   const isSpeciesTrait = entry?.section === 'species' && Boolean(card) && name !== card?.name
   const speciesTraits = (fields.find(([label]) => label === 'Особенности')?.[1] ?? '').split(', ')
+  // Точный текст черты из species-traits.json; старый разбор по заголовкам — запасной вариант.
+  const traitDescription = isSpeciesTrait && data ? descriptionFor(data, 'species', entry!.id + '/' + name) : undefined
   const description = isSpeciesTrait
-    ? (fullDescription && speciesTraitDescription(fullDescription, name, speciesTraits)) || undefined
+    ? traitDescription || (fullDescription && speciesTraitDescription(fullDescription, name, speciesTraits)) || undefined
     : fullDescription
   // Полное описание уже содержит параметры карточки: не дублируем их сводной таблицей.
   const descriptionBlocks = useMemo(() => description ? parseDescription(description) : [], [description])

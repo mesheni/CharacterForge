@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { catalogFor } from '../src/catalog'
 import { descriptionFor, detailEntries, detailFor, itemContext, subclassFeatureDescription, classFeatureDescription, type RuleDescriptions } from '../src/details'
@@ -438,4 +438,13 @@ it('находит описание умения при другом перев�
   expect(classFeatureDescription(data, body)).toContain('Ловкости и Мудрости увеличиваются на 4')
   const magic = detailFor('2024', 'features', "artificer/1/Tinker's Magic")!.classFeature!
   expect(classFeatureDescription(data, magic)).toContain('заговор')
+})
+
+describe('descriptionFor · черты видов 2014 с величиной в имени', () => {
+  it('находит текст черты «Тёмное зрение» по имени без суффикса «60 фт.»', () => {
+    const data = {
+      'species/dwarf/Тёмное зрение 60 фт.': 'Текст тёмного зрения.',
+    }
+    expect(descriptionFor(data as never, 'species', 'dwarf/Тёмное зрение')).toBe('Текст тёмного зрения.')
+  })
 })

@@ -98,4 +98,19 @@ describe('PDF export model & reference filtering', () => {
     const allOff = { ...allOn, includeReference: false }
     expect(hasReferenceContent(model, details, allOff)).toBe(false)
   })
+
+  it('prefers exact per-trait species text over the whole species description', async () => {
+    const { sheet } = buildCharacter('2024', 'wizard', 1)
+    const loader = async (_edition: string, section: string) =>
+      section === 'species'
+        ? {
+            'species/dwarf': 'Общее описание вида.',
+            'species/dwarf/Тёмное зрение': 'У вас есть тёмное зрение дальностью 120 футов.',
+          }
+        : {}
+    const details = await loadPdfDescriptions('2024', sheet, loader as never)
+    const darkvision = details.features.find((feature) => feature.name === 'Тёмное зрение')
+    expect(darkvision?.description).toBe('У вас есть тёмное зрение дальностью 120 футов.')
+    expect(darkvision?.fields).toEqual([])
+  })
 })
