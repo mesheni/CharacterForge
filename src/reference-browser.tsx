@@ -31,6 +31,12 @@ function browse(edition:Edition,section:Section):Card[] {
     return [...listed.map(cls=>({id:cls.id,name:cls.id,ru:cls.name,url:ref.classes.find(entry=>entry.id===cls.id)?.url??(edition==='2024'?'https://next.dnd.su/class/'+cls.id:'https://dnd.su/class/'),
       source:ref.classes.find(entry=>entry.id===cls.id)?.source??(edition==='2024'?'PH24':'PH14'),notes:[{text:'Кость хитов 1к'+cls.hp,kind:'magic' as const}],extra:!!ref.classes.find(entry=>entry.id===cls.id&&isUnofficial(entry))})),...extras.map(entry=>({...entry,notes:[{text:'Только справочник'}],extra:isUnofficial(entry)}))]
   }
+  if(section==='species'){
+    // Виды без черт и механик недоступны в конструкторе, но остаются в справочнике:
+    // помечаем их так же, как классы и подклассы вне каталога.
+    const listed=new Set(catalogFor(edition,'all').species.map(entry=>entry.id))
+    return ref.species.map(entry=>({...entry,extra:isUnofficial(entry),notes:listed.has(entry.id)?undefined:[{text:'Только справочник'}]}))
+  }
   return ref[section].map(entry=>{
     if(!('classId' in entry))return {...entry,extra:isUnofficial(entry),notes:entry.category?[{text:categoryLabel(entry.category),kind:'stat'}]:undefined}
     const available=catalogFor(edition,'all').classes.find(cls=>cls.id===entry.classId)

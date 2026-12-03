@@ -237,6 +237,11 @@ function pugilist():ClassInfo {
 }
 const artificerFeatures14:Record<string,string[]> = {1:['Магическое мастерство','Spellcasting'],2:['Инфузии предметов'],3:['Правильный инструмент для работы'],4:['Ability Score Improvement'],6:['Экспертиза в инструментах'],7:['Проблеск гениальности'],8:['Ability Score Improvement'],10:['Мастер магических предметов'],11:['Хранящий заклинание предмет'],12:['Ability Score Improvement'],14:['Знаток магических предметов'],16:['Ability Score Improvement'],18:['Великий мастер магических предметов'],19:['Ability Score Improvement'],20:['Душа изобретателя']}
 export const enabledContent = (mode?:ContentMode) => mode??'srd'
+// Вид без черт и без механик (unofficial-заглушки каталога dnd.su) собрать нельзя: он
+// остаётся только в справочнике. Пустой traits сам по себе не признак — у human,
+// human-variant и changeling механику задают bonuses/abilityBoost.
+export const hasSpeciesContent = (card:ReferenceSpecies) =>
+  Boolean(card.traits?.length||card.bonuses||card.abilityBoost||card.abilityPatterns||card.lineages?.length)
 function withSource(entry:ReferenceEntry) {
   return {url:entry.url,source:displaySource(entry)}
 }
@@ -275,7 +280,7 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
       species.set(card.id,{...current,...withSource(card),reference:card,languageCount:card.languageCount??current.languageCount,
         name:card.ru||current.name,traits:card.traits??current.traits,lineages})
     }
-    else if(inMode(card,mode)&&!card.referenceOnly)species.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,speed:card.speed??30,
+    else if(inMode(card,mode)&&!card.referenceOnly&&hasSpeciesContent(card))species.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,speed:card.speed??30,
       size:sizeLabel(card.size)??'Средний',traits:card.traits??[],bonuses:card.bonuses,languages:card.languages,lineages:card.lineages,
       languageCount:card.languageCount,manual:!card.speed||edition==='2014'&&!card.bonuses&&!card.abilityBoost&&!card.abilityPatterns})
   }
