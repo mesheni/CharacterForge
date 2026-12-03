@@ -14,6 +14,7 @@ linux:
 win:
   target:
     - portable
+  artifactName: "${productName}.${version}.${ext}"
 mac:
   target:
     - dmg
