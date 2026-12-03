@@ -480,7 +480,7 @@ export function derive(draft:Draft) {
       const warlockLevel=classLevels.warlock??0
       const options=invocations14.filter(name=>{
         const invId=slug(name)
-        const min=oldInvocationMin[invId]??1
+        const min=oldInvocationMin[invId]??0
         if(min>warlockLevel)return false
         if(!warlockLevel&&['agonizing-blast','book-of-ancient-secrets','eldritch-spear','repelling-blast','voice-of-the-chain-master'].includes(invId))return false
         return !features.some(feature=>feature.name===featureLabel(name))
@@ -1411,14 +1411,14 @@ export function derive(draft:Draft) {
   const luckstone=!old&&inventory.has('stone-of-good-luck-luckstone')&&!!draft.activeMagic?.includes('stone-of-good-luck-luckstone')
   const eyesOfDeceit=!old&&inventory.has('eyes-of-deceit')&&!!draft.activeMagic?.includes('eyes-of-deceit')
   const stridingBoots=!old&&inventory.has('boots-of-striding-and-springing')&&!!draft.activeMagic?.includes('boots-of-striding-and-springing')
-  const swimmingRing=!old&&inventory.has('ring-of-swimming')&&!!draft.activeMagic?.includes('ring-of-swimming')
-  const elvenBoots=!old&&inventory.has('boots-of-elvenkind')&&!!draft.activeMagic?.includes('boots-of-elvenkind')
-  const elvenCloak=!old&&inventory.has('cloak-of-elvenkind')&&!!draft.activeMagic?.includes('cloak-of-elvenkind')
-  const attunedItems=old?[]:[...activeItems].filter(id=>inventory.has(id)&&catalogItems.get(id)?.attunement&&itemEffects[id]?.canAttune!==false)
+  const swimmingRing=inventory.has('ring-of-swimming')&&!!draft.activeMagic?.includes('ring-of-swimming')
+  const elvenBoots=inventory.has('boots-of-elvenkind')&&!!draft.activeMagic?.includes('boots-of-elvenkind')
+  const elvenCloak=inventory.has('cloak-of-elvenkind')&&!!draft.activeMagic?.includes('cloak-of-elvenkind')
+  const attunedItems=[...activeItems].filter(id=>inventory.has(id)&&catalogItems.get(id)?.attunement&&itemEffects[id]?.canAttune!==false)
   const attunementCount=attunedItems.length
   const artificerLevel=classLevels.artificer??0
   const attunementLimit=artificerLevel>=18?6:artificerLevel>=14?5:artificerLevel>=10?4:3
-  if(!old&&attunementCount>attunementLimit)issues.push({step:target+1,message:'Превышен лимит настройки: отмечено '+attunementCount+' из '+attunementLimit+'. Снимите лишние отметки.'})
+  if(attunementCount>attunementLimit)issues.push({step:target+1,message:'Превышен лимит настройки: отмечено '+attunementCount+' из '+attunementLimit+'. Снимите лишние отметки.'})
   if(arcaneShots.length){
     const level=classLevels.fighter??0
     const die=level>=18?12:level>=15?10:level>=10?8:6
@@ -1544,7 +1544,7 @@ export function derive(draft:Draft) {
   const skills = skillIds.map(id=>{
     const clValue=Number(bonusFeatures.get('divine-order')==='thaumaturge'&&['arcana','religion'].includes(id))*Math.max(1,mods.wis)
     const drValue=Number(bonusFeatures.get('primal-order')==='magician'&&['arcana','nature'].includes(id))*Math.max(1,mods.wis)
-    const disadvantage=armorDisadvantage(skillAbility[id])||!old&&id==='stealth'&&!!wornArmor&&(wornArmor.referenceStats?.stealth===true||wornArmor.referenceStats?.stealth==='Disadvantage')
+    const disadvantage=armorDisadvantage(skillAbility[id])||id==='stealth'&&!!wornArmor&&(wornArmor.referenceStats?.stealth===true||wornArmor.referenceStats?.stealth==='Disadvantage')
     const advantage=id==='stealth'&&(elvenBoots||elvenCloak)||!old&&id==='athletics'&&srdSubclass('fighter')&&clazz.fighter>=3
     return {id,name:skillNames[id],value:mods[skillAbility[id]]+(expert.has(id)?2*proficiency:skillSet.has(id)?proficiency:clazz.bard>=2?Math.floor(proficiency/2):0)+clValue+drValue+Number(luckstone)+(id==='deception'&&eyesOfDeceit?5:0)+(id==='intimidation'&&!old&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='piss-and-vinegar'?Math.max(1,mods.str):0),proficient:skillSet.has(id),expert:expert.has(id),advantage,disadvantage}
   })

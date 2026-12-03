@@ -686,8 +686,9 @@ for (const year of ['2014','2024'] as const) {
     await page.getByRole('textbox',{name:'Поиск снаряжения'}).fill('Эльфийские сапоги')
     await page.locator('.gear-results').getByRole('button',{name:'Эльфийские сапоги',exact:true}).click()
     await page.getByRole('checkbox',{name:'Эльфийские сапоги надеты'}).check()
-    await page.getByRole('textbox',{name:'Поиск снаряжения'}).fill('Латный доспех')
-    await page.locator('.gear-results').getByRole('button',{name:/^Латный доспех 1,500 GP$/}).click({timeout:5000})
+    const plate=year==='2014'?'Латы':'Латный доспех'
+    await page.getByRole('textbox',{name:'Поиск снаряжения'}).fill(plate)
+    await page.locator('.gear-results').getByRole('button',{name:year==='2014'?/^Латы 1500 зм$/:/^Латный доспех 1,500 GP$/}).click({timeout:5000})
     await page.getByLabel('Надетый доспех').selectOption('plate-armor')
     await page.getByRole('textbox',{name:'Имя персонажа'}).fill('Алёна Тихая')
     await page.getByRole('textbox',{name:'Биография'}).fill('В поисках своего дома. '.repeat(240)+' Последняя строка истории.')
