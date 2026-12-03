@@ -22,8 +22,15 @@ jobs:
         with:
           node-version: '24'
       - run: npm.cmd ci
+      - name: Сверить тег с версией в package.json
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "$env:GITHUB_REF_NAME") {
+            throw "Тег $env:GITHUB_REF_NAME не совпадает с version $version в package.json: обновите версию и CHANGELOG либо переставьте тег"
+          }
       - run: npm.cmd run electron:exe -- --x64 --publish never
-      - name: Attach portable EXE to release
+      - name: Attach portable EXE and checksums to release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,4 +39,8 @@ jobs:
           if ($assets.Count -ne 1) {
             throw "Expected exactly one EXE in release/, found $($assets.Count)"
           }
-          gh release upload "$env:GITHUB_REF_NAME" "$($assets[0].FullName)" --repo "$env:GITHUB_REPOSITORY"
+          $exe = $assets[0]
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe.FullName).Hash.ToLowerInvariant()
+          $line = "$hash  $($exe.Name)"
+          [System.IO.File]::WriteAllText((Join-Path 'release' 'SHA256SUMS.txt'), "$line`n", [System.Text.UTF8Encoding]::new($false))
+          gh release upload "$env:GITHUB_REF_NAME" "$($exe.FullName)" (Join-Path 'release' 'SHA256SUMS.txt') --repo "$env:GITHUB_REPOSITORY"
