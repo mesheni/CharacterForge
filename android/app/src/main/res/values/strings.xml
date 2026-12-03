@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Кузница персонажей</string>
+    <string name="title_activity_main">Кузница персонажей</string>
+    <string name="package_name">app.characterforge.android</string>
+    <string name="custom_url_scheme">app.characterforge.android</string>
+</resources>

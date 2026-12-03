@@ -1,0 +1,49 @@
+name: Android debug APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    name: Сборка debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Установить зависимости
+        run: npm ci
+      - name: Собрать веб-приложение
+        run: npm run build
+      - name: Синхронизировать Capacitor
+        run: npx cap sync android
+      - name: Сделать Gradle wrapper исполняемым
+        run: chmod +x android/gradlew
+      - name: Собрать debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Загрузить debug APK как артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: character-forge-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

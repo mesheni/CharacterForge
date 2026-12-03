@@ -19,6 +19,9 @@ import { emptyProgression, recordProgression, type JournalAction } from './progr
 import { PdfExportDialog } from './pdf-export-dialog'
 import type { PdfExportOptions } from './pdf/reference-sheet'
 import type { PdfResolvedDescriptions } from './pdf/descriptions'
+import { App as CapacitorApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
+import { nextBackAction } from './android-back'
 
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
@@ -587,6 +590,20 @@ export function App() {
     requestAnimationFrame(()=>document.querySelector<HTMLElement>('.close-overview')?.focus())
     return ()=>{ document.removeEventListener('keydown',cancel);document.querySelector<HTMLElement>('.mobile-summary')?.focus() }
   },[showOverview])
+  useEffect(()=>{
+    if(!Capacitor.isNativePlatform())return
+    let disposed=false
+    let listener:{remove:()=>Promise<void>}|undefined
+    void CapacitorApp.addListener('backButton',()=>{
+      switch(nextBackAction({confirm:Boolean(confirm),modal:Boolean(modal),overview:showOverview})){
+        case 'close-confirm':setConfirm('');break
+        case 'close-modal':setModal('');break
+        case 'close-overview':setShowOverview(false);break
+        default:void CapacitorApp.exitApp()
+      }
+    }).then(handle=>{if(disposed)void handle.remove();else listener=handle})
+    return ()=>{disposed=true;if(listener)void listener.remove()}
+  },[modal,confirm,showOverview])
   const [tried,setTried]=useState(false)
   const [exporting,setExporting]=useState(false)
   const [pdfError,setPdfError]=useState('')
@@ -650,7 +667,7 @@ export function App() {
     setPdfError('')
     try{
       const {downloadLss}=await import('./lss')
-      downloadLss(draft,sheet)
+      await downloadLss(draft,sheet)
     }catch{setPdfError('Не удалось выгрузить персонажа для Long Story Short. Попробуйте ещё раз.')}
   }
   const record=(action:JournalAction)=>setDraft(current=>{

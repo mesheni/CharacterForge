@@ -75,10 +75,31 @@ npm exec -- vite preview --host 127.0.0.1
 | Веб-версия (`dist/`) | Работает в любом современном браузере, на десктопе, планшете и телефоне |
 | Windows x64, портативный `.exe` | Единственный официальный бинарник: собирается CI из коммита тега и прикладывается к релизу |
 | Linux, macOS | Запуск из исходников (`./start.sh`) или веб-сборка. Таргеты AppImage и dmg прописаны в `electron-builder.yml`: AppImage собирается локально (`npm run electron:appimage`), dmg — только на macOS (`npm exec -- electron-builder --mac dmg`). CI их не собирает и не проверяет |
+| Android, `.apk` | Отладочный APK: тот же фронтенд, что у веб-версии и Electron, упакованный Capacitor. Собирается локально (`npm run android:apk`), CI проверяет сборку на каждом push и прикладывает APK артефактом |
 
 Если в будущем появится Linux- или macOS-бинарник в релизе, он должен быть
 добавлен в CI-сборку и хотя бы раз запущен вручную — иначе это обещание, которое
 никто не проверяет.
+
+### Android (Capacitor)
+
+Android-версия использует тот же `dist/`, что веб-версия и Electron: Capacitor
+копирует его в нативный проект `android/` и открывает во встроенном WebView.
+Перед первой сборкой нужны Node.js 24, JDK 21 и Android SDK с платформой
+API 36 и build-tools (их ставит Android Studio; путь к SDK берётся из
+`ANDROID_HOME` или `android/local.properties`, путь к JDK — из `JAVA_HOME`).
+
+```bash
+npm run android:sync   # собрать dist/ и скопировать в android/
+npm run android:apk    # то же плюс debug APK
+npm run android:open   # открыть проект в Android Studio
+```
+
+Готовый файл лежит в `android/app/build/outputs/apk/debug/app-debug.apk`. Он
+подписан отладочным ключом: годится для установки на свой телефон и проверки,
+но не для публикации в магазинах. На Android экспорт PDF и JSON открывает
+системное окно «Поделиться» (файл сохраняется во временный кэш приложения), а
+кнопка «Назад» закрывает диалоги и мобильную сводку, а не приложение.
 
 ### Релиз для Windows
 
@@ -134,6 +155,9 @@ Workflow сам сверяет тег с `package.json` и падает, есл�
 | `npm run build` | Проверка типов и сборка статики в `dist/` |
 | `npm test` | Юнит-тесты движка правил, каталога и разбора описаний (Vitest) |
 | `npm run test:e2e` | Сквозные тесты интерфейса (Playwright) |
+| `npm run android:sync` | Собрать `dist/` и скопировать в нативный проект `android/` |
+| `npm run android:apk` | То же плюс отладочный APK в `android/app/build/outputs/apk/debug/` |
+| `npm run android:open` | Открыть проект `android/` в Android Studio |
 
 E2E-тесты сами запускают сервер разработки на порту 4173. Для первого запуска установите браузер: `npx playwright install chromium`, в Linux — `npx playwright install --with-deps chromium`.
 
@@ -154,6 +178,8 @@ src/                    React-приложение и движок правил
 public/
   reference-details/    подробные описания карточек (JSON по редакциям и разделам)
   art/, fonts/          изображения и шрифты
+android/                нативный проект Capacitor для APK
+capacitor.config.ts     appId, webDir и настройки системных панелей Android
 scripts/                сбор, публикация и аудит данных
 tests/                  юнит-тесты (Vitest) и сквозные тесты (Playwright)
 ```

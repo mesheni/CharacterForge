@@ -3,6 +3,7 @@ import { abilities, abilityName, itemLabel, skillAbility, slug, spellLabel, type
 import type { Draft, Sheet } from './rules'
 import slugs14 from './data/lss-spell-slugs-2014.json'
 import slugs24 from './data/lss-spell-slugs-2024.json'
+import { safeFileName, saveFile } from './save-file'
 
 // Формат персонажа Long Story Short: https://longstoryshort.app/doc/developers/characters/
 // Файл загружается на https://longstoryshort.app/characters/list/ кнопкой «Загрузить .json».
@@ -333,15 +334,8 @@ function exportSpells(edition:Edition,sheet:Sheet,base:Ability|undefined,
   return {lists,spellAbilities,charges,notes}
 }
 
-export function downloadLss(draft: Draft, sheet: Sheet) {
+export async function downloadLss(draft: Draft, sheet: Sheet) {
   const payload = buildLss(draft, sheet)
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = (sheet.name.replace(/[\\/:*?"<>|]/g, '').trim() || 'Персонаж') + ' — Long Story Short.json'
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  await saveFile(blob, `${safeFileName(sheet.name)} — Long Story Short.json`)
 }

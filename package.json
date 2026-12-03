@@ -18,9 +18,17 @@
     "electron:pack": "npm run build && electron-builder --dir",
     "electron:appimage": "npm run build && electron-builder --linux AppImage",
     "electron:exe": "npm run build && electron-builder --win",
-    "electron:dist": "npm run build && electron-builder --linux AppImage --win"
+    "electron:dist": "npm run build && electron-builder --linux AppImage --win",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run build && cap sync android && node scripts/android-apk.mjs",
+    "android:open": "cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@fontsource-variable/golos-text": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",
     "@react-pdf/renderer": "^4.3.1",
@@ -29,6 +37,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@playwright/test": "^1.52.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.1.0",

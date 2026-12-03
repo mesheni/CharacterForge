@@ -6,6 +6,7 @@ import { buildPdfModel } from './pdf/model'
 import { defaultPdfExportOptions, type PdfExportOptions } from './pdf/reference-sheet'
 import { Sheet2014Pages, type Sheet2014Templates } from './pdf/sheet-2014'
 import { Sheet2024Pages, type Sheet2024Templates } from './pdf/sheet-2024'
+import { safeFileName, saveFile } from './save-file'
 
 const fontPath = import.meta.env.BASE_URL + 'fonts/'
 Font.register({
@@ -107,13 +108,5 @@ export async function downloadPdf(
     />,
   ).toBlob()
 
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  const safeName = sheet.name.replace(/[\\/:*?"<>|]/g, '').trim() || 'Персонаж'
-  anchor.download = `${safeName} — D&D ${resolvedOptions.templateEdition}.pdf`
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  await saveFile(blob, `${safeFileName(sheet.name)} — D&D ${resolvedOptions.templateEdition}.pdf`)
 }

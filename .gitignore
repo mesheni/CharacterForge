@@ -6,5 +6,6 @@ playwright-report/
 
 # Локальные артефакты
 .vs/
+.serena/
 __pycache__/
 tsconfig.tsbuildinfo
