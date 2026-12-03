@@ -2,6 +2,7 @@
   "name": "character-forge",
   "version": "1.0.0",
   "description": "Русскоязычный конструктор персонажей D&D",
+  "license": "MIT",
   "homepage": "https://github.com/mesheni/CharacterForge",
   "private": true,
   "type": "module",
