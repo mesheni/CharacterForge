@@ -7,3 +7,4 @@ playwright-report/
 # Локальные артефакты
 .vs/
 __pycache__/
+tsconfig.tsbuildinfo
