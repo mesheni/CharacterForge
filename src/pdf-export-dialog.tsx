@@ -195,7 +195,7 @@ export function PdfExportDialog({
                               checked={!excludedKeys.has(f.key)}
                               onChange={() => toggleKey(f.key)}
                             />
-                            <span className="pdf-ref-item-name">{f.name}</span>
+                            <span className="pdf-ref-item-name" title={f.name}>{f.name}</span>
                             <span className="pdf-ref-item-meta">{f.source}</span>
                           </label>
                         ))}
@@ -216,7 +216,7 @@ export function PdfExportDialog({
                               checked={!excludedKeys.has(sp.key)}
                               onChange={() => toggleKey(sp.key)}
                             />
-                            <span className="pdf-ref-item-name">{sp.name}</span>
+                            <span className="pdf-ref-item-name" title={sp.name}>{sp.name}</span>
                             <span className="pdf-ref-item-meta">{sp.level === 0 ? 'Заговор' : `${sp.level} ур.`}</span>
                           </label>
                         ))}
@@ -237,7 +237,7 @@ export function PdfExportDialog({
                               checked={!excludedKeys.has(it.key)}
                               onChange={() => toggleKey(it.key)}
                             />
-                            <span className="pdf-ref-item-name">{it.name}</span>
+                            <span className="pdf-ref-item-name" title={it.name}>{it.name}</span>
                             <span className="pdf-ref-item-meta">{it.isMagic ? 'Маг.' : it.state}</span>
                           </label>
                         ))}
@@ -254,7 +254,7 @@ export function PdfExportDialog({
                           checked={includeCombatNotes}
                           onChange={(e) => setIncludeCombatNotes(e.target.checked)}
                         />
-                        <span className="pdf-ref-item-name">Боевые особенности и эффекты</span>
+                        <span className="pdf-ref-item-name" title="Боевые особенности и эффекты">Боевые особенности и эффекты</span>
                       </label>
                       <label className="pdf-ref-item">
                         <input
@@ -262,7 +262,7 @@ export function PdfExportDialog({
                           checked={includeOverflowBio}
                           onChange={(e) => setIncludeOverflowBio(e.target.checked)}
                         />
-                        <span className="pdf-ref-item-name">Биография, внешность и владения</span>
+                        <span className="pdf-ref-item-name" title="Биография, внешность и владения">Биография, внешность и владения</span>
                       </label>
                     </div>
                   </div>

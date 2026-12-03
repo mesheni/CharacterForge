@@ -47,9 +47,9 @@ img { max-width: 100%; }
 .brand small { display:block; margin-top:5px; font:600 .58rem/1 "Golos Text Variable", sans-serif; letter-spacing:.17em; color:#969086; }
 .brand-mark { width:41px;height:41px; display:grid; place-items:center; color:var(--gold-bright); border:1px solid #6e5030; background:linear-gradient(145deg,#392a1c,#1e1916); border-radius:8px; }
 .header-actions { display:flex; gap:23px; align-items:center; }
-.header-link,.text-button { background: none; color:var(--soft); display:inline-flex; align-items:center; gap:8px; padding:8px 0; }
+.header-link,.text-button { background: none; color:var(--soft); display:inline-flex; align-items:center; gap:8px; padding:8px 0; min-height:24px; }
 .header-link:hover,.text-button:hover { color:var(--gold-bright); }
-.header-link { font-size:.8rem; }
+.header-link { font-size:.8rem; padding-inline:6px; margin-inline:-6px; }
 .progress-nav { background:#191719; border-bottom:1px solid #3b2f29; }
 .progress-inner { display:flex; align-items:stretch; min-height:61px; }
 .progress-cell { display:flex; flex:1; align-items:center; min-width:0; }
@@ -102,7 +102,7 @@ input[type=checkbox] { accent-color:var(--gold); width:16px;height:16px; margin:
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:none; margin:0; }
 .level-scale { display:grid; grid-template-columns:repeat(5, 1fr); position:relative; gap:0; margin-top:18px; padding:0; }
 .level-scale:before { content:""; width:100%; height:2px; background:#383434; position:absolute; left:0; top:4px; border-radius:4px; }
-.level-scale button { background:none; position:relative; padding:15px 0 0; color:var(--muted); font-size:.67rem; justify-self:start; min-width:20px; text-align:left; }
+.level-scale button { background:none; position:relative; padding:15px 0 0; color:var(--muted); font-size:.67rem; justify-self:start; min-width:24px; text-align:left; }
 .level-scale button:nth-child(n+2):nth-child(-n+4) { justify-self:center; }
 .level-scale button:last-child { justify-self:end; text-align:right; }
 .level-scale button:before { content:""; position:absolute; top:1px; left:0; width:7px;height:7px; border-radius:50%; background:#555251; }
@@ -254,7 +254,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:n
 .character-identity h2 { font:600 2rem/1.1 var(--serif); margin:4px 0; }
 .sheet-ready { margin-left:auto; display:inline-flex; align-items:center; gap:5px; color:#acbf99; font-size:.72rem; white-space:nowrap; }
 .sheet-nav { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
-.sheet-nav a { color:var(--gold); text-decoration:none; font-size:.77rem; }
+.sheet-nav a { color:var(--gold); text-decoration:none; font-size:.77rem; display:inline-flex; align-items:center; padding:5px 3px; margin-inline:-3px; }
 .sheet-nav a:hover { text-decoration:underline; }
 .sheet-abilities { grid-template-columns:repeat(6,minmax(0,1fr)); }
 .sheet-abilities span,.combat-grid span { color:var(--muted); font-size:.72rem; overflow-wrap:anywhere; }
@@ -314,7 +314,8 @@ dialog::backdrop { background:#09090abf; }
   .progress-cell,.progress-cell:last-child { flex:1; }
   .progress-cell i,.progress-step .progress-label-full { display:none; }
   .progress-step .progress-label-short { display:block; }
-  .progress-step { width:100%; flex-direction:column; gap:5px; min-height:59px; justify-content:center; font-size:.625rem; text-align:center; }
+  .progress-step { width:100%; flex-direction:column; gap:5px; min-height:59px; justify-content:flex-start; padding-top:9px; font-size:.6rem; text-align:center; white-space:normal; }
+  .progress-step strong { line-height:1.15; }
   .progress-step > span { width:23px;height:23px; }
 }
 @media (max-width: 480px) {

@@ -23,8 +23,8 @@ import type { PdfResolvedDescriptions } from './pdf/descriptions'
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
   {id:'setup',name:'Кампания',icon:Compass},
-  {id:'origin',name:'Происхождение',shortName:'Истоки',icon:Flame},
-  {id:'abilities',name:'Характеристики',shortName:'Параметры',icon:Activity},
+  {id:'origin',name:'Происхождение',shortName:'Проис­хождение',icon:Flame},
+  {id:'abilities',name:'Характеристики',shortName:'Характе­ристики',icon:Activity},
   {id:'level:1',name:'Развитие',icon:Swords},
   {id:'story',name:'Анкета',icon:ScrollText},
 ]
@@ -621,7 +621,7 @@ export function App() {
   const blocked=draft.step==='origin'?sheet.issues.filter(issue=>issue.step===0):draft.step==='abilities'?sheet.issues.filter(issue=>issue.step===-1):level?preview.issues.filter(issue=>issue.step===level):[]
   const next = draft.step==='setup'?'origin':draft.step==='origin'?'abilities':draft.step==='abilities'?'level:1':level?level<max?'level:'+(level+1):'story':'sheet'
   const previous=draft.step==='origin'?'setup':draft.step==='abilities'?'origin':level?level===1?'abilities':'level:'+(level-1):draft.step==='story'?'level:'+max:'story'
-  const nextLabel=draft.step==='setup'?'К происхождению':draft.step==='origin'?'К характеристикам':draft.step==='abilities'?'К первому уровню':level?level<max?'К уровню '+(level+1):'К анкете':'Открыть анкету'
+  const nextLabel=draft.step==='setup'?'К происхождению':draft.step==='origin'?'К характеристикам':draft.step==='abilities'?'К первому уровню':level?level<max?'К уровню '+(level+1):'К последним штрихам':'Открыть анкету'
   const heading=level?['Уровень '+level,level===1?'Выберите владения, снаряжение и классовые особенности.':'Распределите новые возможности героя и проверьте полученные способности.']:TITLES[draft.step]??TITLES.setup
   const newCharacter=()=>{
     setDrafts(existing=>[draft,...existing.filter(entry=>entry.id!==draft.id)])
