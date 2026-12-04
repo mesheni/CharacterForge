@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { createDraft, derive, type Draft } from '../src/rules'
-import { buildLss } from '../src/lss'
+import { buildLss, lssDarkvisionRange, lssSpellRef, lssWeaponDamageType } from '../src/lss'
 import slugs14 from '../src/data/lss-spell-slugs-2014.json'
 import slugs24 from '../src/data/lss-spell-slugs-2024.json'
 
@@ -28,6 +28,28 @@ function payload(draft: Draft, sheet: ReturnType<typeof derive>) {
   const wrapper = buildLss(draft, sheet)
   return { wrapper, data: JSON.parse(wrapper.data as string) as Record<string, any> }
 }
+
+describe('хелперы LSS', () => {
+  it('находит слаг заклинания 2014 с «/» в имени', () => {
+    expect(lssSpellRef('2014',{id:'blindness-deafness',name:'Blindness/Deafness'})).toBe(slugs14['blindness-or-deafness'])
+    expect(lssSpellRef('2014',{id:'enlarge-reduce',name:'Enlarge/Reduce'})).toBe(slugs14['enlarge-or-reduce'])
+    expect(lssSpellRef('2014',{id:'antipathy-sympathy',name:'Antipathy/Sympathy'})).toBe(slugs14['antipathy-or-sympathy'])
+  })
+
+  it('учитывает редакцию в дальности тёмного зрения', () => {
+    expect(lssDarkvisionRange('2014','orc',undefined,[{name:'Тёмное зрение'}])).toBe(60)
+    expect(lssDarkvisionRange('2014','duergar',undefined,[{name:'Тёмное зрение'}])).toBe(120)
+    expect(lssDarkvisionRange('2014','deep-gnome',undefined,[{name:'Тёмное зрение'}])).toBe(120)
+    expect(lssDarkvisionRange('2024','dwarf',undefined,[{name:'Тёмное зрение'}])).toBe(120)
+    expect(lssDarkvisionRange('2014','dwarf',undefined,[{name:'Тёмное зрение 60 фт.'}])).toBe(60)
+  })
+
+  it('выводит тип урона оружия из referenceStats', () => {
+    expect(lssWeaponDamageType({damage:'1d8',referenceStats:{damage:'1d8 Slashing'}})).toBe('slashing')
+    expect(lssWeaponDamageType({damage:'1d8 Slashing'})).toBe('slashing')
+    expect(lssWeaponDamageType({damage:'1d6'})).toBeUndefined()
+  })
+})
 
 describe('экспорт в Long Story Short', () => {
   it('раскладывает способности, особенности вида и черты по блокам и сворачивает описания', () => {

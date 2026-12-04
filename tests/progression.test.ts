@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { rewardQuantity } from '../src/progression'
 import { catalogFor } from '../src/catalog'
 import { catalogPrice, progressionTotals, recordProgression, type JournalAction } from '../src/progression'
 import { createDraft, derive } from '../src/rules'
@@ -121,5 +122,13 @@ describe('derive с журналом прогресса', () => {
 
     expect(sheet.gold).toBe(0)
     expect(sheet.issues).toContainEqual({ step: 2, message: 'Покупки превышают доступное золото' })
+  })
+})
+
+describe('размер набора в награде', () => {
+  it('умножает количество на размер набора, как в магазине', () => {
+    expect(rewardQuantity(20, 1)).toBe(20)
+    expect(rewardQuantity(1, 3)).toBe(3)
+    expect(rewardQuantity(undefined, 2)).toBe(2)
   })
 })

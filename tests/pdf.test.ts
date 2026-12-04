@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDraft, derive } from '../src/rules'
-import { buildPdfModel } from '../src/pdf/model'
+import { attunedLayout, buildPdfModel, spellcastingModifier, splitEquipment } from '../src/pdf/model'
 import { loadPdfDescriptions } from '../src/pdf/descriptions'
 import {
   defaultPdfExportOptions,
@@ -52,6 +52,18 @@ describe('PDF export model & reference filtering', () => {
       expect(model.spells.length).toBeGreaterThan(0)
       expect(model.slots[0]).toBeGreaterThan(0)
     }
+  })
+
+  it('считает модификатор заклинательной характеристики без бонуса предмета к Сл', () => {
+    const { draft } = buildCharacter('2024', 'warlock', 3)
+    draft.bonusGear=[{id:'rod-of-the-pact-keeper',quantity:1}]
+    draft.activeMagic=['rod-of-the-pact-keeper']
+    draft.heldMagic=['rod-of-the-pact-keeper']
+    draft.magicItemBonuses={'rod-of-the-pact-keeper':2}
+    const model=buildPdfModel(draft,derive(draft))
+    const source=model.magicSources[0]
+    const ability=model.abilities.find(entry=>entry.id===source.ability)!
+    expect(spellcastingModifier(source,model.abilities)).toBe(ability.signedMod)
   })
 
   it('defaults export options to character edition with all reference sections enabled', () => {
@@ -112,5 +124,26 @@ describe('PDF export model & reference filtering', () => {
     const darkvision = details.features.find((feature) => feature.name === 'Тёмное зрение')
     expect(darkvision?.description).toBe('У вас есть тёмное зрение дальностью 120 футов.')
     expect(darkvision?.fields).toEqual([])
+  })
+})
+
+
+describe('второй раунд аудита: PDF', () => {
+  it('делит снаряжение 2014 по 18 позиций без потерь', () => {
+    const lines=Array.from({length:20},(_,index)=>'• Предмет '+index)
+    const [first,rest]=splitEquipment(lines)
+    expect(first).toEqual(lines.slice(0,18))
+    expect(rest).toEqual(lines.slice(18))
+  })
+
+  it('выносит скорости лазания и плавания в боевые заметки PDF', () => {
+    const {draft,sheet}=buildCharacter('2024','ranger',6)
+    const model=buildPdfModel(draft,sheet)
+    expect(model.combatNotes.some(([label])=>label==='Скорость лазания')).toBe(true)
+    expect(model.combatNotes.some(([label])=>label==='Скорость плавания')).toBe(true)
+  })
+
+  it('раскладывает больше трёх настроенных предметов', () => {
+    expect(attunedLayout(['a','b','c','d','e'])).toEqual({slots:['a','b','c'],extra:['d','e']})
   })
 })

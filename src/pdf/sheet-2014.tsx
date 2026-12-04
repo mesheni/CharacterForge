@@ -3,7 +3,7 @@ import { Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import type { Ability } from '../catalog'
 import { sign } from '../rules'
 import type { PdfResolvedDescriptions } from './descriptions'
-import { ABILITY_SHORT_BY_ID, truncateForBox, type PdfModel } from './model'
+import { ABILITY_SHORT_BY_ID, splitEquipment, truncateForBox, type PdfModel } from './model'
 import { ReferenceSheetPage, type PdfExportOptions } from './reference-sheet'
 
 export type Sheet2014Templates = {
@@ -166,6 +166,7 @@ export function Sheet2014Pages({
     const att = it.attuned ? ' [настр.]' : ''
     return `• ${it.name}${qty}${att}`
   })
+  const [equipmentFirst, equipmentRest] = splitEquipment(equipmentLines)
 
   const attackLines: string[] = []
   for (const atk of model.attacks) {

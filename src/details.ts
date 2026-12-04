@@ -30,6 +30,17 @@ const add = (fields: DetailField[], label: string, value?: string | number) => {
   if (value !== undefined && value !== '') fields.push([label, String(value)])
 }
 
+function localizeRange(value:string) {
+  const self=value.match(/^Self\s*\((.*)\)$/i)
+  if(self){
+    const shapes:Record<string,string>={cone:'конус',line:'линия',radius:'радиус',cube:'куб',sphere:'сфера'}
+    const body=self[1].replace(/(\d+)\s*-{1,2}\s*foot\s+(cone|line|radius|cube|sphere)/gi,(_all,n,shape)=>shapes[shape.toLowerCase()]+' '+n+' фт.')
+      .replace(/(\d+)\s*feet/gi,'$1 фт.').replace(/feet/gi,'фт.')
+    return 'На себя ('+body+')'
+  }
+  return value
+}
+
 function castingLabel(value:string) {
   const conditions:Record<string,string> = {
     'Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components':'Реакция, когда вы видите, как существо в пределах 60 футов сотворяет заклинание с вербальным, соматическим или материальным компонентом',
@@ -41,7 +52,10 @@ function castingLabel(value:string) {
     'Bonus Action, which you take immediately after hitting a creature with a weapon':'Бонусное действие сразу после попадания по существу оружием',
     'Action (Overgrowth) or 8 hours (Enrichment)':'Действие (буйный рост) или 8 часов (обогащение)',
   }
-  return conditions[value] ?? value.replace(/^(?:1 )?bonus action$/i,'Бонусное действие')
+  const exact=conditions[value]
+  if(exact)return exact
+  if(/^(?:\d+\s+)?reaction/i.test(value))return '1 реакция (особое условие)'
+  return value.replace(/^(?:1 )?bonus action$/i,'Бонусное действие')
     .replace(/^(?:1 )?action$/i,'Действие').replace(/^action or ritual$/i,'Действие или ритуал')
     .replace(/^(?:1 )?reaction$/i,'Реакция').replace(/\bminutes?\b/gi,'мин.').replace(/\bhours?\b/gi,'ч.')
     .replace(/\bor ritual\b/gi,'или ритуал')
@@ -77,10 +91,10 @@ function indexFor(edition: Edition) {
     const components = spell.components ?? header?.[3]
     const time = spell.duration ?? duration?.[0]
     add(fields, 'Накладывание', casting && castingLabel(casting))
-    add(fields, 'Дальность', range?.replace(/^self$/i,'На себя').replace(/^touch$/i,'Касание').replace(/^special$/i,'Особая: см. описание')
+    add(fields, 'Дальность', range && localizeRange(range).replace(/^self$/i,'На себя').replace(/^touch$/i,'Касание').replace(/^special$/i,'Особая: см. описание')
       .replace(/^sight$/i,'В пределах видимости').replace(/^unlimited$/i,'Не ограничена').replace(/\b1 mile\b/gi,'1 миля')
       .replace(/\bmiles\b/gi,'миль').replace(/\bfeet\b/gi,'фт.'))
-    add(fields, 'Компоненты', components?.replace(/^[VSMВСМC](?:, [VSMВСМC])*/, codes=>codes.replace(/V/g,'В').replace(/[SC]/g,'С').replace(/M/g,'М')))
+    add(fields, 'Компоненты', components?.replace(/^[VSMВСМC](?:, [VSMВСМC])*/, codes=>codes.replace(/V/g,'В').replace(/[SC]/g,'С').replace(/M/g,'М')).replace(/\(([^)]*)\)/, (all, inner)=> /[A-Za-z]/.test(inner) ? '(материальный компонент)' : all))
     add(fields, 'Длительность', time?.replace(/^special$/i,'Особая: см. описание').replace(/^until dispelled or triggered$/i,'До рассеивания или срабатывания').replace(/^until dispelled$/i,'До рассеивания').replace(/^concentration,?\s*/i,'Концентрация, ')
       .replace(/\bup to\b/i,'до').replace(/^instantaneous$/i,'Мгновенно').replace(/\bminutes?\b/gi,'мин.')
       .replace(/\bhours?\b/gi,'ч.').replace(/\brounds?\b/gi,'раунд.').replace(/\bdays?\b/gi,'дн.').replace(/\byears?\b/gi,'лет'))

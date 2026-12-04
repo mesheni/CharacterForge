@@ -280,7 +280,7 @@ export function derive(draft:Draft) {
     if(top)values[top]+=2
     for(const id of boosts('ancestry-fixed-one','Прибавки вида +1',pattern.filter(n=>n===1).length,abilityOptions.filter(entry=>entry.id!==top)) as Ability[])values[id]++
   }
-  if(species?.id==='half-elf') for(const id of boosts('half-elf-boost','Прибавки полуэльфа',2,abilityOptions.filter(option=>option.id!=='cha')) as Ability[]) values[id]++
+  if(species?.id==='half-elf'&&!ancestryBoost) for(const id of boosts('half-elf-boost','Прибавки полуэльфа',2,abilityOptions.filter(option=>option.id!=='cha')) as Ability[]) values[id]++
   if(background?.scores.length) {
     const method = boosts('boost-method','Бонусы предыстории',1,[opt('2-1','+2 и +1'),opt('1-1-1','+1, +1 и +1')],['2-1'])[0]
     if(method==='1-1-1') for(const id of background.scores) values[id]++
@@ -615,13 +615,17 @@ export function derive(draft:Draft) {
   }))
   const choosePack = (pack:Package, prefix:string, select:ReturnType<typeof choicesFor>, martial:boolean) => {
     gold+=pack.gold
-    const selected = [...pack.items]
+    // Ключи выборов привязаны к номеру группы набора, а не к позиции в selected:
+    // иначе выбор инструмента/оружия теряется, когда меняются другие выборы набора.
+    const selected:{id:string;key:string}[] = pack.items.map((id,index)=>({id,key:prefix+'-pack-'+index}))
     for(const [i,group] of (pack.selects??[]).entries()) {
       const filtered=martial?group:group.filter(id=>id!=='warhammer'&&id!=='chain-mail')
-      if(filtered.length===1){ selected.push(filtered[0]); continue }
-      selected.push(...select(prefix+'-kit-'+i,'Снаряжение · выбор '+(i+1),1,rawGearOptions(filtered)))
+      if(filtered.length===1){ selected.push({id:filtered[0],key:prefix+'-single-'+i}); continue }
+      for(const id of select(prefix+'-kit-'+i,'Снаряжение · выбор '+(i+1),1,rawGearOptions(filtered)))
+        selected.push({id,key:prefix+'-kitpick-'+i})
     }
-    selected.forEach((id,i)=>{
+    const packSource = prefix.startsWith('class') ? ' · снаряжение класса' : prefix==='background' ? ' · предыстория' : ''
+    selected.forEach(({id,key})=>{
       if(id==='pugilist-game') {
         const game=choices[1]?.find(choice=>choice.id==='pugilist-game')?.value[0]
         if(game)items.push({id:'game:'+game,name:game,quantity:1})
@@ -632,7 +636,7 @@ export function derive(draft:Draft) {
         const options = id==='instrument'?instruments:id==='artisan'?artisanTools:games
         const toolField=id===background?.tool?'background-tool':'background-tool-'+id
         const toolChoice=prefix==='background'?choices[1]?.find(choice=>choice.id===toolField):undefined
-        const picked=toolChoice ? toolChoice.value[0] : select(prefix+'-tool-item-'+i,packageLabel(id,catalog),1,only(options))[0]
+        const picked=toolChoice ? toolChoice.value[0] : select(key+'-tool',packageLabel(id,catalog)+packSource,1,only(options))[0]
         if(picked)items.push({id:id+':'+picked,name:id==='artisan'?'Инструменты '+picked.toLowerCase():picked,quantity:1})
       } else if(weaponGroups.includes(id)) {
         const pool=catalog.items.filter(item=>item.kind==='weapon' && (
@@ -640,8 +644,8 @@ export function derive(draft:Draft) {
           item.category?.startsWith('martial') && (id!=='martial-melee'||!item.category.includes('ranged'))
         ))
     const group = pool.map(item=>opt(item.id,itemLabel(item),item.damage,'items'))
-        const picked=[...select(prefix+'-weapon-'+i,'Выберите оружие',1,group)]
-        if(id.endsWith('pair'))picked.push(...select(prefix+'-weapon-'+i+'-second','Выберите второе оружие',1,group))
+        const picked=[...select(key+'-weapon','Выберите оружие',1,group)]
+        if(id.endsWith('pair'))picked.push(...select(key+'-weapon-second','Выберите второе оружие',1,group))
         if(id==='martial-shield')picked.push('shield')
         items.push(...expandPackage(picked))
       } else items.push(...expandPackage([id]))
@@ -742,7 +746,6 @@ export function derive(draft:Draft) {
       if(id==='paladin'&&level>=2)domain.push('divine-smite')
       if(id==='ranger')domain.push('hunters-mark')
       if(id==='druid')domain.push('speak-with-animals')
-      if(id==='sorcerer'&&level===20)domain.push('wish')
       if(id==='bard'&&level===20)domain.push('power-word-heal','power-word-kill')
       if(id==='warlock'&&level>=9)domain.push('contact-other-plane')
       if(id==='artificer')domain.push('mending')
@@ -779,7 +782,7 @@ export function derive(draft:Draft) {
           const pool=choicesByTool[tool]
           if(!pool){tools.add(tool);continue}
           const field=tool===background.tool?'background-tool':'background-tool-'+tool
-          for(const chosen of select(field,packageLabel(tool,catalog),1,only(pool)))tools.add(tool==='artisan'?'Инструменты '+chosen.toLowerCase():chosen)
+          for(const chosen of select(field,packageLabel(tool,catalog)+' · предыстория',1,only(pool)))tools.add(tool==='artisan'?'Инструменты '+chosen.toLowerCase():chosen)
         }
       }
       const skillPool=cls.skills.filter(id=>!skillSet.has(id))
@@ -806,7 +809,7 @@ export function derive(draft:Draft) {
           else issues.push({step,message:'Бросьте '+goldDice14(cls.id)+'к4 для начального золота'})
         }
       }
-      if(background && (!old||starting==='pack')) {
+      if(background) {
         const pack=old||select('background-gear','Снаряжение предыстории',1,[opt('pack','Набор предыстории'),opt('cash',(background.cash??50)+' зм')],['pack'])[0]==='pack'
         if(pack)choosePack(background.pack,'background',select,true)
         else gold+=background.cash??50
@@ -886,11 +889,11 @@ export function derive(draft:Draft) {
         if(old&&cls.id==='warlock'&&at===1&&specialization.id==='hexblade'){
           profs.add('medium');profs.add('shield');profs.add('martial')
         }
-        if(old&&cls.id==='bard'&&at===3){
+        if(cls.id==='bard'&&at===3){
           if(specialization.id==='valor'){profs.add('medium');profs.add('shield');profs.add('martial')}
-          if(specialization.id==='swords'){profs.add('medium');profs.add('scimitar')}
+          if(old&&specialization.id==='swords'){profs.add('medium');profs.add('scimitar')}
         }
-        if(old&&cls.id==='artificer'&&at===3&&specialization.id==='battle-smith')profs.add('martial')
+        if(cls.id==='artificer'&&at===3&&(specialization.id==='battle-smith'||specialization.id==='battlesmith'))profs.add('martial')
         if(old&&cls.id==='wizard'&&at===2&&specialization.id==='bladesinging'){
           profs.add('light')
           const oneHanded=catalog.items.filter(item=>item.kind==='weapon'&&!item.category?.includes('ranged')&&!/Two-Handed/.test(String(item.properties??''))&&!weaponProficient(profs,item.id,item.category,item.properties)).map(item=>opt(item.id,itemLabel(item),item.damage,'items'))
@@ -955,14 +958,15 @@ export function derive(draft:Draft) {
         if(order){bonusFeatures.set(id,order);const option=lookup(choiceFeatures[id],order)!;addLevelFeature(step,option.name,title,option.detail)}
       }
     }
-    if(has('expertise') || has('deft explorer')&&at===2) {
+    const deftExplorer=has('deft explorer')&&at===2
+    if(has('expertise') || deftExplorer) {
       const eligible=old&&cls.id==='rogue'? [...formatSkills([...skillSet].filter(skill=>!expert.has(skill))),...(!tools.has('Экспертиза: воровские инструменты')?[opt('thieves','Воровские инструменты')]:[])]:formatSkills([...skillSet].filter(skill=>!expert.has(skill)))
-      const num=cls.id==='ranger'?1:2
+      const num=cls.id==='ranger'&&deftExplorer?1:2
       for(const id of select('expertise','Компетентность',Math.min(eligible.length,num),eligible)) {
         if(id==='thieves')tools.add('Экспертиза: воровские инструменты')
         else expert.add(id as Skill)
       }
-      if(cls.id==='ranger')for(const lang of select('ranger-languages','Языки исследователя',2,only(languages24.filter(lang=>!languages.has(lang)))))languages.add(lang)
+      if(deftExplorer)for(const lang of select('ranger-languages','Языки исследователя',2,only(languages24.filter(lang=>!languages.has(lang)))))languages.add(lang)
     }
     if(cls.id==='artificer'){
       const count=Number(old?now.infusions:now.plans)||0
@@ -1115,7 +1119,7 @@ export function derive(draft:Draft) {
       const classList=catalog.spells.filter(spell=>spell.classes.includes(subclassCaster(specialization)?'wizard':cls.id)||specialization?.id.includes('divine-soul')&&spell.classes.includes('cleric'))
       const borrowedList=catalog.spells.filter(spell=>spell.classes.some(id=>['cleric','druid','wizard'].includes(id)))
       const domain=automaticSpells(cls.id,at)
-      const bonusCantrip= Number(cls.id==='cleric'&&bonusFeatures.get('divine-order')==='thaumaturge'||cls.id==='druid'&&bonusFeatures.get('primal-order')==='magician')+Number(old&&cls.id==='druid'&&!!subclasses.druid)
+      const bonusCantrip= Number(cls.id==='cleric'&&bonusFeatures.get('divine-order')==='thaumaturge'||cls.id==='druid'&&bonusFeatures.get('primal-order')==='magician')+Number(old&&cls.id==='druid'&&srdSubclass('druid'))
       const cantripCount=(now.cantrips??0)+bonusCantrip
       if(cantripCount && (cantripCount!==ledger.cantrips.length || row.choices.cantrips))ledger.cantrips=select('cantrips','Заговоры · '+cls.name,cantripCount,spellOpts(classList.filter(spell=>spell.level===0&&!domain.includes(spell.id)&&!ledger.secrets.includes(spell.id))),ledger.cantrips)
       const maxSpell=now.pactLevel??trimSlots(now.slots).length
@@ -1461,6 +1465,7 @@ export function derive(draft:Draft) {
   if(classLevels.pugilist&&!shield)unarmored.push(12+mods.con)
   if(classLevels.monk&&!shield&&(!old||firstUnarmored==='monk'))unarmored.push(10+mods.dex+mods.wis)
   if(classLevels.sorcerer&&srdSubclass('sorcerer'))unarmored.push((old?13:10+mods.cha)+mods.dex)
+  if(!old&&classLevels.bard&&!shield&&selectedSubclasses.bard?.id==='dance')unarmored.push(10+mods.dex+mods.cha)
   const acOf=(id:string)=>{
     const item=armorItems.find(object=>object.id===id)
     if(!item)return Math.max(...unarmored)+acWithShield+(bracersDefense&&!shield?2:0)
@@ -1481,7 +1486,7 @@ export function derive(draft:Draft) {
   const wornArmor=armorItems.find(item=>item.id===armorId)
   const pugilistFisticuffsActive=!!clazz.pugilist&&!!draft.pugilistFisticuffs&&!shield&&(!wornArmor||wornArmor.category==='light')
   const bracersDefenseActive=bracersDefense&&!wornArmor&&!shield
-  const armorTrainingPenalty=!old&&!!wornArmor&&!armorTrained(wornArmor)
+  const armorTrainingPenalty=(!!wornArmor&&!armorTrained(wornArmor))||(shield&&!profs.has('shield'))
   const armorDisadvantage=(ability:Ability)=>armorTrainingPenalty&&(ability==='str'||ability==='dex')
   const roving=!old&&clazz.ranger>=6
   if(wornArmor?.category!=='heavy'){
@@ -1521,7 +1526,7 @@ export function derive(draft:Draft) {
     const quantity=inventory.get(item.id)?.quantity??0
     if(magicQuantity>quantity)issues.push({step:target+1,message:'Для «'+itemLabel(item)+'» магического оружия больше, чем экземпляров в инвентаре.'})
     const bonuses=[...(item.id==='unarmed'||quantity>magicQuantity||!variants.length?[weaponEffect?.bonus??0]:[]),...new Set(variants.map(variant=>variant.bonus))]
-    const critical=Math.min(weaponEffect?.critical??20,!old&&srdSubclass('fighter')&&clazz.fighter>=3?(clazz.fighter>=15?18:19):20,
+    const critical=Math.min(weaponEffect?.critical??20,srdSubclass('fighter')&&clazz.fighter>=3?(clazz.fighter>=15?18:19):20,
       !old&&item.id==='unarmed'&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='sweet-science'?19:20)
     const heavyPenalty=!old&&/\bheavy\b/i.test(props)&&(ranged?values.dex:values.str)<13
     for(const magicBonus of bonuses){
@@ -1547,7 +1552,7 @@ export function derive(draft:Draft) {
     const drValue=Number(bonusFeatures.get('primal-order')==='magician'&&['arcana','nature'].includes(id))*Math.max(1,mods.wis)
     const disadvantage=armorDisadvantage(skillAbility[id])||id==='stealth'&&!!wornArmor&&(wornArmor.referenceStats?.stealth===true||wornArmor.referenceStats?.stealth==='Disadvantage')
     const advantage=id==='stealth'&&(elvenBoots||elvenCloak)||!old&&id==='athletics'&&srdSubclass('fighter')&&clazz.fighter>=3
-    return {id,name:skillNames[id],value:mods[skillAbility[id]]+(expert.has(id)?2*proficiency:skillSet.has(id)?proficiency:clazz.bard>=2?Math.floor(proficiency/2):0)+clValue+drValue+Number(luckstone)+(id==='deception'&&eyesOfDeceit?5:0)+(id==='intimidation'&&!old&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='piss-and-vinegar'?Math.max(1,mods.str):0),proficient:skillSet.has(id),expert:expert.has(id),advantage,disadvantage}
+    return {id,name:skillNames[id],value:mods[skillAbility[id]]+(expert.has(id)?2*proficiency:skillSet.has(id)?proficiency:clazz.bard>=2?Math.floor(proficiency/2):0)+(old&&srdSubclass('fighter')&&clazz.fighter>=7&&['str','dex','con'].includes(skillAbility[id])&&!skillSet.has(id)&&!expert.has(id)?Math.ceil(proficiency/2):0)+clValue+drValue+Number(luckstone)+(id==='deception'&&eyesOfDeceit?5:0)+(id==='intimidation'&&!old&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='piss-and-vinegar'?Math.max(1,mods.str):0),proficient:skillSet.has(id),expert:expert.has(id),advantage,disadvantage}
   })
   const magicSources:MagicSource[]=[...magic].filter(([,book])=>book.spells.size).map(([source,book])=>{
     const applicable=focusItems.filter(({effect})=>!effect.spell?.source||effect.spell.source===source)
@@ -1571,7 +1576,7 @@ export function derive(draft:Draft) {
   return {
     name:draft.name.trim()||'Безымянный герой',catalog,edition:draft.edition,level:target,completedLevel,issues,choices,gained,classLevels,subclasses,
     species,background,lineage:bonusFeatures.get('lineage'),size,values,baseValues,originValues,progressionValues,mods,proficiency,experience:XP[target-1], hp,hitDice,armor:Math.max(0,acOf(armorId)+(custom?.ac??0)+protectionBonus),
-    armorId,armorItems,magicArmors,magicArmorWornId:magicArmorVariantOf(armorId)?.id,magicArmorBonus:magicArmorBonusOf(armorId),shieldEquipped:shield,shieldBonus:acWithShield,magicShieldId,magicShieldBonus,armorTrainingPenalty,pugilistFisticuffsActive,landDefense:!old&&clazz.druid>=10&&srdSubclass('druid')?landResistance24[bonusFeatures.get('circle-land')??'']?.name:undefined,initiative:mods.dex+(custom?.initiative??0)+(initiate?old?5:proficiency:0)+(old&&srdSubclass('fighter')&&clazz.fighter>=7?Math.floor(proficiency/2):0)+Number(luckstone),initiativeAdvantage:!old&&srdSubclass('fighter')&&clazz.fighter>=3,
+    armorId,armorItems,magicArmors,magicArmorWornId:magicArmorVariantOf(armorId)?.id,magicArmorBonus:magicArmorBonusOf(armorId),shieldEquipped:shield,shieldBonus:acWithShield,magicShieldId,magicShieldBonus,armorTrainingPenalty,pugilistFisticuffsActive,landDefense:!old&&clazz.druid>=10&&srdSubclass('druid')?landResistance24[bonusFeatures.get('circle-land')??'']?.name:undefined,initiative:mods.dex+(custom?.initiative??0)+(initiate?old?5:proficiency:0)+(old&&srdSubclass('fighter')&&clazz.fighter>=7?Math.ceil(proficiency/2):0)+Number(luckstone),initiativeAdvantage:!old&&srdSubclass('fighter')&&clazz.fighter>=3,
     speed,climbSpeed:roving||!old&&featIds.has('athlete')?speed:0,swimSpeed:Math.max(roving?speed:0,swimmingRing?40:0),initiativeDisadvantage:armorDisadvantage('dex'),passive:10+(skills.find(skill=>skill.id==='perception')?.value??mods.wis)+(old&&featIds.has('observant')?5:0), skills,
     saves:abilities.map(id=>({id,name:abilityName[id],proficient:saves.has(id),advantage:(clazz.pugilist??0)>=14&&(['str','dex','con'] as Ability[]).includes(id),disadvantage:armorDisadvantage(id),value:mods[id]+(saves.has(id)?proficiency:0)+aura+protectionBonus+Number(luckstone)})),protectionRing,protectionCloak,luckstone,eyesOfDeceit,stridingBoots,swimmingRing,elvenBoots,elvenCloak,healthAmulet,intellectHeadband,ogreGauntlets,activeGiantBelts,genericGiantBeltScore,bracersDefense,bracersDefenseActive,attunedItems,attunementCount,attunementLimit,itemEffects,resources,
     profs:[...profs].map(id=>equipmentProfs[id]??(catalog.items.find(item=>item.id===id)?.name??id)),tools:[...tools,...(custom?.proficiencies.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)??[])],languages:[...languages],

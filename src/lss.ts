@@ -30,6 +30,30 @@ const lssSkills: Record<Skill, string> = {
 const sizeKeys: Record<string, string> = { 'Крошечный': 'tiny', 'Маленький': 'small', 'Средний': 'medium', 'Большой': 'large', 'Огромный': 'huge' }
 const damageTypes: Record<string, string> = { bludgeoning: 'дробящий', piercing: 'колющий', slashing: 'рубящий', radiant: 'излучение', necrotic:'некротический' }
 const spellIds: Record<Edition, Partial<Record<string,string>>> = { '2014': slugs14, '2024': slugs24 }
+// В каталоге 2014 «/» в английском имени превращается в дефис, а карта LSS хранит «-or-».
+const spellAliases: Record<string,string> = {
+  'blindness-deafness': 'blindness-or-deafness',
+  'enlarge-reduce': 'enlarge-or-reduce',
+  'antipathy-sympathy': 'antipathy-or-sympathy',
+}
+export const lssSpellRef = (edition:Edition, spell:{id:string;name:string}) => {
+  const english=slug(spell.name)
+  const alias=spellAliases[spell.id]
+  return spellIds[edition][spell.id] ?? (alias ? spellIds[edition][alias] : undefined) ?? spellIds[edition][english]
+}
+export const lssDarkvisionRange = (edition:Edition, speciesId:string|undefined, lineage:string|undefined, features:{name:string}[]) => {
+  const darkvision=features.find(feature=>/Тёмное зрение/i.test(feature.name))
+  if(!darkvision)return 0
+  const parsed=Number(darkvision.name.match(/(\d+)\s*(?:фт|feet)/i)?.[1])
+  if(parsed)return parsed
+  if(lineage==='drow')return 120
+  if(edition==='2014')return ['duergar','deep-gnome'].includes(speciesId??'')?120:60
+  return ['dwarf','orc'].includes(speciesId??'')?120:60
+}
+export const lssWeaponDamageType = (
+  item:{damage?:string;referenceStats?:{damage?:string}}|undefined,
+  weaponEffect?:{damageType?:string},
+) => weaponEffect?.damageType ?? (item?.referenceStats?.damage ?? item?.damage)?.match(/bludgeoning|piercing|slashing/i)?.[0]?.toLowerCase()
 
 const wrapped = <T,>(value: T): Wrapped<T> => ({ value })
 const paragraph = (text: string): DocNode => ({ type: 'paragraph', content: [{ type: 'text', text }] })
@@ -136,12 +160,9 @@ export function buildLss(draft: Draft, sheet: Sheet): LssDocument {
   if(sheet.magic.some(source=>source.id==='pugilist-dark'))casterClasses.add('warlock')
   const hitDice = Object.entries(sheet.hitDice)
   const multiDice = Object.fromEntries(hitDice.map(([faces, count]) => ['d' + faces, { current: count, max: count }]))
-  const darkvision = sheet.features.find(feature => /Тёмное зрение/i.test(feature.name))
-  // В записях dnd.su 2024 года дальность тёмного зрения не входит в название черты,
-  // поэтому для известных видов дальность задаётся явно.
-  const darkvisionRange = !darkvision ? 0
-    : Number(darkvision.name.match(/(\d+)\s*(?:фт|feet)/i)?.[1])
-      || (draft.origin.lineage?.[0] === 'drow' || ['dwarf', 'orc'].includes(sheet.species?.id ?? '') ? 120 : 60)
+  // В записях dnd.su дальность тёмного зрения часто не входит в название черты,
+  // поэтому для известных видов дальность задаётся явно с учётом редакции.
+  const darkvisionRange = lssDarkvisionRange(draft.edition, sheet.species?.id, draft.origin.lineage?.[0], sheet.features)
   const shieldBonus = sheet.shieldEquipped ? sheet.shieldBonus : 0
   const bonuses: LssBonus[] = []
   const addBonus = (target: string, effect: BonusEffect, label='CharacterForge') => {
@@ -186,7 +207,7 @@ export function buildLss(draft: Draft, sheet: Sheet): LssDocument {
     const named = sheet.itemEffects[attack.id]
     const item = named?.base ?? catalog.items.find(entry => entry.id === attack.id)
     const weaponEffect = named&&!named.reason?named.effect.weapon:undefined
-    const type = weaponEffect?.damageType ?? item?.damage?.match(/bludgeoning|piercing|slashing/i)?.[0]?.toLowerCase()
+    const type = lssWeaponDamageType(item, weaponEffect)
     const additionalDamage=weaponEffect?.onHitDamage
     const damage=dice(attackFormula(attack,sheet))+(additionalDamage?` + ${additionalDamage.roll} ${damageTypes[additionalDamage.type]}`:'')
     const id='weapon-' + (attack.id || 'attack') + '-' + index
@@ -305,7 +326,7 @@ function exportSpells(edition:Edition,sheet:Sheet,base:Ability|undefined,
   for(const source of sheet.magic){
     for(const {spell,status} of source.spells){
       const english=slug(spell.name)
-      const id=spellIds[edition][spell.id]??spellIds[edition][english]
+      const id=lssSpellRef(edition,spell)
       const ref=id??(english||spell.id)
       const entry=entries.get(ref)??{spell,id,sources:[]}
       entry.sources.push({id:source.id,name:source.name,ability:source.ability,statuses:status.split(' / ')})

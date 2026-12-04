@@ -536,7 +536,7 @@ describe('пограничные случаи двух редакций', () => 
   it('не записывает щит в обязательный выбор оружия', () => {
     const draft = createDraft('2014')
     draft.levels = [{classId:'fighter',choices:{'class-kit-1':['martial-shield']}}]
-    const weapon=derive(draft).choices[1].find(choice=>choice.id.startsWith('class-weapon'))
+    const weapon=derive(draft).choices[1].find(choice=>choice.id.includes('weapon'))
     expect(weapon?.value).toEqual([])
     expect(weapon?.options.some(option=>option.id==='shield')).toBe(false)
   })
@@ -1134,5 +1134,177 @@ describe('общие магические предметы +1/+2/+3 в реда�
     const after=derive({...draft,magicItemBonuses:{'rod-of-the-pact-keeper':2}})
     const base=before.magic.find(source=>source.id==='warlock')!
     expect(after.magic.find(source=>source.id==='warlock')).toMatchObject({attack:base.attack+2,dc:base.dc+2})
+  })
+})
+
+describe('стартовое снаряжение 2014 · стабильные выборы', () => {
+  it('не теряет выбор инструмента барда при выборе остального набора', () => {
+    const draft=createDraft('2014')
+    draft.background='entertainer'
+    draft.levels=[{classId:'bard',choices:{}}]
+    const instrument=derive(draft).choices[1].find(choice=>choice.id.startsWith('class-')&&choice.name.includes('Музыкальный инструмент'))!
+    expect(instrument).toBeDefined()
+    draft.levels[0].choices[instrument.id]=['Флейта']
+    draft.levels[0].choices['starting-gear']=['pack']
+    draft.levels[0].choices['class-kit-0']=['rapier']
+    draft.levels[0].choices['class-kit-1']=['diplomat-s-pack']
+    const after=derive(draft)
+    expect(after.choices[1].some(choice=>choice.id===instrument.id)).toBe(true)
+    expect(after.choices[1].find(choice=>choice.id===instrument.id)!.value).toEqual(['Флейта'])
+    expect(after.items.some(item=>item.id==='instrument:Флейта')).toBe(true)
+  })
+
+  it('подписывает инструменты класса и предыстории по-разному', () => {
+    const draft=createDraft('2014')
+    draft.background='entertainer'
+    draft.levels=[{classId:'bard',choices:{}}]
+    const names=derive(draft).choices[1].filter(choice=>choice.name.includes('Музыкальный инструмент')).map(choice=>choice.name)
+    expect(names).toHaveLength(2)
+    expect(names.some(name=>name.includes('класс'))).toBe(true)
+    expect(names.some(name=>name.includes('предыстори'))).toBe(true)
+  })
+
+  it('не теряет выбор оружия воина при изменении другого выбора набора', () => {
+    const draft=createDraft('2014')
+    draft.levels=[{classId:'fighter',choices:{'class-kit-1':['martial-shield']}}]
+    const weapon=derive(draft).choices[1].find(choice=>choice.id.includes('weapon'))!
+    expect(weapon).toBeDefined()
+    draft.levels[0].choices[weapon.id]=['longsword']
+    draft.levels[0].choices['starting-gear']=['pack']
+    draft.levels[0].choices['class-kit-0']=['chain-mail']
+    const after=derive(draft)
+    expect(after.choices[1].some(choice=>choice.id===weapon.id)).toBe(true)
+    expect(after.choices[1].find(choice=>choice.id===weapon.id)!.value).toEqual(['longsword'])
+  })
+})
+
+describe('подтверждённые аудитом баги правил', () => {
+  it('даёт барду 2024 «Коллегии доблести» воинское оружие, средние доспехи и щиты', () => {
+    const draft=createDraft('2024')
+    draft.target=3
+    draft.levels=[{classId:'bard',choices:{}},{classId:'bard',choices:{}},{classId:'bard',choices:{subclass:['valor']}}]
+    draft.bonusGear=[{id:'longsword',quantity:1}]
+    const sheet=derive(draft)
+    expect(sheet.profs).toEqual(expect.arrayContaining(['Воинское оружие','Средние доспехи','Щиты']))
+    expect(sheet.attacks.find(attack=>attack.id==='longsword')?.proficient).toBe(true)
+  })
+
+  it('не удваивает прибавки характеристик полуэльфа 2014', () => {
+    const draft=createDraft('2014')
+    draft.species='half-elf'
+    draft.base=[15,14,13,12,10,8]
+    const sheet=derive(draft)
+    expect(sheet.choices[-1].some(choice=>choice.id==='half-elf-boost')).toBe(false)
+    expect(sheet.choices[-1].some(choice=>choice.id==='ancestry-scores')).toBe(true)
+    draft.origin['ancestry-scores']=['str','dex']
+    const values=derive(draft).values
+    expect(values.str).toBe(16)
+    expect(values.dex).toBe(15)
+    expect(values.cha).toBe(10)
+  })
+
+  it('даёт Battle Smith владение воинским оружием в обеих редакциях', () => {
+    for(const [edition,id] of [['2014','battlesmith'],['2024','battle-smith']] as const){
+      const draft=createDraft(edition)
+      draft.target=3
+      draft.levels=[{classId:'artificer',choices:{}},{classId:'artificer',choices:{}},{classId:'artificer',choices:{subclass:[id]}}]
+      expect(derive(draft).profs,edition).toContain('Воинское оружие')
+    }
+  })
+
+  it('даёт следопыту 2024 две компетентности на 9 уровне и не дублирует языки', () => {
+    const draft=createDraft('2024')
+    draft.target=9
+    draft.levels=Array.from({length:9},(_,index)=>({classId:'ranger',choices:(index===0?{'class-skills':['athletics','insight','survival']}:{}) as Record<string,string[]>}))
+    const sheet=derive(draft)
+    expect(sheet.choices[9].find(choice=>choice.id==='expertise')?.count).toBe(2)
+    expect(sheet.choices[9].some(choice=>choice.id==='ranger-languages')).toBe(false)
+    const level2=derive({...draft,target:2,levels:draft.levels.slice(0,2)})
+    expect(level2.choices[2].find(choice=>choice.id==='expertise')?.count).toBe(1)
+    expect(level2.choices[2].find(choice=>choice.id==='ranger-languages')?.count).toBe(2)
+  })
+
+  it('даёт бонусный заговор друида 2014 только Кругу земли', () => {
+    const draft=createDraft('2014')
+    draft.target=2
+    draft.levels=[{classId:'druid',choices:{}},{classId:'druid',choices:{subclass:['moon']}}]
+    expect(derive(draft).choices[2].find(choice=>choice.id==='cantrips')?.count).toBe(2)
+    draft.levels[1].choices.subclass=['default']
+    expect(derive(draft).choices[2].find(choice=>choice.id==='cantrips')?.count).toBe(3)
+  })
+
+  it('не выдаёт чародею 2024 Wish автоматически', () => {
+    const draft=createDraft('2024')
+    draft.target=20
+    draft.levels=Array.from({length:20},()=>({classId:'sorcerer',choices:{}}))
+    draft.levels[0].choices.cantrips=['fire-bolt']
+    const sorcerer=derive(draft).magic.find(source=>source.id==='sorcerer')!
+    expect(sorcerer.spells.some(({spell,status})=>spell.id==='wish'&&status.includes('Всегда подготовлено'))).toBe(false)
+  })
+
+  it('даёт владения мультикласса монаха 2024', () => {
+    const draft=createDraft('2024')
+    draft.options.multiclass=true
+    draft.target=2
+    draft.base=[8,13,8,13,13,10]
+    draft.levels=[{classId:'wizard',choices:{}},{classId:'monk',choices:{}}]
+    const sheet=derive(draft)
+    expect(sheet.profs).toContain('Простое оружие')
+    expect(sheet.profs).toContain('Короткий меч')
+  })
+
+  it('сохраняет снаряжение предыстории при выборе золота класса в 2014', () => {
+    const draft=createDraft('2014')
+    draft.background='entertainer'
+    draft.target=1
+    draft.levels=[{classId:'bard',choices:{'starting-gear':['cash'],'wealth-roll':['1'],'background-tool-instrument':['Флейта']}}]
+    const sheet=derive(draft)
+    expect(sheet.items.some(item=>item.id==='instrument:Флейта')).toBe(true)
+    expect(sheet.items.some(item=>item.id==='costume')).toBe(true)
+    expect(sheet.gold).toBe(25)
+  })
+
+  it('учитывает Харизму в КД барда «Коллегии танца» 2024', () => {
+    const draft=createDraft('2024')
+    draft.target=3
+    draft.base=[8,14,12,10,10,16]
+    draft.armor='none'
+    draft.shield=false
+    draft.levels=[{classId:'bard',choices:{}},{classId:'bard',choices:{}},{classId:'bard',choices:{subclass:['dance']}}]
+    expect(derive(draft).armor).toBe(15)
+  })
+})
+
+describe('второй раунд аудита: правила', () => {
+  it('накладывает помехи за доспех и щит без владения в 2014', () => {
+    const armored=createDraft('2014')
+    armored.levels=[{classId:'wizard',choices:{}}]
+    armored.bonusGear=[{id:'chain-mail',quantity:1}]
+    armored.armor='chain-mail'
+    const armorSheet=derive(armored)
+    expect(armorSheet.armor).toBe(16)
+    expect(armorSheet.armorTrainingPenalty).toBe(true)
+    expect(armorSheet.saves.find(save=>save.id==='dex')?.disadvantage).toBe(true)
+    expect(armorSheet.skills.find(skill=>skill.id==='athletics')?.disadvantage).toBe(true)
+
+    const shielded=createDraft('2014')
+    shielded.levels=[{classId:'wizard',choices:{}}]
+    shielded.bonusGear=[{id:'shield',quantity:1}]
+    shielded.shield=true
+    const shieldSheet=derive(shielded)
+    expect(shieldSheet.armorTrainingPenalty).toBe(true)
+    expect(shieldSheet.saves.find(save=>save.id==='dex')?.disadvantage).toBe(true)
+  })
+
+  it('применяет критические попадания и половину мастерства Чемпиона 2014', () => {
+    const draft=createDraft('2014')
+    draft.target=8
+    draft.levels=Array.from({length:8},()=>({classId:'fighter',choices:{}}))
+    draft.levels[2].choices.subclass=['default']
+    draft.bonusGear=[{id:'longsword',quantity:1}]
+    const sheet=derive(draft)
+    expect(sheet.attacks.find(attack=>attack.id==='longsword')?.detail).toContain('Критическое попадание: 19–20')
+    expect(sheet.initiative).toBe(sheet.mods.dex+2)
+    expect(sheet.skills.find(skill=>skill.id==='stealth')?.value).toBe(sheet.mods.dex+2)
   })
 })

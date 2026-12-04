@@ -18,6 +18,8 @@ export function goldToCopper(value:number):number|null {
   return value>=0&&Number.isSafeInteger(copper)&&Math.abs(value-copper/100)<1e-9?copper:null
 }
 
+export const rewardQuantity = (lot:number|undefined, count:number) => (lot ?? 1) * count
+
 export function catalogPrice(cost:Item['cost']):number|null {
   if(typeof cost==='number')return goldToCopper(cost)
   const match=cost?.trim().match(/^((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(cp|sp|ep|gp|pp)$/i)

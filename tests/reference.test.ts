@@ -93,13 +93,15 @@ describe('варианты вне SRD и полнота листа',()=>{
     expect(sheet.choices[2].find(choice=>choice.id==='invocations')?.options.some(entry=>entry.id==='eldritch-smite')).toBe(false)
     expect(sheet.magic.flatMap(section=>section.spells).find(entry=>entry.spell.id==='mage-armor')?.status).toContain('По желанию')
   })
-  it('показывает «Желание» чародея и слова силы барда в анкете 2024',()=>{
-    for(const [classId,expected] of [['sorcerer',['wish']],['bard',['power-word-heal','power-word-kill']]] as const){
-      const draft=createDraft('2024')
-      draft.target=20
-      draft.levels=Array.from({length:20},()=>({classId,choices:{}}))
-      expect(derive(draft).magic.flatMap(section=>section.spells.map(entry=>entry.spell.id))).toEqual(expect.arrayContaining([...expected]))
-    }
+  it('не выдаёт чародею 2024 Wish автоматически, но сохраняет слова силы барда',()=>{
+    const sorcerer=createDraft('2024')
+    sorcerer.target=20
+    sorcerer.levels=Array.from({length:20},()=>({classId:'sorcerer',choices:{}}))
+    expect(derive(sorcerer).magic.flatMap(section=>section.spells.map(entry=>entry.spell.id))).not.toContain('wish')
+    const bard=createDraft('2024')
+    bard.target=20
+    bard.levels=Array.from({length:20},()=>({classId:'bard',choices:{}}))
+    expect(derive(bard).magic.flatMap(section=>section.spells.map(entry=>entry.spell.id))).toEqual(expect.arrayContaining(['power-word-heal','power-word-kill']))
   })
   it('даёт барду 2014 уникальные «Тайны магии» и полный список заклинаний',()=>{
     const draft=createDraft('2014')
@@ -277,5 +279,35 @@ describe('предыдущие анкеты и требования дополн
     expect(ids).not.toContain('soul-of-the-storm-giant')
     expect(ids).not.toContain('strixhaven-mascot')
     expect(ids).not.toContain('adept-of-the-white-robes')
+  })
+})
+
+describe('второй раунд аудита: каталог', () => {
+  it('не предлагает Performance плуту 2024, но оставляет в 2014', () => {
+    const newDraft=createDraft('2024')
+    newDraft.levels=[{classId:'rogue',choices:{}}]
+    expect(derive(newDraft).choices[1].find(choice=>choice.id==='class-skills')?.options.map(option=>option.id)).not.toContain('performance')
+    const oldDraft=createDraft('2014')
+    oldDraft.levels=[{classId:'rogue',choices:{}}]
+    expect(derive(oldDraft).choices[1].find(choice=>choice.id==='class-skills')?.options.map(option=>option.id)).toContain('performance')
+  })
+
+  it('сохраняет свойства оружия 2024', () => {
+    const items=catalogFor('2024','official').items
+    const properties=(id:string)=>String(items.find(item=>item.id===id)?.properties??'')
+    expect(properties('lance')).toContain('Heavy')
+    expect(properties('lance')).toContain('Two-Handed')
+    expect(properties('war-pick')).toContain('Versatile')
+    expect(properties('trident')).toContain('Versatile (1d10)')
+  })
+
+  it('оставляет дварфскую стойкость у холмового дварфа 2014', () => {
+    const species=catalogFor('2014','official').species.find(entry=>entry.id==='dwarf')!
+    expect(species.traits.some(trait=>trait.includes('Дварфская стойкость'))).toBe(true)
+    const draft=createDraft('2014')
+    draft.species='dwarf'
+    draft.target=2
+    draft.levels=[{classId:'fighter',choices:{}},{classId:'fighter',choices:{}}]
+    expect(derive(draft).features.some(feature=>feature.name.includes('Дварфская стойкость'))).toBe(true)
   })
 })

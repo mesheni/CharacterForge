@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Locator } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
+import type { Draft } from '../src/rules'
 
 test('редакции 2014 и 2024 доступны в редакторе и справочнике',async({page})=>{
   await page.goto('/')
@@ -388,6 +389,51 @@ test('общие магические предметы 2014 связываютс
   await page.getByRole('textbox',{name:'Имя персонажа'}).fill('Проверка 2014')
   await page.getByRole('button',{name:'Открыть анкету'}).click()
   await expect(page.locator('#combat .sheet-table > div').filter({hasText:'Длинный меч +2'})).toBeVisible()
+})
+
+test('введённые данные блокируют смену редакции',async({page})=>{
+  await page.goto('/')
+  await expect(page.getByRole('button',{name:/D&D 2014/})).toBeEnabled()
+  await page.getByRole('button',{name:'Анкета'}).click()
+  await page.getByRole('textbox',{name:'Имя персонажа'}).fill('Единственный')
+  await page.getByRole('button',{name:'Кампания',exact:true}).click()
+  await expect(page.getByRole('button',{name:/D&D 2014/})).toBeDisabled()
+  await expect(page.getByRole('button',{name:/D&D 2024/})).toBeEnabled()
+})
+
+test('вторая вкладка не перезаписывает более новый черновик',async({page,context})=>{
+  const draft:Draft={
+    id:'multi-tab-fighter',schema:1,rules:'5.2.1',edition:'2024',target:1,step:'story',updated:Date.now(),
+    name:'Герой',species:'dwarf',background:'soldier',options:{feats:true,multiclass:true,content:'official'},
+    origin:{},method:'array',base:[15,14,13,12,10,8],rolls:[],levels:[{classId:'fighter',choices:{}}],
+    portrait:'',appearance:'',story:'',bonds:'',goals:'',alignment:'',
+    bonusGear:[],bonusGold:0,otherCoins:{cp:0,sp:0,ep:0,pp:0},spentGold:0,armor:'auto',shield:true,
+  }
+  await page.goto('/')
+  await expect(page.getByText('Сохранено в браузере',{exact:true})).toBeVisible()
+  await page.evaluate(async seed=>{
+    seed.updated=Date.now()
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('character-forge');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})
+    try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);tx.objectStore('drafts').put(seed)})}finally{db.close()}
+  },draft)
+  await page.reload()
+  await expect(page.getByRole('textbox',{name:'Имя персонажа'})).toHaveValue('Герой')
+
+  const second=await context.newPage()
+  await second.goto('/')
+  await expect(second.getByRole('textbox',{name:'Имя персонажа'})).toHaveValue('Герой')
+
+  await page.getByRole('textbox',{name:'Имя персонажа'}).fill('Первая')
+  await expect.poll(()=>page.evaluate(async id=>{
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('character-forge');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})
+    try{const row=await new Promise<{name?:string}|undefined>((resolve,reject)=>{const request=db.transaction('drafts').objectStore('drafts').get(id);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});return row?.name}finally{db.close()}
+  },draft.id)).toBe('Первая')
+
+  await second.getByRole('textbox',{name:'Биография'}).fill('Правка второй вкладки')
+  await expect(second.getByText(/другой вкладке/)).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('textbox',{name:'Имя персонажа'})).toHaveValue('Первая')
 })
 
 test('черновик 2014 сохраняется и открывается после перезагрузки',async({page})=>{

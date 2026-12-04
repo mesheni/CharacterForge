@@ -112,7 +112,8 @@ function makeClasses(edition:Edition): ClassInfo[] {
     } else {
       if (id==='fighter') available = [...available, 'persuasion']
       if (id==='wizard') available = [...available, 'nature']
-      if (id==='monk') multiProfs = []
+      if (id==='monk') multiProfs = ['simple','shortsword','scimitar','hand-crossbow']
+      if (id==='rogue') available = available.filter(skill=>skill!=='performance')
       if (id==='paladin') available = [...available, 'intimidation' as const].filter((skill,index, all)=>all.indexOf(skill)===index)
     }
     return {id,name,subclass,description,primary:stats(primary),saves:stats(saves),hp,skillCount:count,skills:available,profs:fullProfs,multiclass:multiProfs,
@@ -191,7 +192,7 @@ function makeCatalog(edition:Edition, source:Source) {
     const category = sourceItem.kind==='weapon' && baseCategory ? (baseCategory.includes('martial')?'martial':'simple')+(baseCategory.includes('ranged')||sourceItem.ranged?' ranged':'') : sourceItem.armorType??sourceItem.category
     const {damage,properties,weight,stealth}=sourceItem
     const original = {...sourceItem,id,category,referenceStats:{damage,properties,weight,stealth}}
-    items.set(id,known ? {...original,...known,cost:sourceItem.cost,mastery:sourceItem.mastery,text:sourceItem.text} : original)
+    items.set(id,known ? {...original,...known,...(edition==='2024'&&sourceItem.properties!==undefined?{properties:sourceItem.properties}:{}),cost:sourceItem.cost,mastery:sourceItem.mastery,text:sourceItem.text} : original)
   }
   const subclassFeatures = source.subclassFeatures ?? Object.fromEntries(Object.entries(source.subclasses??{}).flatMap(([id,value])=>typeof value==='string'?[]:[[id,value.features]]))
   if (edition==='2024') {
@@ -279,8 +280,10 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
         const own=current.lineages?.find(option=>option.id===ref.id)
         return {...own,id:ref.id,name:ref.name,description:own?.description??ref.description}
       })??current.lineages
+      const cardTraits=card.traits??current.traits
+      const traits=edition==='2014'&&card.id==='dwarf'&&!cardTraits.some(trait=>trait.includes('Дварфская стойкость'))?[...cardTraits,'Дварфская стойкость (+1 хит за уровень)']:cardTraits
       species.set(card.id,{...current,...withSource(card),reference:card,languageCount:card.languageCount??current.languageCount,
-        name:card.ru||current.name,traits:card.traits??current.traits,lineages})
+        name:card.ru||current.name,traits,lineages})
     }
     else if(inMode(card,mode)&&!card.referenceOnly&&hasSpeciesContent(card))species.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,speed:card.speed??30,
       size:sizeLabel(card.size)??'Средний',traits:card.traits??[],bonuses:card.bonuses,languages:card.languages,lineages:card.lineages,

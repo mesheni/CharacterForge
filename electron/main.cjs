@@ -2,6 +2,7 @@ const { app, BrowserWindow, net, protocol, shell } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
+const { isAllowedNavigation, isInsideDirectory } = require('./security.cjs')
 
 const APP_SCHEME = 'app'
 const APP_HOST = 'character-forge'
@@ -62,9 +63,22 @@ function registerAppProtocol() {
       return new Response('Forbidden', { status: 403 })
     }
 
+    let realTarget
+    let realDist
+    try {
+      realTarget = fs.realpathSync(targetPath)
+      realDist = fs.realpathSync(distDir)
+    } catch {
+      return new Response('Not Found', { status: 404 })
+    }
+
+    if (!isInsideDirectory(realTarget, realDist)) {
+      return new Response('Forbidden', { status: 403 })
+    }
+
     let stat
     try {
-      stat = fs.statSync(targetPath)
+      stat = fs.statSync(realTarget)
     } catch {
       return new Response('Not Found', { status: 404 })
     }
@@ -74,7 +88,7 @@ function registerAppProtocol() {
     }
 
     try {
-      return await net.fetch(pathToFileURL(targetPath).toString())
+      return await net.fetch(pathToFileURL(realTarget).toString())
     } catch {
       return new Response('Not Found', { status: 404 })
     }
@@ -83,7 +97,6 @@ function registerAppProtocol() {
 
 function createWindow() {
   const startUrl = DEV_URL || `${APP_ORIGIN}/`
-  const allowedOrigin = new URL(startUrl).origin
 
   const win = new BrowserWindow({
     width: 1280,
@@ -118,15 +131,7 @@ function createWindow() {
   })
 
   win.webContents.on('will-navigate', (event, url) => {
-    let targetOrigin
-    try {
-      targetOrigin = new URL(url).origin
-    } catch {
-      event.preventDefault()
-      return
-    }
-
-    if (targetOrigin !== allowedOrigin) {
+    if (!isAllowedNavigation(url, startUrl)) {
       event.preventDefault()
       if (isSafeExternalUrl(url)) {
         void shell.openExternal(url)

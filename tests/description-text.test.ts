@@ -116,3 +116,30 @@ it('рендерит структурные элементы с семантич
   expect(markup).toContain('class="desc-term"')
   expect(markup).toContain('class="desc-paragraph"')
 })
+
+
+it('не приклеивает эпиграф к мета-строке источника', () => {
+  const data = load('2014', 'species')
+  const meta = blocksOf(parseDescription(data['species/dwarf']), 'meta')[0]
+  const source = meta.fields.find(([label]) => label === 'Источник')?.[1] ?? ''
+  expect(source).toContain('Player')
+  expect(source).not.toContain('опоздал')
+})
+
+it('распознаёт числовые подзаголовки таблицы подкласса', () => {
+  const data = load('2024', 'subclasses')
+  const key = Object.keys(data).find(key => key.includes('eldritch-knight'))!
+  const table = blocksOf(parseDescription(data[key]), 'table')[0]
+  expect(table).toBeDefined()
+  expect(table.headers).toHaveLength(6)
+  expect(table.headers).toEqual(expect.arrayContaining(['1', '2', '3', '4']))
+})
+
+
+it('собирает построчную таблицу Teleport', () => {
+  const data = load('2014', 'spells')
+  const table = blocksOf(parseDescription(data['spells/teleport']), 'table')[0]
+  expect(table).toBeDefined()
+  expect(table.rows.length).toBeGreaterThanOrEqual(3)
+  expect(table.rows[0][0]).toContain('Связанный предмет')
+})

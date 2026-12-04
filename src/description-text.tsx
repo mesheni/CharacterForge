@@ -28,7 +28,7 @@ function splitLines(text: string) {
   for (const line of lines) {
     if (!line) { merged.push(''); continue }
     const previous = merged[merged.length - 1]
-    if (previous && !/[.!?:;…]$/u.test(previous) && /^[а-яёa-z(«"„]/u.test(line)) {
+    if (previous && !fieldLine.test(previous) && !/[.!?:;…]$/u.test(previous) && /^[а-яёa-z(«"„]/u.test(line)) {
       merged[merged.length - 1] = previous + ' ' + line
     } else merged.push(line)
   }
@@ -57,8 +57,22 @@ function readTable(lines: string[], start: number): { block: DescriptionBlock; n
   if (!isHeaderLine(lines[start])) return
   let head = start
   while (head < lines.length && isHeaderLine(lines[head])) head++
-  const headers = lines.slice(start, head)
+  let headers = lines.slice(start, head)
   if (headers.length < 2 || headers.length > 7) return
+  // Числовые подзаголовки (1, 2, 3, 4) — продолжение строки заголовка, а не данные.
+  let numeric = 0
+  while (head + numeric < lines.length && /^[1-9]$/.test(lines[head + numeric]) &&
+    Number(lines[head + numeric]) === numeric + 1) numeric++
+  if (numeric > 0) {
+    const candidate = [...headers, ...lines.slice(head, head + numeric)]
+    let end = head + numeric
+    while (end < lines.length && isValueLine(lines[end])) end++
+    const values = lines.slice(head + numeric, end)
+    if (candidate.length <= 7 && values.length >= 4 && values.length % candidate.length === 0) {
+      headers = candidate
+      head += numeric
+    }
+  }
   let value = head
   while (value < lines.length && isValueLine(lines[value])) value++
   const values = lines.slice(head, value)
@@ -66,6 +80,28 @@ function readTable(lines: string[], start: number): { block: DescriptionBlock; n
   const rows: string[][] = []
   for (let index = 0; index < values.length; index += headers.length) rows.push(values.slice(index, index + headers.length))
   return { block: { type: 'table', headers, rows }, next: value }
+}
+
+const isTableCell = (line: string) => line === '—' || line === '-' || /^\d{1,3}(?:-\d{2,3})?$/u.test(line)
+
+function readRowTable(lines: string[], start: number): { block: DescriptionBlock; next: number } | undefined {
+  if (!/^[А-ЯЁA-Z]/u.test(lines[start]) || isTableCell(lines[start])) return
+  const rows: string[][] = []
+  let index = start
+  while (index < lines.length) {
+    const label = lines[index]
+    if (!label || isTableCell(label) || !/^[А-ЯЁA-Z]/u.test(label)) break
+    let cursor = index + 1
+    const cells: string[] = []
+    while (cursor < lines.length && isTableCell(lines[cursor])) cells.push(lines[cursor++])
+    if (cells.length < 3 || cells.length > 6) break
+    rows.push([label, ...cells])
+    index = cursor
+  }
+  if (rows.length < 3) return
+  const columns = rows[0].length
+  if (rows.some(row => row.length !== columns)) return
+  return { block: { type: 'table', headers: [], rows }, next: index }
 }
 
 function readOrdered(lines: string[], start: number): { block: DescriptionBlock; next: number } | undefined {
@@ -265,6 +301,13 @@ export function parseDescription(text: string, options?: { species?: boolean }):
     if (table) {
       blocks.push(table.block)
       index = table.next
+      continue
+    }
+
+    const rowTable = readRowTable(lines, index)
+    if (rowTable) {
+      blocks.push(rowTable.block)
+      index = rowTable.next
       continue
     }
 

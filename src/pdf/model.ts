@@ -87,6 +87,11 @@ export type PdfItemEntry = {
   attuned: boolean
 }
 
+export const splitEquipment = (lines: string[], first = 18) => [lines.slice(0, first), lines.slice(first)] as const
+export const attunedLayout = (names: string[]) => ({ slots: names.slice(0, 3), extra: names.slice(3) })
+export const spellcastingModifier = (source: { ability: string } | undefined, abilities: { id: string; mod: number }[]) =>
+  source ? sign(abilities.find((ability) => ability.id === source.ability)?.mod ?? 0) : ''
+
 export type PdfModel = {
   edition: Draft['edition']
   rules: string
@@ -308,7 +313,9 @@ export function buildPdfModel(draft: Draft, sheet: Sheet): PdfModel {
     notes: attack.detail ?? '',
   }))
 
-  const combatNotes = combatValues(sheet).filter(([label]) => !BASE_COMBAT_LABELS.has(label))
+  const combatNotes: [string, string][] = combatValues(sheet).filter(([label]) => !BASE_COMBAT_LABELS.has(label))
+  if (sheet.climbSpeed) combatNotes.push(['Скорость лазания', `${sheet.climbSpeed} фт.`])
+  if (sheet.swimSpeed) combatNotes.push(['Скорость плавания', `${sheet.swimSpeed} фт.`])
 
   const resourceSet = new Set(sheet.resources)
   const allFeatures = sheet.features.map((feature) => toPdfFeature(feature, resourceSet))

@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { BookOpen, Coins, Feather, Plus, ScrollText, Search, ShoppingBag, Trash2, TrendingUp } from 'lucide-react'
 import { isLegacyItemAlias, itemLabel, type Item } from './catalog'
 import type { Draft, Gear, Sheet } from './rules'
-import { catalogPrice, emptyProgression, goldToCopper, type JournalAction, type Reward } from './progression'
+import { catalogPrice, emptyProgression, goldToCopper, rewardQuantity, type JournalAction, type Reward } from './progression'
 
 const money = (copper:number) => (copper/100).toLocaleString('ru')+' зм'
 const validCount = (count:string) => Number.isInteger(Number(count))&&Number(count)>=1&&Number(count)<=999
@@ -71,7 +71,7 @@ function RewardForm({stock,quest,save,cancel}:{stock:Stock[];quest?:string;save:
   const copper=goldToCopper(Number(gold))
   const name=custom.trim()||selected?.name||''
   const canAdd=!!name&&validCount(count)
-  const pendingItem:Gear|undefined=canAdd?{id:selected?.item.id??'custom-'+name.toLowerCase(),name,quantity:Number(count)}:undefined
+  const pendingItem:Gear|undefined=canAdd?{id:selected?.item.id??'custom-'+name.toLowerCase(),name,quantity:rewardQuantity(selected?.lot,Number(count))}:undefined
   const valid=!!(quest||title.trim())&&copper!==null&&(!name||!!pendingItem)
   return <form className="adventure-form" onSubmit={event=>{
     event.preventDefault()

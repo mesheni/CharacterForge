@@ -470,3 +470,13 @@ describe('descriptionFor · черты видов 2014 с величиной в 
     expect(descriptionFor(data as never, 'species', 'dwarf/Тёмное зрение')).toBe('Текст тёмного зрения.')
   })
 })
+
+
+it('переводит поля заклинаний 2014 для листа и PDF', () => {
+  const range = detailFor('2014', 'spells', 'burning-hands')?.fields.find(([label]) => label === 'Дальность')?.[1]
+  expect(range).toBe('На себя (конус 15 фт.)')
+  const components = detailFor('2014', 'spells', 'dancing-lights')?.fields.find(([label]) => label === 'Компоненты')?.[1]
+  expect(components).toBe('В, С, М (материальный компонент)')
+  const casting = detailFor('2014', 'spells', 'feather-fall')?.fields.find(([label]) => label === 'Накладывание')?.[1]
+  expect(casting).toBe('1 реакция (особое условие)')
+})

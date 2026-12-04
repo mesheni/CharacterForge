@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight,
   Compass, Dice5, Feather, Flame, Footprints, Gem, Heart, ImagePlus, Library, Minus,
@@ -22,6 +22,7 @@ import type { PdfResolvedDescriptions } from './pdf/descriptions'
 import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { nextBackAction } from './android-back'
+import { closeTopBackHandler } from './back-handlers'
 
 const ART = import.meta.env.BASE_URL + 'art/adventurer.webp'
 const STAGES = [
@@ -42,6 +43,14 @@ const RULES_URL='https://www.dndbeyond.com/srd'
 const LICENSE_URL='https://creativecommons.org/licenses/by/4.0/legalcode'
 const CLASSES_ICONS:Record<string,typeof Sword>={barbarian:Swords,bard:Feather,cleric:Sparkles,druid:Flame,fighter:Sword,monk:Activity,paladin:Shield,ranger:Compass,rogue:Feather,sorcerer:Flame,warlock:Gem,wizard:BookOpen}
 type Change = (action:(draft:Draft)=>Draft)=>void
+
+// Персонаж «начат», если заполнено хоть что-то, что смена редакции уничтожит.
+const characterExists = (draft:Draft) =>
+  !!(draft.species||draft.background||draft.levels[0]?.classId||draft.base.length||
+    draft.name.trim()||draft.portrait||draft.appearance.trim()||draft.story.trim()||draft.bonds.trim()||draft.goals.trim()||draft.alignment||
+    draft.bonusGear.length||draft.bonusGold||draft.spentGold||
+    draft.otherCoins.cp||draft.otherCoins.sp||draft.otherCoins.ep||draft.otherCoins.pp||
+    draft.customRules||(draft.progression?.journal.length??0)>0||(draft.progression?.quests.length??0)>0)
 
 function Brand() {
   return <span className="brand"><span className="brand-mark"><Dice5 size={25} strokeWidth={1.75} /></span><span>Кузница <strong>персонажей</strong><small>РЕДАКТОР D&D</small></span></span>
@@ -580,9 +589,12 @@ export function App() {
   const [drafts,setDrafts]=useState<Draft[]>([])
   const [loading,setLoading]=useState(true)
   const [storageStatus,setStorageStatus]=useState('Сохраняется в браузере')
+  const [conflict,setConflict]=useState(false)
   const [modal,setModal]=useState('')
   const [confirm,setConfirm]=useState('')
   const [showOverview,setShowOverview]=useState(false)
+  const persistedAt=useRef(0)
+  const saveQueue=useRef<Promise<unknown>>(Promise.resolve())
   useEffect(()=>{
     if(!showOverview)return
     const cancel=(event:KeyboardEvent)=>{if(event.key==='Escape')setShowOverview(false)}
@@ -595,6 +607,7 @@ export function App() {
     let disposed=false
     let listener:{remove:()=>Promise<void>}|undefined
     void CapacitorApp.addListener('backButton',()=>{
+      if(closeTopBackHandler())return
       switch(nextBackAction({confirm:Boolean(confirm),modal:Boolean(modal),overview:showOverview})){
         case 'close-confirm':setConfirm('');break
         case 'close-modal':setModal('');break
@@ -615,18 +628,27 @@ export function App() {
     loadDrafts().then(saved=>{
       if(!active)return
       setDrafts(saved)
-      if(saved[0])setDraft(saved[0])
+      if(saved[0]){setDraft(saved[0]);persistedAt.current=saved[0].updated}
     }).catch(()=>{if(active)setStorageStatus('Не удалось открыть черновики')}).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[])
   useEffect(()=>{
     if(loading)return
     let active=true
-    saveDraft(draft).then(()=>{if(active)setStorageStatus('Сохранено в браузере')}).catch(()=>{if(active)setStorageStatus('Не удалось сохранить черновик')})
+    saveQueue.current=saveQueue.current
+      .then(()=>saveDraft(draft,persistedAt.current))
+      .then(saved=>{
+        if(saved)persistedAt.current=Math.max(persistedAt.current,draft.updated)
+        if(!active)return
+        setConflict(!saved)
+        if(saved)setStorageStatus('Сохранено в браузере')
+      })
+      .catch(()=>{if(active)setStorageStatus('Не удалось сохранить черновик')})
     return ()=>{active=false}
   },[draft,loading])
-  const update:Change=action=>setDraft(previous=>({...action(previous),updated:Date.now()}))
+  const update:Change=action=>{if(loading)return;setDraft(previous=>({...action(previous),updated:Date.now()}))}
   const navigate=(step:string)=>{
+    if(loading)return
     update(d=>({...d,step}))
     setTried(false)
     setPdfError('')
@@ -642,14 +664,14 @@ export function App() {
   const heading=level?['Уровень '+level,level===1?'Выберите владения, снаряжение и классовые особенности.':'Распределите новые возможности героя и проверьте полученные способности.']:TITLES[draft.step]??TITLES.setup
   const newCharacter=()=>{
     setDrafts(existing=>[draft,...existing.filter(entry=>entry.id!==draft.id)])
-    setDraft(createDraft('2024'));setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)
+    setDraft(createDraft('2024'));persistedAt.current=0;setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)
   }
   const openDrafts=()=>{
     setModal('drafts')
     void loadDrafts().then(saved=>setDrafts([draft,...saved.filter(entry=>entry.id!==draft.id)])).catch(()=>setDrafts([draft]))
   }
   const removeDraft=async(id:string)=>{
-    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
+    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));persistedAt.current=others[0]?.updated??0;setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
     setConfirm('')
   }
   const download=async(options:PdfExportOptions,details?:PdfResolvedDescriptions)=>{
@@ -682,7 +704,13 @@ export function App() {
     const at=Date.now()
     const progression=recordProgression(candidate.progression,{kind:'level',id:crypto.randomUUID(),at,level:candidate.target,title},0)
     const next={...candidate,progression,updated:at}
-    await saveDraft(next)
+    const saved=await (saveQueue.current=saveQueue.current.then(()=>saveDraft(next,persistedAt.current)))
+    if(!saved){
+      setConflict(true)
+      return
+    }
+    setConflict(false)
+    persistedAt.current=Math.max(persistedAt.current,next.updated)
     setDraft(next)
     setModal('')
   }
@@ -711,8 +739,9 @@ export function App() {
           <h1 id="page-title" tabIndex={-1}>{heading[0]}</h1><p>{heading[1]}</p>
           <button type="button" className="secondary mobile-summary" onClick={()=>setShowOverview(true)}><Shield size={16}/> Сводка героя</button>
         </div>
+        {conflict&&<p className="warning" role="alert">Черновик изменён в другой вкладке — перезагрузите страницу, чтобы не потерять чужие правки.</p>}
         <div className="workspace-content" aria-busy={loading}>
-          {draft.step==='setup'&&<Setup draft={draft} update={update} locked={!!(draft.species||draft.background||draft.levels[0]?.classId||draft.base.length)} edition={edition=>update(d=>d.edition===edition?d:{...createDraft(edition),id:d.id,target:d.target,options:{feats:edition==='2024',multiclass:edition==='2024',content:d.options.content}})}/>}
+          {draft.step==='setup'&&<Setup draft={draft} update={update} locked={characterExists(draft)} edition={edition=>update(d=>d.edition===edition||characterExists(d)?d:{...createDraft(edition),id:d.id,target:d.target,options:{feats:edition==='2024',multiclass:edition==='2024',content:d.options.content}})}/>}
           {draft.step==='origin'&&<Origin draft={draft} sheet={sheet} update={update}/>}
           {draft.step==='abilities'&&<Abilities draft={draft} sheet={sheet} update={update}/>}
           {!!level&&<Advancement draft={draft} sheet={sheet} preview={preview} update={update} level={level} navigate={navigate}/>}
@@ -742,7 +771,7 @@ export function App() {
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='pdf-export'&&<PdfExportDialog draft={draft} sheet={sheet} exporting={exporting} error={pdfError} onClose={()=>setModal('')} onExport={download}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
-      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
+      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{persistedAt.current=entry.updated;setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>
       <button type="button" className="primary" onClick={newCharacter}><Plus size={17}/> Новый персонаж</button>
     </Dialog>}

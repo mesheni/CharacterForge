@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, CircleHelp, X } from 'lucide-react'
+import { registerBackHandler } from './back-handlers'
 import type { Edition } from './catalog'
 import { descriptionFor, detailFor, itemContext, subclassFeatureDescription, classFeatureDescription, speciesTraitDescription, type DetailRef, type DetailField, type RuleDescriptions } from './details'
 import type { Sheet } from './rules'
@@ -67,6 +68,10 @@ export function DetailButton({className, ...request}:DetailRequest & {className?
 
 export function DetailProvider({children,sheet}:{children:ReactNode;sheet:Sheet}) {
   const [request, setRequest] = useState<DetailRequest>()
+  useEffect(() => {
+    if (!request) return
+    return registerBackHandler(() => setRequest(undefined))
+  }, [request])
   const activeRequest = request?.characterItem&&request.entry ? {...request,context:itemContext(sheet,request.entry.id)} : request
   return <DetailContext.Provider value={setRequest}>
     {children}

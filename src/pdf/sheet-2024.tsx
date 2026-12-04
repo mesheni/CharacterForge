@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { sign } from '../rules'
 import type { PdfResolvedDescriptions } from './descriptions'
-import { ABILITY_SHORT_BY_ID, truncateForBox, type PdfModel } from './model'
+import { ABILITY_SHORT_BY_ID, attunedLayout, spellcastingModifier, truncateForBox, type PdfModel } from './model'
 import { ReferenceSheetPage, type PdfExportOptions } from './reference-sheet'
 
 export type Sheet2024Templates = {
@@ -181,10 +181,11 @@ export function Sheet2024Pages({
   const equipmentText = model.items
     .map((it) => `• ${it.name}${it.quantity > 1 ? ` ×${it.quantity}` : ''}`)
     .join('\n')
+  const attuned = attunedLayout(model.attunedNames)
 
   const primaryMagic = model.magicSources[0]
   const magicAbilityLabel = primaryMagic ? ABILITY_SHORT_BY_ID[primaryMagic.ability] : ''
-  const magicMod = primaryMagic ? sign(primaryMagic.dc - 8 - Number(model.proficiency.replace('+', ''))) : ''
+  const magicMod = spellcastingModifier(primaryMagic, model.abilities)
   const magicSaveDc = primaryMagic ? String(primaryMagic.dc) : ''
   const magicAtk = primaryMagic ? sign(primaryMagic.attack) : ''
 
@@ -478,7 +479,7 @@ export function Sheet2024Pages({
             <Text style={s.textXs}>{clip(equipmentText, 780)}</Text>
           </View>
 
-          {model.attunedNames.slice(0, 3).map((itemName, idx) => (
+          {attuned.slots.map((itemName, idx) => (
             <Fragment key={idx}>
               <View style={[s.dot, { left: 413.5, top: ATTUNE_TOPS_2024[idx] + 5.5, width: 5, height: 5 }]} />
               <View style={[s.field, { left: 429, top: ATTUNE_TOPS_2024[idx], width: 158, height: 17 }]}>
@@ -486,6 +487,11 @@ export function Sheet2024Pages({
               </View>
             </Fragment>
           ))}
+          {attuned.extra.length > 0 && (
+            <View style={[s.fieldTop, { left: 412, top: 654, width: 179, height: 40 }]}>
+              <Text style={s.textXs}>{clip('Ещё настроено: ' + attuned.extra.join(', '), 90)}</Text>
+            </View>
+          )}
 
           {coinValues.map((val, idx) => (
             <View key={idx} style={[s.field, { left: COIN_LEFTS_2024[idx], top: 705, width: 28, height: 17 }]}>

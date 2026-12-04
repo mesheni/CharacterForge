@@ -45,6 +45,8 @@ export async function loadDrafts() {
     request.onerror = () => reject(request.error)
   })
 }
+export const isStaleSave = (current:{updated:number}|undefined, baseline:number|undefined) =>
+  !!current && baseline!==undefined && current.updated > baseline
 async function write(operation:(store:IDBObjectStore)=>void) {
   const db = await open()
   return new Promise<void>((resolve,reject) => {
@@ -55,5 +57,25 @@ async function write(operation:(store:IDBObjectStore)=>void) {
     transaction.onerror = () => reject(transaction.error)
   })
 }
-export const saveDraft = (draft:Draft) => write(store=>{store.put(draft)})
+export async function saveDraft(draft:Draft, baseline?:number) {
+  const db = await open()
+  return new Promise<boolean>((resolve,reject) => {
+    const transaction = db.transaction(STORE, 'readwrite')
+    const store = transaction.objectStore(STORE)
+    const request = store.get(draft.id)
+    let conflict = false
+    request.onsuccess = () => {
+      if (isStaleSave(request.result as Draft | undefined, baseline)) {
+        conflict = true
+        resolve(false)
+        return
+      }
+      store.put(draft)
+    }
+    request.onerror = () => reject(request.error)
+    transaction.oncomplete = () => { if (!conflict) resolve(true) }
+    transaction.onabort = () => reject(transaction.error)
+    transaction.onerror = () => reject(transaction.error)
+  })
+}
 export const deleteDraft = (id:string) => write(store=>{store.delete(id)})
