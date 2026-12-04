@@ -44,3 +44,39 @@ jobs:
           $line = "$hash  $($exe.Name)"
           [System.IO.File]::WriteAllText((Join-Path 'release' 'SHA256SUMS.txt'), "$line`n", [System.Text.UTF8Encoding]::new($false))
           gh release upload "$env:GITHUB_REF_NAME" "$($exe.FullName)" (Join-Path 'release' 'SHA256SUMS.txt') --repo "$env:GITHUB_REPOSITORY"
+
+  android:
+    needs: [verify, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew
+      - name: Собрать debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Attach APK and extend checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT="CharacterForge-${VERSION}-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          HASH=$(sha256sum "$OUT" | cut -d' ' -f1)
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS.txt -O SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          echo "$HASH  $OUT" >> SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" "$OUT" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
