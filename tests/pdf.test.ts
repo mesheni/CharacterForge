@@ -209,6 +209,16 @@ describe('правки аудита: PDF', () => {
     expect(attackOverflowNotes(attacks,6)).toEqual(['Атака 6: +6, 1d6','Атака 7: +7, 1d6'])
   })
 
+  it('не теряет остальные описания, если одна секция не загрузилась', async () => {
+    const {sheet}=buildCharacter('2024','wizard',2)
+    const details=await loadPdfDescriptions('2024',sheet, async (_edition, section)=>{
+      if(section==='items') throw new Error('offline')
+      return {}
+    })
+    expect(details.features.length).toBeGreaterThan(0)
+    expect(details.spells.length).toBeGreaterThan(0)
+  })
+
   it('не кэширует неудачную загрузку описаний на всю сессию', async () => {
     const fetchMock=vi.fn()
       .mockResolvedValueOnce({ok:false})

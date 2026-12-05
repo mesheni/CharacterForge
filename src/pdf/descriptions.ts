@@ -105,7 +105,7 @@ export async function loadPdfDescriptions(
   if (sheet.items.length > 0) needed.add('items')
 
   const loadedEntries = await Promise.all(
-    [...needed].map(async (section) => [section, await loader(edition, section)] as const),
+    [...needed].map(async (section) => [section, await loader(edition, section).catch(() => ({} as RuleDescriptions))] as const),
   )
   const sections = new Map<DetailSection, RuleDescriptions>(loadedEntries)
   const classesData = sections.get('classes')

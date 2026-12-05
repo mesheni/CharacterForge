@@ -1363,7 +1363,7 @@ describe('второй раунд аудита: правила', () => {
     }
   })
 
-  it('применяет требование Силы 15 к полулатам в обеих редакциях', () => {
+  it('не применяет требование Силы к полулатам в обеих редакциях', () => {
     for(const edition of ['2014','2024'] as const){
       const draft=createDraft(edition)
       draft.base=[8,14,14,10,10,10]
@@ -1371,8 +1371,8 @@ describe('второй раунд аудита: правила', () => {
       draft.bonusGear=[{id:'half-plate',quantity:1}]
       draft.armor='half-plate'
       const sheet=derive(draft)
-      expect(sheet.catalog.items.find(item=>item.id==='half-plate')?.strength,edition).toBe(15)
-      expect(sheet.speed,edition).toBe(20)
+      expect(sheet.catalog.items.find(item=>item.id==='half-plate')?.strength,edition).toBeUndefined()
+      expect(sheet.speed,edition).toBe(30)
     }
   })
 })
