@@ -87,7 +87,21 @@ export type PdfItemEntry = {
   attuned: boolean
 }
 
-export const splitEquipment = (lines: string[], first = 18) => [lines.slice(0, first), lines.slice(first)] as const
+export const splitEquipment = (lines: string[], maxChars = 520) => {
+  let end = 0
+  let used = 0
+  while (end < lines.length) {
+    const cost = lines[end].length + (end ? 1 : 0)
+    if (end && used + cost > maxChars) break
+    used += cost
+    end++
+  }
+  return [lines.slice(0, end), lines.slice(end)] as const
+}
+export const preparedSpellRows = (spells: PdfSpellEntry[], max = 30) =>
+  spells.filter((spell) => spell.prepared).slice(0, max)
+export const attackOverflowNotes = (attacks: PdfAttack[], max = 6) =>
+  attacks.slice(max).map((attack) => `${attack.name}: ${attack.bonus}, ${attack.damage}`)
 export const attunedLayout = (names: string[]) => ({ slots: names.slice(0, 3), extra: names.slice(3) })
 export const spellcastingModifier = (source: { ability: string } | undefined, abilities: { id: string; mod: number }[]) =>
   source ? sign(abilities.find((ability) => ability.id === source.ability)?.mod ?? 0) : ''
@@ -178,6 +192,9 @@ function shortRollNote(advantage: boolean, disadvantage: boolean) {
   return ''
 }
 
+const rollNoteText = (advantage: boolean, disadvantage: boolean) =>
+  advantage && disadvantage ? 'преимущество и помеха' : advantage ? 'преимущество' : 'помеха'
+
 function shortCastingTime(spell: Spell) {
   const raw = spell.casting ?? spell.text?.match(/Casting Time:\s*(.*?)\s+Range:/i)?.[1] ?? ''
   if (!raw) return ''
@@ -206,9 +223,9 @@ function shortRange(spell: Spell) {
     .slice(0, 18)
 }
 
-function hasMaterialComponent(spell: Spell) {
+export function hasMaterialComponent(spell: {components?: string; text?: string}) {
   const raw = spell.components ?? spell.text?.match(/Components?:\s*(.*?)\s+Duration:/i)?.[1] ?? ''
-  return /\b[MМ]\b/u.test(raw)
+  return raw.split(/[,;]/).some((part) => /^[MМ](?=$|[\s(])/u.test(part.trim()))
 }
 
 function extractUses(feature: Feature, resourceSet: Set<Feature>) {
@@ -316,6 +333,17 @@ export function buildPdfModel(draft: Draft, sheet: Sheet): PdfModel {
   const combatNotes: [string, string][] = combatValues(sheet).filter(([label]) => !BASE_COMBAT_LABELS.has(label))
   if (sheet.climbSpeed) combatNotes.push(['Скорость лазания', `${sheet.climbSpeed} фт.`])
   if (sheet.swimSpeed) combatNotes.push(['Скорость плавания', `${sheet.swimSpeed} фт.`])
+  if (sheet.edition === '2024' && sheet.pact) combatNotes.push(['Магия договора', `${sheet.pact.count} яч. ${sheet.pact.level}-го уровня`])
+  if (sheet.initiativeAdvantage || sheet.initiativeDisadvantage) {
+    combatNotes.push(['Инициатива', rollNoteText(sheet.initiativeAdvantage, sheet.initiativeDisadvantage)])
+  }
+  const rollNotes = [
+    ...sheet.skills.filter((skill) => skill.advantage || skill.disadvantage)
+      .map((skill) => `${skill.name}: ${rollNoteText(skill.advantage, skill.disadvantage)}`),
+    ...sheet.saves.filter((save) => save.advantage || save.disadvantage)
+      .map((save) => `${save.name}: ${rollNoteText(save.advantage, save.disadvantage)}`),
+  ]
+  if (rollNotes.length) combatNotes.push(['Проверки и спасброски', rollNotes.join(', ')])
 
   const resourceSet = new Set(sheet.resources)
   const allFeatures = sheet.features.map((feature) => toPdfFeature(feature, resourceSet))

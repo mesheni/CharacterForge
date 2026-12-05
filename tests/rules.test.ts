@@ -1061,6 +1061,33 @@ describe('магические предметы в редакции 2014', () =>
     expect(off.speed).toBe(20)
     expect(off.attunementCount).toBe(0)
   })
+
+  it('позволяет артефактору 14 уровня игнорировать требования настройки', () => {
+    const draft=createDraft('2014')
+    draft.base=[10,14,14,16,10,10]
+    draft.target=14
+    draft.levels=Array.from({length:14},()=>({classId:'artificer',choices:{}}))
+    for(let pass=0;pass<340;pass++){
+      const sheet=derive(draft)
+      const pending=Object.entries(sheet.choices).sort(([a],[b])=>Number(a)-Number(b)).flatMap(([step,choices])=>choices.map(choice=>({step:Number(step),choice}))).find(({choice})=>!choice.optional&&choice.value.length<choice.count)
+      if(!pending)break
+      const {step,choice}=pending
+      const value=[...choice.value,...choice.options.filter(option=>!choice.value.includes(option.id)).map(option=>option.id)].slice(0,choice.count)
+      if(value.length!==choice.count)throw new Error('Недостаточно вариантов: '+choice.name)
+      const settings=step<=0?draft.origin:draft.levels[step-1].choices
+      settings[choice.id]=value
+    }
+    draft.bonusGear=[{id:'rod-of-the-pact-keeper',quantity:1}]
+    draft.activeMagic=['rod-of-the-pact-keeper']
+    const sheet=derive(draft)
+    expect(sheet.issues.some(issue=>issue.message.includes('Требуется уровень колдуна'))).toBe(false)
+    expect(sheet.attunedItems).toContain('rod-of-the-pact-keeper')
+  })
+
+  it('сохраняет редкость зелья лечения 2014 при слиянии каталога', () => {
+    const potion=catalogFor('2014','all').items.find(item=>item.id==='potion-of-healing')
+    expect(potion?.rarity).toBeTruthy()
+  })
 })
 
 describe('общие магические предметы +1/+2/+3 в редакции 2014', () => {
@@ -1306,5 +1333,46 @@ describe('второй раунд аудита: правила', () => {
     expect(sheet.attacks.find(attack=>attack.id==='longsword')?.detail).toContain('Критическое попадание: 19–20')
     expect(sheet.initiative).toBe(sheet.mods.dex+2)
     expect(sheet.skills.find(skill=>skill.id==='stealth')?.value).toBe(sheet.mods.dex+2)
+  })
+
+  it('даёт эффект именным магическим предметам в 2014 году', () => {
+    const draft=createDraft('2014')
+    draft.base=[12,14,14,10,10,10]
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.bonusGear=[{id:'sun-blade',quantity:1},{id:'belt-of-dwarvenkind',quantity:1}]
+    draft.activeMagic=['sun-blade','belt-of-dwarvenkind']
+    const sheet=derive(draft)
+    expect(sheet.itemEffects['sun-blade']).toBeDefined()
+    expect(sheet.itemEffects['belt-of-dwarvenkind']).toBeDefined()
+    expect(sheet.values.con).toBe(16)
+    expect(sheet.languages).toContain('Дварфский')
+    expect(sheet.attacks.some(attack=>attack.id==='sun-blade')).toBe(true)
+  })
+
+  it('учитывает камень удачи в 2014 году для обоих идентификаторов', () => {
+    for(const id of ['stone-of-good-luck-luckstone','stone-of-good-luck']){
+      const draft=createDraft('2014')
+      draft.levels=[{classId:'fighter',choices:{}}]
+      draft.bonusGear=[{id,quantity:1}]
+      const base=derive(draft)
+      draft.activeMagic=[id]
+      const active=derive(draft)
+      expect(active.initiative,id).toBe(base.initiative+1)
+      for(const skill of base.skills)expect(active.skills.find(entry=>entry.id===skill.id)?.value,id).toBe(skill.value+1)
+      for(const save of base.saves)expect(active.saves.find(entry=>entry.id===save.id)?.value,id).toBe(save.value+1)
+    }
+  })
+
+  it('применяет требование Силы 15 к полулатам в обеих редакциях', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.base=[8,14,14,10,10,10]
+      draft.levels=[{classId:'fighter',choices:{}}]
+      draft.bonusGear=[{id:'half-plate',quantity:1}]
+      draft.armor='half-plate'
+      const sheet=derive(draft)
+      expect(sheet.catalog.items.find(item=>item.id==='half-plate')?.strength,edition).toBe(15)
+      expect(sheet.speed,edition).toBe(20)
+    }
   })
 })

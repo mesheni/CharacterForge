@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { BookOpen, Coins, Feather, Plus, ScrollText, Search, ShoppingBag, Trash2, TrendingUp } from 'lucide-react'
 import { isLegacyItemAlias, itemLabel, type Item } from './catalog'
 import type { Draft, Gear, Sheet } from './rules'
-import { catalogPrice, emptyProgression, goldToCopper, rewardQuantity, type JournalAction, type Reward } from './progression'
+import { catalogPrice, emptyProgression, goldToCopper, rewardQuantity, rewardQuantityValid, type JournalAction, type Reward } from './progression'
 
 const money = (copper:number) => (copper/100).toLocaleString('ru')+' зм'
 const validCount = (count:string) => Number.isInteger(Number(count))&&Number(count)>=1&&Number(count)<=999
@@ -70,7 +70,7 @@ function RewardForm({stock,quest,save,cancel}:{stock:Stock[];quest?:string;save:
   const [items,setItems]=useState<Gear[]>([])
   const copper=goldToCopper(Number(gold))
   const name=custom.trim()||selected?.name||''
-  const canAdd=!!name&&validCount(count)
+  const canAdd=!!name&&rewardQuantityValid(selected?.lot,Number(count))
   const pendingItem:Gear|undefined=canAdd?{id:selected?.item.id??'custom-'+name.toLowerCase(),name,quantity:rewardQuantity(selected?.lot,Number(count))}:undefined
   const valid=!!(quest||title.trim())&&copper!==null&&(!name||!!pendingItem)
   return <form className="adventure-form" onSubmit={event=>{
@@ -83,7 +83,7 @@ function RewardForm({stock,quest,save,cancel}:{stock:Stock[];quest?:string;save:
     <label className="field adventure-gold">Награда, зм<input type="number" min="0" step="0.01" placeholder="0" value={gold} onChange={event=>setGold(event.target.value)}/></label>
     <fieldset className="adventure-loot"><legend>Предметы в награду</legend>
       {!!items.length&&<ul className="adventure-loot-list">{items.map((item,index)=><li key={index}>{item.name} × {item.quantity}<button type="button" className="icon-button" aria-label={`Убрать ${item.name} из награды`} onClick={()=>setItems(items.filter((_,i)=>i!==index))}><Trash2 size={15}/></button></li>)}</ul>}
-      <ItemPicker stock={stock} selected={selected} label="Поиск предмета для награды" choose={row=>{setSelected(row);setCustom('')}}/>
+      <ItemPicker stock={stock} selected={selected} label="Поиск предмета для награды" choose={row=>{setSelected(row);setCustom('');setCount('1')}}/>
       {selected?<div className="adventure-selection"><strong>{selected.name}</strong><button type="button" className="text-button" onClick={()=>setSelected(null)}>Убрать выбор</button></div>:<label className="field">Или свой предмет<input value={custom} maxLength={120} onChange={event=>setCustom(event.target.value)}/></label>}
       {!!name&&<div className="adventure-fields">
         <label className="field">Количество в награде<input type="number" min="1" max="999" step="1" required value={count} onChange={event=>setCount(event.target.value)}/></label>
@@ -92,6 +92,7 @@ function RewardForm({stock,quest,save,cancel}:{stock:Stock[];quest?:string;save:
           setItems([...items,pendingItem]);setSelected(null);setCustom('');setCount('1')
         }}><Plus size={15}/> Добавить предмет</button>
       </div>}
+      {!!name&&validCount(count)&&!rewardQuantityValid(selected?.lot,Number(count))&&<p className="field-note">За одну награду можно добавить не больше 999 предметов.</p>}
     </fieldset>
     <div className="adventure-actions">{cancel&&<button type="button" className="secondary" onClick={cancel}>Отмена</button>}
       <button className="primary" disabled={!valid}>{quest?'Завершить и начислить награду':'Записать событие'}</button>

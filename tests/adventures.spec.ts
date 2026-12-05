@@ -173,3 +173,37 @@ test('отмена оставляет первый уровень, а сохра
   await expect(level(2)).toBeVisible()
   await expect(savedLevel).toBeVisible()
 })
+
+test('конфликт при повышении уровня показывает ошибку и не блокирует диалог', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Повышение до уровня 2', exact: true })
+  await journalFor(page).getByRole('button', { name: 'Повысить уровень', exact: true }).click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Воин Уровень класса 2', exact: true }).click()
+  await page.evaluate(async (id) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('character-forge')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const transaction = db.transaction('drafts', 'readwrite')
+        const store = transaction.objectStore('drafts')
+        const get = store.get(id)
+        get.onsuccess = () => {
+          if (get.result) store.put({ ...get.result, updated: Date.now() + 60_000 })
+        }
+        transaction.oncomplete = () => resolve()
+        transaction.onabort = () => reject(transaction.error)
+      })
+    } finally {
+      db.close()
+    }
+  }, draftId)
+  await dialog.getByRole('button', { name: 'Сохранить уровень 2', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('другой вкладке')
+  const cancel = dialog.getByRole('button', { name: 'Отмена', exact: true })
+  await expect(cancel).toBeEnabled()
+  await cancel.click()
+  await expect(dialog).toBeHidden()
+})

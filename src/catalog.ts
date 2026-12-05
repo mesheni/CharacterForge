@@ -172,7 +172,7 @@ const commonItems: Item[] = [
   ['padded-armor','Стёганый доспех','11','light'],['leather-armor','Кожаный доспех','11','light'],['studded-leather-armor','Проклёпанная кожа','12','light'],
   ['hide-armor','Шкурный доспех','12','medium'],['chain-shirt','Кольчужная рубаха','13','medium'],['scale-mail','Чешуйчатый доспех','14','medium'],['breastplate','Кираса','14','medium'],['half-plate','Полулаты','15','medium'],
   ['ring-mail','Колечный доспех','14','heavy'],['chain-mail','Кольчуга','16','heavy'],['splint-armor','Наборный доспех','17','heavy'],['plate-armor','Латы','18','heavy'],['shield','Щит','2','shield'],
-  ].map(([id,name,ac,category])=>({id,name,ac:Number(ac),category,kind:'armor',strength:({ 'chain-mail':13,'splint-armor':15,'plate-armor':15 } as Record<string,number>)[id]})),
+  ].map(([id,name,ac,category])=>({id,name,ac:Number(ac),category,kind:'armor',strength:({ 'chain-mail':13,'half-plate':15,'splint-armor':15,'plate-armor':15 } as Record<string,number>)[id]})),
   ...names('explorer-s-pack:Набор путешественника|dungeoneer-s-pack:Набор исследователя подземелий|entertainer-s-pack:Набор артиста|diplomat-s-pack:Набор дипломата|scholar-s-pack:Набор учёного|priest-s-pack:Набор священника|burglar-s-pack:Набор взломщика|arcane-focus:Магическая фокусировка|druidic-focus:Друидическая фокусировка|holy-symbol:Священный символ|spellbook:Книга заклинаний|component-pouch:Мешочек с компонентами|quiver:Колчан|arrow:Стрела|bolts:Арбалетные болты|robe:Мантия|pouch:Кошель|book:Книга|travelers-clothes:Одежда путешественника|common-clothes:Обычная одежда|thieves-tools:Воровские инструменты|calligraphers-supplies:Инструменты каллиграфа|herbalism-kit:Набор травника|healers-kit:Набор лекаря|crowbar:Ломик|parchment:Пергамент|prayer-book:Молитвенник|incense:Благовония|vestments:Облачение').map(item=>({...item,kind:'gear'})),
 ]
 const familyAliases: Record<string,string> = { 'ammunition-1-2-3':'ammunition-1-2-or-3','armor-1-2-3':'armor-1-2-or-3','shield-1-2-3':'shield-1-2-or-3','wand-of-the-war-mage-1-2-3':'wand-of-the-war-mage-1-2-or-3','weapon-1-2-3':'weapon-1-2-or-3' }
@@ -323,7 +323,7 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
     const id=alternateIds[card.id]??(items.has(card.id)?card.id:byName.get(normalizeName(card.name))??card.id)
     const current=items.get(id)
     if(!current&&!inMode(card,mode))continue
-    items.set(id,{...card,kind:card.kind??'gear',...current,id,ru:card.ru,url:card.url,source:displaySource(card),rarity:card.rarity,attunement:card.attunement,attunementCondition:edition==='2024'?(itemAttunement24 as Record<string,string>)[card.id]:undefined})
+    items.set(id,{...card,kind:card.kind??'gear',...current,id,ru:card.ru,url:card.url,source:displaySource(card),rarity:card.rarity??current?.rarity,attunement:card.attunement??current?.attunement,attunementCondition:edition==='2024'?(itemAttunement24 as Record<string,string>)[card.id]:undefined})
   }
   const catalog={...base,classes:active,subclassOptions,spells:[...spells.values()],species:[...species.values()],backgrounds:[...backgrounds.values()],items:[...items.values()],
     features:mode==='srd'?base.features:{...base.features,artificer:edition==='2014'?artificerFeatures14:Object.fromEntries(Object.entries(artificerRevision.features).map(([level,entries])=>[level,entries.map(entry=>entry.name)])),...(edition==='2024'&&mode==='all'?{pugilist:pugilist24.features}:{})},

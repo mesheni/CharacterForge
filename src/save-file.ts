@@ -27,7 +27,12 @@ export async function saveFile(blob: Blob, fileName: string): Promise<void> {
       data: await blobToBase64(blob),
       directory: Directory.Cache,
     })
-    await Share.share({ title: name, url: uri })
+    try {
+      await Share.share({ title: name, url: uri })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (!/share canceled/i.test(message)) throw error
+    }
     return
   }
 

@@ -159,6 +159,8 @@ export function buildLss(draft: Draft, sheet: Sheet): LssDocument {
   if(sheet.magic.some(source=>source.id==='fighter'||source.id==='rogue'))casterClasses.add('wizard')
   if(sheet.magic.some(source=>source.id==='pugilist-dark'))casterClasses.add('warlock')
   const hitDice = Object.entries(sheet.hitDice)
+  const primaryClass = Object.keys(sheet.classLevels)[0]
+  const primaryDie = sheet.catalog.classes.find(cls => cls.id === primaryClass)?.hp
   const multiDice = Object.fromEntries(hitDice.map(([faces, count]) => ['d' + faces, { current: count, max: count }]))
   // В записях dnd.su дальность тёмного зрения часто не входит в название черты,
   // поэтому для известных видов дальность задаётся явно с учётом редакции.
@@ -273,7 +275,7 @@ export function buildLss(draft: Draft, sheet: Sheet): LssDocument {
       'hp-temp': wrapped(0),
       'hp-max': wrapped(sheet.hp),
       'hp-max-bonus': wrapped(0),
-      'hit-die': wrapped(hitDice.length ? 'd' + hitDice[0][0] : ''),
+      'hit-die': wrapped(primaryDie ? 'd' + primaryDie : hitDice.length ? 'd' + hitDice[0][0] : ''),
       'hp-dice-current': wrapped(level),
       'hp-dice-multi': hitDice.length>1?multiDice:{},
       darkvision: wrapped(darkvisionRange),
@@ -336,12 +338,12 @@ function exportSpells(edition:Edition,sheet:Sheet,base:Ability|undefined,
   for(const [ref,{spell,id,sources}] of entries){
     const castable=sources.filter(source=>source.statuses.some(status=>status!=='В книге'))
     const name=spellLabel(spell)
-    if(castable.length)lists.prepared.push(ref)
-    if(spell.level&&sources.some(source=>source.id==='wizard'&&source.statuses.some(status=>['В книге','Подготовлено','Мастерство','Фирменное'].includes(status))))lists.book.push(ref)
     if(!id){
-      notes.push(`${name} — вне SRD Long Story Short, нужен в гримуаре аккаунта.`)
+      notes.push(`${name} — не сопоставлено с Long Story Short; добавьте заклинание в гримуаре вручную.`)
       continue
     }
+    if(castable.length)lists.prepared.push(ref)
+    if(spell.level&&sources.some(source=>source.id==='wizard'&&source.statuses.some(status=>['В книге','Подготовлено','Мастерство','Фирменное'].includes(status))))lists.book.push(ref)
     const castingSource=castable.find(source=>sheet.classLevels[source.id])??castable[0]
     if(!castingSource)continue
     if(castingSource.ability!==base)spellAbilities[id]=castingSource.ability

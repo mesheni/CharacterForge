@@ -37,8 +37,8 @@ major="$(node -p "process.versions.node.split('.')[0]")"
 case "$major" in
   ''|*[!0-9]*) echo "Не удалось определить версию Node.js." >&2; exit 1 ;;
 esac
-if [ "$major" -lt 20 ]; then
-  echo "Нужен Node.js 20 или новее, установлен $(node --version)." >&2
+if [ "$major" -lt 22 ]; then
+  echo "Нужен Node.js 22 или новее, установлен $(node --version)." >&2
   echo "Обновите Node.js: https://nodejs.org/en/download" >&2
   exit 1
 fi

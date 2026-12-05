@@ -116,4 +116,22 @@ describe('saveFile', () => {
     await expect(saveFile(new Blob(['Hello']), 'sheet.pdf')).rejects.toThrow('No space left')
     expect(Share.share).not.toHaveBeenCalled()
   })
+
+  it('ignores a canceled share sheet instead of reporting a PDF error', async () => {
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+    vi.mocked(Filesystem.writeFile).mockResolvedValue({ uri: 'file:///data/cache/sheet.pdf' })
+    vi.mocked(Share.share).mockRejectedValue(new Error('Share canceled'))
+    stubBrowser()
+
+    await expect(saveFile(new Blob(['Hello']), 'sheet.pdf')).resolves.toBeUndefined()
+  })
+
+  it('reports other share errors to the caller', async () => {
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
+    vi.mocked(Filesystem.writeFile).mockResolvedValue({ uri: 'file:///data/cache/sheet.pdf' })
+    vi.mocked(Share.share).mockRejectedValue(new Error('No app can handle this file'))
+    stubBrowser()
+
+    await expect(saveFile(new Blob(['Hello']), 'sheet.pdf')).rejects.toThrow('No app can handle this file')
+  })
 })

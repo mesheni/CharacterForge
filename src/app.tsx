@@ -288,7 +288,7 @@ function Advancement({draft,sheet,preview,update,level,navigate}:{draft:Draft;sh
   </>
 }
 
-function LevelUp({draft,sheet,close,save}:{draft:Draft;sheet:Sheet;close:()=>void;save:(candidate:Draft,title:string)=>Promise<void>}) {
+function LevelUp({draft,sheet,close,save}:{draft:Draft;sheet:Sheet;close:()=>void;save:(candidate:Draft,title:string)=>Promise<boolean>}) {
   const level=draft.target+1
   const [candidate,setCandidate]=useState<Draft>(()=>({...draft,target:level,levels:draft.levels.slice(0,draft.target)}))
   const [saving,setSaving]=useState(false)
@@ -309,8 +309,12 @@ function LevelUp({draft,sheet,close,save}:{draft:Draft;sheet:Sheet;close:()=>voi
   const confirm=async()=>{
     if(saving||!className||!next.ready||next.completedLevel!==level)return
     setSaving(true);setError('')
-    try{await save(candidate,`${className}: уровень ${level}`)}
-    catch{setError('Не удалось сохранить новый уровень. Попробуйте ещё раз.');setSaving(false)}
+    try{
+      const saved=await save(candidate,`${className}: уровень ${level}`)
+      if(!saved)setError('Черновик изменён в другой вкладке. Закройте окно и перезагрузите страницу, чтобы не потерять чужие правки.')
+    }
+    catch{setError('Не удалось сохранить новый уровень. Попробуйте ещё раз.')}
+    finally{setSaving(false)}
   }
   return <Dialog title={'Повышение до уровня '+level} wide busy={saving} close={close}>
     <DetailProvider sheet={next}><div className="level-up">
@@ -450,7 +454,7 @@ function GearEditor({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}
       {sheet.magicShieldId==='shield-1-2-or-3'&&<label className="field">Бонус общего магического щита<select value={draft.magicShieldChoice||''} onChange={e=>{const magicShieldChoice=Number(e.target.value);update(d=>({...d,magicShieldChoice}))}}><option value="">Не выбран</option>{[1,2,3].map(bonus=><option key={bonus} value={bonus}>+{bonus}</option>)}</select></label>}
       {sheet.items.some(item=>item.id==='ring-of-protection')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('ring-of-protection')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'ring-of-protection'])]:(d.activeMagic??[]).filter(id=>id!=='ring-of-protection')}))}}/> Кольцо защиты надето и настроено</label>}
       {sheet.items.some(item=>item.id==='cloak-of-protection')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('cloak-of-protection')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'cloak-of-protection'])]:(d.activeMagic??[]).filter(id=>id!=='cloak-of-protection')}))}}/> Плащ защиты надет и настроен</label>}
-      {draft.edition==='2024'&&sheet.items.some(item=>item.id==='stone-of-good-luck-luckstone')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('stone-of-good-luck-luckstone')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'stone-of-good-luck-luckstone'])]:(d.activeMagic??[]).filter(id=>id!=='stone-of-good-luck-luckstone')}))}}/> Камень удачи при себе и настроен</label>}
+      {['stone-of-good-luck-luckstone','stone-of-good-luck'].filter(id=>sheet.items.some(item=>item.id===id)).map(id=><label className="toggle" key={id}><input type="checkbox" checked={!!draft.activeMagic?.includes(id)} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),id])]:(d.activeMagic??[]).filter(entry=>entry!==id)}))}}/> Камень удачи при себе и настроен</label>)}
       {sheet.items.some(item=>item.id==='amulet-of-health')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('amulet-of-health')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'amulet-of-health'])]:(d.activeMagic??[]).filter(id=>id!=='amulet-of-health')}))}}/> Амулет здоровья надет и настроен</label>}
       {sheet.items.some(item=>item.id==='bracers-of-defense')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('bracers-of-defense')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'bracers-of-defense'])]:(d.activeMagic??[]).filter(id=>id!=='bracers-of-defense')}))}}/> Наручи защиты надеты и настроены</label>}
       {sheet.items.some(item=>item.id==='headband-of-intellect')&&<label className="toggle"><input type="checkbox" checked={!!draft.activeMagic?.includes('headband-of-intellect')} onChange={e=>{const active=e.target.checked;update(d=>({...d,activeMagic:active?[...new Set([...(d.activeMagic??[]),'headband-of-intellect'])]:(d.activeMagic??[]).filter(id=>id!=='headband-of-intellect')}))}}/> Повязка интеллекта надета и настроена</label>}
@@ -480,7 +484,7 @@ function GearEditor({draft,sheet,update}:{draft:Draft;sheet:Sheet;update:Change}
           {status&&<p className="field-note"><RuleText text={status}/></p>}
         </div>
       })}
-      {sheet.items.filter(item=>!sheet.itemEffects[item.id]&&!['ring-of-protection','cloak-of-protection','stone-of-good-luck-luckstone','amulet-of-health','bracers-of-defense','headband-of-intellect','gauntlets-of-ogre-power'].includes(item.id)&&sheet.catalog.items.some(entry=>entry.id===item.id&&entry.attunement)).map(item=><label className="toggle" key={item.id}><input type="checkbox" checked={!!draft.activeMagic?.includes(item.id)} onChange={e=>setActiveItem(item.id,e.target.checked)}/> {item.name} — {item.id==='boots-of-striding-and-springing'?'надеты и настроены':giantStrengthBelts[item.id]||['belt-of-giant-strength','cloak-of-elvenkind'].includes(item.id)?'надет и настроен':'настроен'}</label>)}
+      {sheet.items.filter(item=>!sheet.itemEffects[item.id]&&!['ring-of-protection','cloak-of-protection','stone-of-good-luck-luckstone','stone-of-good-luck','amulet-of-health','bracers-of-defense','headband-of-intellect','gauntlets-of-ogre-power'].includes(item.id)&&sheet.catalog.items.some(entry=>entry.id===item.id&&entry.attunement)).map(item=><label className="toggle" key={item.id}><input type="checkbox" checked={!!draft.activeMagic?.includes(item.id)} onChange={e=>setActiveItem(item.id,e.target.checked)}/> {item.name} — {item.id==='boots-of-striding-and-springing'?'надеты и настроены':giantStrengthBelts[item.id]||['belt-of-giant-strength','cloak-of-elvenkind'].includes(item.id)?'надет и настроен':'настроен'}</label>)}
       {sheet.attunementCount>0&&<p className={sheet.attunementCount>sheet.attunementLimit?'warning':'muted'}>Отмечено настроенных предметов: {sheet.attunementCount} из {sheet.attunementLimit}.</p>}
     </div>
     <section className="live-result" aria-label="Текущие показатели снаряжения">
@@ -671,7 +675,7 @@ export function App() {
     void loadDrafts().then(saved=>setDrafts([draft,...saved.filter(entry=>entry.id!==draft.id)])).catch(()=>setDrafts([draft]))
   }
   const removeDraft=async(id:string)=>{
-    try{await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));persistedAt.current=others[0]?.updated??0;setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
+    try{await saveQueue.current.catch(()=>{});await deleteDraft(id);const others=drafts.filter(entry=>entry.id!==id);setDrafts(others);if(draft.id===id){setDraft(others[0]??createDraft('2024'));persistedAt.current=others[0]?.updated??0;setTried(false);setPdfError('')}}catch{setStorageStatus('Не удалось удалить черновик')}
     setConfirm('')
   }
   const download=async(options:PdfExportOptions,details?:PdfResolvedDescriptions)=>{
@@ -700,19 +704,20 @@ export function App() {
     if(progression===(current.progression??emptyProgression))return current
     return {...current,progression,updated:Date.now()}
   })
-  const saveLevel=async(candidate:Draft,title:string)=>{
+  const saveLevel=async(candidate:Draft,title:string):Promise<boolean>=>{
     const at=Date.now()
     const progression=recordProgression(candidate.progression,{kind:'level',id:crypto.randomUUID(),at,level:candidate.target,title},0)
     const next={...candidate,progression,updated:at}
-    const saved=await (saveQueue.current=saveQueue.current.then(()=>saveDraft(next,persistedAt.current)))
+    const saved=await (saveQueue.current=saveQueue.current.catch(()=>{}).then(()=>saveDraft(next,persistedAt.current)))
     if(!saved){
       setConflict(true)
-      return
+      return false
     }
     setConflict(false)
     persistedAt.current=Math.max(persistedAt.current,next.updated)
     setDraft(next)
     setModal('')
+    return true
   }
   const jumpToIssue=(step:number)=>navigate(issueStep(step,max))
   return <DetailProvider sheet={preview}><div className="site-shell">
@@ -740,6 +745,7 @@ export function App() {
           <button type="button" className="secondary mobile-summary" onClick={()=>setShowOverview(true)}><Shield size={16}/> Сводка героя</button>
         </div>
         {conflict&&<p className="warning" role="alert">Черновик изменён в другой вкладке — перезагрузите страницу, чтобы не потерять чужие правки.</p>}
+        {draft.step!=='setup'&&storageStatus.startsWith('Не удалось')&&<p className="warning" role="alert">{storageStatus}</p>}
         <div className="workspace-content" aria-busy={loading}>
           {draft.step==='setup'&&<Setup draft={draft} update={update} locked={characterExists(draft)} edition={edition=>update(d=>d.edition===edition||characterExists(d)?d:{...createDraft(edition),id:d.id,target:d.target,options:{feats:edition==='2024',multiclass:edition==='2024',content:d.options.content}})}/>}
           {draft.step==='origin'&&<Origin draft={draft} sheet={sheet} update={update}/>}
@@ -771,7 +777,7 @@ export function App() {
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='pdf-export'&&<PdfExportDialog draft={draft} sheet={sheet} exporting={exporting} error={pdfError} onClose={()=>setModal('')} onExport={download}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
-      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{persistedAt.current=entry.updated;setDraft({...entry,updated:Date.now()});setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
+      <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{persistedAt.current=entry.updated;setDraft(entry);setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>
       <button type="button" className="primary" onClick={newCharacter}><Plus size={17}/> Новый персонаж</button>
     </Dialog>}

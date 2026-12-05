@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createDraft, derive } from '../src/rules'
-import { attunedLayout, buildPdfModel, spellcastingModifier, splitEquipment } from '../src/pdf/model'
-import { loadPdfDescriptions } from '../src/pdf/descriptions'
+import { attackOverflowNotes, attunedLayout, buildPdfModel, hasMaterialComponent, preparedSpellRows, spellcastingModifier, splitEquipment } from '../src/pdf/model'
+import { defaultSectionLoader, loadPdfDescriptions } from '../src/pdf/descriptions'
 import {
   defaultPdfExportOptions,
   hasReferenceContent,
@@ -129,11 +129,17 @@ describe('PDF export model & reference filtering', () => {
 
 
 describe('второй раунд аудита: PDF', () => {
-  it('делит снаряжение 2014 по 18 позиций без потерь', () => {
-    const lines=Array.from({length:20},(_,index)=>'• Предмет '+index)
-    const [first,rest]=splitEquipment(lines)
-    expect(first).toEqual(lines.slice(0,18))
-    expect(rest).toEqual(lines.slice(18))
+  it('делит снаряжение 2014 по бюджету символов без потерь и дублей', () => {
+    const short=Array.from({length:20},(_,index)=>'• Предмет '+index)
+    const [firstShort,restShort]=splitEquipment(short)
+    expect(firstShort).toEqual(short)
+    expect(restShort).toEqual([])
+    const long=Array.from({length:30},(_,index)=>'• Очень длинный предмет с названием номер '+index)
+    const [first,rest]=splitEquipment(long)
+    expect([...first,...rest]).toEqual(long)
+    expect(first.length).toBeGreaterThan(0)
+    expect(rest.length).toBeGreaterThan(0)
+    expect(first.join('\n').length).toBeLessThanOrEqual(520)
   })
 
   it('выносит скорости лазания и плавания в боевые заметки PDF', () => {
@@ -145,5 +151,59 @@ describe('второй раунд аудита: PDF', () => {
 
   it('раскладывает больше трёх настроенных предметов', () => {
     expect(attunedLayout(['a','b','c','d','e'])).toEqual({slots:['a','b','c'],extra:['d','e']})
+  })
+})
+
+describe('правки аудита: PDF', () => {
+  it('распознаёт материальный компонент в локализованной строке', () => {
+    expect(hasMaterialComponent({components:'В, C, М (комок гуано)'})).toBe(true)
+    expect(hasMaterialComponent({components:'V, S, M (a bit of fleece)'})).toBe(true)
+    expect(hasMaterialComponent({components:'В, C'})).toBe(false)
+    expect(hasMaterialComponent({text:'Components: V, S, M (x) Duration: 1'})).toBe(true)
+  })
+
+  it('печатает на бланке 2024 только подготовленные заклинания и не больше 30 строк', () => {
+    const spell=(id:string,prepared:boolean)=>(
+      {id,level:1,name:id,prepared,status:prepared?'Подготовлено':'В книге',casting:'',range:'',concentration:false,ritual:false,material:false,sources:[]}
+    )
+    const rows=preparedSpellRows([spell('book',false),...Array.from({length:31},(_,index)=>spell('prepared-'+index,true))])
+    expect(rows).toHaveLength(30)
+    expect(rows.every(row=>row.prepared)).toBe(true)
+  })
+
+  it('выносит магию договора в заметки PDF 2024', () => {
+    const {draft,sheet}=buildCharacter('2024','warlock',3)
+    const model=buildPdfModel(draft,sheet)
+    expect(model.combatNotes.some(([label,value])=>label==='Магия договора'&&value.includes('2'))).toBe(true)
+  })
+
+  it('выносит преимущество инициативы Чемпиона в заметки PDF', () => {
+    const {draft,sheet}=buildCharacter('2024','fighter',3)
+    const model=buildPdfModel(draft,sheet)
+    expect(model.combatNotes.some(([label,value])=>label==='Инициатива'&&value.includes('преимущество'))).toBe(true)
+  })
+
+  it('выносит преимущество навыков в заметки PDF', () => {
+    const {draft,sheet}=buildCharacter('2024','fighter',3)
+    const model=buildPdfModel(draft,sheet)
+    expect(model.combatNotes.some(([label,value])=>label==='Проверки и спасброски'&&value.includes('Атлетика'))).toBe(true)
+  })
+
+  it('не теряет атаки сверх шести строк бланка 2024', () => {
+    const attacks=Array.from({length:8},(_,index)=>({name:'Атака '+index,bonus:'+'+index,damage:'1d6',notes:''}))
+    expect(attackOverflowNotes(attacks,6)).toEqual(['Атака 6: +6, 1d6','Атака 7: +7, 1d6'])
+  })
+
+  it('не кэширует неудачную загрузку описаний на всю сессию', async () => {
+    const fetchMock=vi.fn()
+      .mockResolvedValueOnce({ok:false})
+      .mockResolvedValueOnce({ok:true,json:async()=>({key:'value'})})
+    vi.stubGlobal('fetch',fetchMock)
+    try{
+      await expect(defaultSectionLoader('2024','items')).rejects.toThrow()
+      await expect(defaultSectionLoader('2024','items')).resolves.toEqual({key:'value'})
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

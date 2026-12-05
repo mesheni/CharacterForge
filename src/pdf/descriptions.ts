@@ -59,13 +59,17 @@ export function defaultSectionLoader(edition: Edition, section: DetailSection): 
   if (existing) return existing
   const base = import.meta.env?.BASE_URL ?? '/'
   const load = (path: string) =>
-    fetch(`${base}reference-details/${path}.json`)
-      .then((response) => (response.ok ? (response.json() as Promise<RuleDescriptions>) : {}))
-      .catch(() => ({} as RuleDescriptions))
+    fetch(`${base}reference-details/${path}.json`).then((response) => {
+      if (!response.ok) throw new Error('Не удалось загрузить правила')
+      return response.json() as Promise<RuleDescriptions>
+    })
   // Точные тексты черт видов лежат в отдельном файле с ключами species/<вид>/<черта>.
-  const request = section === 'species'
-    ? Promise.all([load(key), load(`${key}-traits`)]).then(([data, traits]) => ({ ...data, ...traits }))
-    : load(key)
+  const request = (section === 'species'
+    ? Promise.all([load(key), load(`${key}-traits`).catch(() => ({} as RuleDescriptions))]).then(([data, traits]) => ({ ...data, ...traits }))
+    : load(key)).catch((error) => {
+      cachedSections.delete(key)
+      throw error
+    })
   cachedSections.set(key, request)
   return request
 }

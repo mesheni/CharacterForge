@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rewardQuantity } from '../src/progression'
+import { rewardQuantity, rewardQuantityValid } from '../src/progression'
 import { catalogFor } from '../src/catalog'
 import { catalogPrice, progressionTotals, recordProgression, type JournalAction } from '../src/progression'
 import { createDraft, derive } from '../src/rules'
@@ -130,5 +130,14 @@ describe('размер набора в награде', () => {
     expect(rewardQuantity(20, 1)).toBe(20)
     expect(rewardQuantity(1, 3)).toBe(3)
     expect(rewardQuantity(undefined, 2)).toBe(2)
+  })
+
+  it('не пропускает награду, где наборы дают больше 999 предметов', () => {
+    expect(rewardQuantityValid(20, 49)).toBe(true)
+    expect(rewardQuantityValid(20, 50)).toBe(false)
+    expect(rewardQuantityValid(50, 19)).toBe(true)
+    expect(rewardQuantityValid(50, 20)).toBe(false)
+    expect(rewardQuantityValid(undefined, 999)).toBe(true)
+    expect(rewardQuantityValid(undefined, 1000)).toBe(false)
   })
 })

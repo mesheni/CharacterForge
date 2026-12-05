@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { sign } from '../rules'
 import type { PdfResolvedDescriptions } from './descriptions'
-import { ABILITY_SHORT_BY_ID, attunedLayout, spellcastingModifier, truncateForBox, type PdfModel } from './model'
+import { ABILITY_SHORT_BY_ID, attackOverflowNotes, attunedLayout, preparedSpellRows, spellcastingModifier, truncateForBox, type PdfModel } from './model'
 import { ReferenceSheetPage, type PdfExportOptions } from './reference-sheet'
 
 export type Sheet2024Templates = {
@@ -173,9 +173,11 @@ export function Sheet2024Pages({
     .map((f) => `• ${f.name}`)
     .join('\n')
 
+  const extraAttacks = attackOverflowNotes(model.attacks, 6)
   const featText = [
     ...model.featFeatures.map((f) => `• ${f.name}`),
     ...model.combatNotes.map(([k, v]) => `${k}: ${v}`),
+    ...(extraAttacks.length ? ['Другие атаки: ' + extraAttacks.join('; ')] : []),
   ].join('\n')
 
   const equipmentText = model.items
@@ -432,7 +434,7 @@ export function Sheet2024Pages({
           })}
 
           {/* Spell Rows (up to 30) */}
-          {model.spells.slice(0, SPELL_ROW_TOPS_2024.length).map((sp, idx) => {
+          {preparedSpellRows(model.spells, SPELL_ROW_TOPS_2024.length).map((sp, idx) => {
             const top = SPELL_ROW_TOPS_2024[idx]
             return (
               <Fragment key={sp.id}>

@@ -1348,13 +1348,14 @@ export function derive(draft:Draft) {
     const item = catalogItems.get(id)
     const effect = itemEffectFor(id)
     if(!item||!effect)continue
-    if(old&&effect.spell?.family!=='wand'&&effect.spell?.family!=='rod')continue
     const baseIds = effect.weapon?.bases ?? effect.armor?.bases ?? []
     const bases = baseIds.flatMap(baseId=>catalogItems.get(baseId)??[])
     const base = bases.length===1 ? bases[0] : bases.find(option=>option.id===draft.magicItemBases?.[id])
     const chosenBonus = draft.magicItemBonuses?.[id]
     const spellBonus = effect.spell?.bonus==='choice' ? (chosenBonus===1||chosenBonus===2||chosenBonus===3?chosenBonus:0) : effect.spell?.bonus??0
-    const requirement = effect.requires==='warlock'&&!classLevels.warlock?'Требуется уровень колдуна.'
+    const ignoresItemRequirements = old && (classLevels.artificer??0)>=14
+    const requirement = ignoresItemRequirements ? undefined
+      : effect.requires==='warlock'&&!classLevels.warlock?'Требуется уровень колдуна.'
       : effect.requires==='arcane'&&!arcane?'Требуется уровень волшебника, колдуна или чародея.'
       : effect.requires==='caster'&&!canCast?'Требуется способность сотворять заклинания.'
       : effect.requires==='dwarf'&&species?.id!=='dwarf'&&!(inventory.has('belt-of-dwarvenkind')&&activeItems.has('belt-of-dwarvenkind'))?'Требуется вид дварфа или настройка на Пояс дварфов.'
@@ -1413,7 +1414,7 @@ export function derive(draft:Draft) {
   const protectionRing=inventory.has('ring-of-protection')&&!!draft.activeMagic?.includes('ring-of-protection')
   const protectionCloak=inventory.has('cloak-of-protection')&&!!draft.activeMagic?.includes('cloak-of-protection')
   const protectionBonus=Number(protectionRing)+Number(protectionCloak)+sum(focusItems.map(({effect})=>effect.defense??0))
-  const luckstone=!old&&inventory.has('stone-of-good-luck-luckstone')&&!!draft.activeMagic?.includes('stone-of-good-luck-luckstone')
+  const luckstone=['stone-of-good-luck-luckstone','stone-of-good-luck'].some(id=>inventory.has(id)&&!!draft.activeMagic?.includes(id))
   const eyesOfDeceit=!old&&inventory.has('eyes-of-deceit')&&!!draft.activeMagic?.includes('eyes-of-deceit')
   const stridingBoots=inventory.has('boots-of-striding-and-springing')&&!!draft.activeMagic?.includes('boots-of-striding-and-springing')
   const swimmingRing=inventory.has('ring-of-swimming')&&!!draft.activeMagic?.includes('ring-of-swimming')

@@ -304,7 +304,7 @@ export function Sheet2014Pages({
             </View>
           ))}
           <View style={[s.fieldTop, { left: 266.0, top: 612.9, width: 112.0, height: 158.0 }]}>
-            <Text style={s.textXs}>{clip(equipmentLines.join('\n'), 520)}</Text>
+            <Text style={s.textXs}>{clip(equipmentFirst.join('\n'), 520)}</Text>
           </View>
 
           {/* Proficiencies & Languages */}
@@ -355,7 +355,7 @@ export function Sheet2014Pages({
             <Text style={s.textSm}>{clip(model.story, 1250)}</Text>
           </View>
           <View style={[s.fieldTop, { left: 216.0, top: 622.9, width: 347.0, height: 156.0 }]}>
-            <Text style={s.textSm}>{clip(equipmentLines.slice(18).join('\n'), 900)}</Text>
+            <Text style={s.textSm}>{clip(equipmentRest.join('\n'), 900)}</Text>
           </View>
         </View>
       </Page>

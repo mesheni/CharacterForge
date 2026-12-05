@@ -244,6 +244,7 @@ describe('экспорт в Long Story Short', () => {
     expect(data.info.charClass.value).toContain('Плут 3')
     expect(data.info.charClass.id).toBeUndefined()
     expect(data.vitality['hp-dice-current'].value).toBe(8)
+    expect(data.vitality['hit-die'].value).toBe('d10')
     expect(data.vitality['hp-dice-multi']).toEqual({ d10: { current: 5, max: 5 }, d8: { current: 3, max: 3 } })
     expect(data.spells).toEqual({})
   })
@@ -257,5 +258,15 @@ describe('экспорт в Long Story Short', () => {
     expect(prepared.length).toBeGreaterThan(0)
     for (const id of prepared) expect(Object.values(slugs14)).toContain(id)
     expect(data.spellsInfo.base.code).toBe('int')
+  })
+
+  it('не добавляет несопоставленное заклинание в списки Long Story Short', () => {
+    const { draft } = character('2014', 'druid', 5)
+    draft.levels[4].choices.prepared = ['plant-growth', 'animal-friendship', 'charm-person', 'create-or-destroy-water', 'cure-wounds']
+    const sheet = derive(draft)
+    expect(sheet.magic.flatMap(source => source.spells).some(entry => entry.spell.id === 'plant-growth' && entry.status !== 'В книге')).toBe(true)
+    const { wrapper, data } = payload(draft, sheet)
+    expect(wrapper.spells.prepared).not.toContain('plant-growth')
+    expect(JSON.stringify(data.text['notes-1'] ?? {})).toContain('не сопоставлено')
   })
 })

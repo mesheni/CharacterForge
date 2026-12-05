@@ -46,7 +46,7 @@ export async function loadDrafts() {
   })
 }
 export const isStaleSave = (current:{updated:number}|undefined, baseline:number|undefined) =>
-  !!current && baseline!==undefined && current.updated > baseline
+  baseline!==undefined && (current ? current.updated > baseline : baseline > 0)
 async function write(operation:(store:IDBObjectStore)=>void) {
   const db = await open()
   return new Promise<void>((resolve,reject) => {

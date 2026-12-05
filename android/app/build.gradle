@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+def packageJson = new groovy.json.JsonSlurper().parseText(file('../../package.json').text)
+def versionMatch = packageJson.version =~ /^(\d+)\.(\d+)\.(\d+)/
+if (!versionMatch.find()) {
+    throw new GradleException("package.json version must start with MAJOR.MINOR.PATCH, got ${packageJson.version}")
+}
+def appVersionCode = (versionMatch.group(1) as int) * 10000 + (versionMatch.group(2) as int) * 100 + (versionMatch.group(3) as int)
+
 android {
     namespace = "app.characterforge.android"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +14,8 @@ android {
         applicationId "app.characterforge.android"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode appVersionCode
+        versionName packageJson.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

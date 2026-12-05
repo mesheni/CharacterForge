@@ -20,6 +20,9 @@ export function goldToCopper(value:number):number|null {
 
 export const rewardQuantity = (lot:number|undefined, count:number) => (lot ?? 1) * count
 
+export const rewardQuantityValid = (lot:number|undefined, count:number) =>
+  Number.isInteger(count) && count>=1 && count<=999 && rewardQuantity(lot,count)<=999
+
 export function catalogPrice(cost:Item['cost']):number|null {
   if(typeof cost==='number')return goldToCopper(cost)
   const match=cost?.trim().match(/^((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(cp|sp|ep|gp|pp)$/i)
