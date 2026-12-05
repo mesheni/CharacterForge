@@ -37,6 +37,8 @@ export const slug = (value: string) => value.toLowerCase().normalize('NFKD').rep
 const masteryNames:Record<string,string> = {slow:'Замедление',nick:'Быстрый удар',push:'Толчок',vex:'Досада',sap:'Ослабление',topple:'Опрокидывание',graze:'Скользящий удар',cleave:'Рассечение'}
 export const masteryLabel = (value?:string) => value ? masteryNames[value.toLowerCase()]??value : undefined
 export const isLegacyItemAlias = (edition:Edition,id:string) => edition==='2024'&&id==='half-plate-armor'
+export const isUnpricedAmmoAlias = (item: Pick<Item,'id'|'cost'>) =>
+  ['arrow','bolts','crossbow-bolts'].includes(item.id) && item.cost===undefined
 
 export type Item = { id:string; name:string; ru?:string; url?:string; source?:string; rarity?:string; attunement?:boolean; attunementCondition?:string; kind:string; cost?:string|number; damage?:string; ac?:number|string; properties?:string|string[]; mastery?:string; category?:string; range?:string; text?:string; strength?:number;
   quantity?:number; referenceStats?:{damage?:string;properties?:string|string[];weight?:string;stealth?:string|boolean} }

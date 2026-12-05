@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createDraft, derive } from '../src/rules'
-import { attackOverflowNotes, attunedLayout, buildPdfModel, hasMaterialComponent, preparedSpellRows, spellcastingModifier, splitEquipment } from '../src/pdf/model'
+import { attackOverflowNotes, attunedLayout, buildPdfModel, hasMaterialComponent, preparedSpellRows, shortCastingTime, spellcastingModifier, splitEquipment } from '../src/pdf/model'
 import { defaultSectionLoader, loadPdfDescriptions } from '../src/pdf/descriptions'
 import {
   defaultPdfExportOptions,
@@ -187,6 +187,21 @@ describe('правки аудита: PDF', () => {
     const {draft,sheet}=buildCharacter('2024','fighter',3)
     const model=buildPdfModel(draft,sheet)
     expect(model.combatNotes.some(([label,value])=>label==='Проверки и спасброски'&&value.includes('Атлетика'))).toBe(true)
+  })
+
+  it('сокращает русские и английские значения времени сотворения', () => {
+    expect(shortCastingTime({casting:'Бонусное действие'})).toBe('БД')
+    expect(shortCastingTime({casting:'Реакция, совершаемая вами, когда по вам попадают'})).toBe('Реакция')
+    expect(shortCastingTime({casting:'Действие'})).toBe('Действ.')
+    expect(shortCastingTime({casting:'1 минута или Ритуал'})).toBe('1 мин.')
+    expect(shortCastingTime({casting:'10 минут'})).toBe('10 мин.')
+    expect(shortCastingTime({casting:'8 часов'})).toBe('8 ч.')
+    expect(shortCastingTime({casting:'1 bonus action'})).toBe('БД')
+    expect(shortCastingTime({casting:'Reaction, which you take when hit'})).toBe('Реакция')
+    expect(shortCastingTime({casting:'1 action'})).toBe('Действ.')
+    expect(shortCastingTime({casting:'1 minute or Ritual'})).toBe('1 мин.')
+    expect(shortCastingTime({casting:'10 minutes'})).toBe('10 мин.')
+    expect(shortCastingTime({casting:'8 hours'})).toBe('8 ч.')
   })
 
   it('не теряет атаки сверх шести строк бланка 2024', () => {

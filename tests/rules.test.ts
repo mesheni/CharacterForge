@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDraft, derive, modifier, pointCost, rollScores } from '../src/rules'
-import { catalogFor, catalogs } from '../src/catalog'
+import { catalogFor, catalogs, isUnpricedAmmoAlias } from '../src/catalog'
 import invocationRu from '../src/data/invocations2024-ru.json'
 import metamagicRu from '../src/data/metamagic2024-ru.json'
 import maneuversRu from '../src/data/maneuvers2024-ru.json'
@@ -1374,5 +1374,16 @@ describe('второй раунд аудита: правила', () => {
       expect(sheet.catalog.items.find(item=>item.id==='half-plate')?.strength,edition).toBe(15)
       expect(sheet.speed,edition).toBe(20)
     }
+  })
+})
+
+describe('магазин', () => {
+  it('скрывает неприсованные боеприпасы-заглушки, но оставляет наборы', () => {
+    expect(isUnpricedAmmoAlias({id:'arrow',cost:undefined})).toBe(true)
+    expect(isUnpricedAmmoAlias({id:'bolts',cost:undefined})).toBe(true)
+    expect(isUnpricedAmmoAlias({id:'crossbow-bolts',cost:undefined})).toBe(true)
+    expect(isUnpricedAmmoAlias({id:'bolts',cost:'1 GP'})).toBe(false)
+    expect(isUnpricedAmmoAlias({id:'arrows',cost:'1 GP'})).toBe(false)
+    expect(isUnpricedAmmoAlias({id:'longsword',cost:undefined})).toBe(false)
   })
 })

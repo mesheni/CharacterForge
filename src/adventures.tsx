@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { BookOpen, Coins, Feather, Plus, ScrollText, Search, ShoppingBag, Trash2, TrendingUp } from 'lucide-react'
-import { isLegacyItemAlias, itemLabel, type Item } from './catalog'
+import { isLegacyItemAlias, isUnpricedAmmoAlias, itemLabel, type Item } from './catalog'
 import type { Draft, Gear, Sheet } from './rules'
 import { catalogPrice, emptyProgression, goldToCopper, rewardQuantity, rewardQuantityValid, type JournalAction, type Reward } from './progression'
 
@@ -127,7 +127,7 @@ export function Adventures({draft,sheet,record,levelUp}:{draft:Draft;sheet:Sheet
   const [section,setSection]=useState<typeof sections[number]['id']>('history')
   const titleId=useId()
   const progress=draft.progression??emptyProgression
-  const stock=useMemo(()=>sheet.catalog.items.filter(item=>item.id!=='unarmed'&&!isLegacyItemAlias(sheet.edition,item.id)).map(item=>({
+  const stock=useMemo(()=>sheet.catalog.items.filter(item=>item.id!=='unarmed'&&!isLegacyItemAlias(sheet.edition,item.id)&&!isUnpricedAmmoAlias(item)).map(item=>({
     item,name:itemLabel(item),copper:catalogPrice(item.cost),lot:item.quantity??Number(item.id.match(/^(?:arrows|crossbow-bolts|sling-bullets|blowgun-needles)-(20|50)$/)?.[1]??1),
   })),[sheet.catalog.items,sheet.edition])
   const balance=Math.round(sheet.gold*100)

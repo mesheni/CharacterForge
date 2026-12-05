@@ -195,12 +195,14 @@ function shortRollNote(advantage: boolean, disadvantage: boolean) {
 const rollNoteText = (advantage: boolean, disadvantage: boolean) =>
   advantage && disadvantage ? 'преимущество и помеха' : advantage ? 'преимущество' : 'помеха'
 
-function shortCastingTime(spell: Spell) {
+export function shortCastingTime(spell: {casting?: string; text?: string}) {
   const raw = spell.casting ?? spell.text?.match(/Casting Time:\s*(.*?)\s+Range:/i)?.[1] ?? ''
   if (!raw) return ''
-  if (/bonus action/i.test(raw)) return 'БД'
-  if (/reaction/i.test(raw)) return 'Реакция'
-  if (/^(?:1\s+)?action/i.test(raw)) return 'Действ.'
+  if (/бонусн[а-яё]*\s+действ|bonus action/i.test(raw)) return 'БД'
+  if (/реакци|reaction/i.test(raw)) return 'Реакция'
+  const duration = raw.match(/^(\d+)\s*(минут|час|minute|hour)/i)
+  if (duration) return duration[1] + (/мин|minute/i.test(duration[2]) ? ' мин.' : ' ч.')
+  if (/^действ|^(?:1\s+)?action/i.test(raw)) return 'Действ.'
   return raw
     .replace(/\bminutes?\b/gi, 'мин.')
     .replace(/\bhours?\b/gi, 'ч.')

@@ -747,6 +747,7 @@ export function App() {
         {conflict&&<p className="warning" role="alert">Черновик изменён в другой вкладке — перезагрузите страницу, чтобы не потерять чужие правки.</p>}
         {draft.step!=='setup'&&storageStatus.startsWith('Не удалось')&&<p className="warning" role="alert">{storageStatus}</p>}
         <div className="workspace-content" aria-busy={loading}>
+          {loading&&<p className="field-note" role="status">Загружаем черновики…</p>}
           {draft.step==='setup'&&<Setup draft={draft} update={update} locked={characterExists(draft)} edition={edition=>update(d=>d.edition===edition||characterExists(d)?d:{...createDraft(edition),id:d.id,target:d.target,options:{feats:edition==='2024',multiclass:edition==='2024',content:d.options.content}})}/>}
           {draft.step==='origin'&&<Origin draft={draft} sheet={sheet} update={update}/>}
           {draft.step==='abilities'&&<Abilities draft={draft} sheet={sheet} update={update}/>}

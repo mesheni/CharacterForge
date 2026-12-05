@@ -2,7 +2,7 @@ const { app, BrowserWindow, net, protocol, shell } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { isAllowedNavigation, isInsideDirectory } = require('./security.cjs')
+const { contentSecurityPolicy, isAllowedNavigation, isInsideDirectory, isSafeExternalUrl } = require('./security.cjs')
 
 const APP_SCHEME = 'app'
 const APP_HOST = 'character-forge'
@@ -21,15 +21,6 @@ protocol.registerSchemesAsPrivileged([
     },
   },
 ])
-
-function isSafeExternalUrl(rawUrl) {
-  try {
-    const parsed = new URL(rawUrl)
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:'
-  } catch {
-    return false
-  }
-}
 
 function registerAppProtocol() {
   const distDir = path.join(app.getAppPath(), 'dist')
@@ -88,7 +79,10 @@ function registerAppProtocol() {
     }
 
     try {
-      return await net.fetch(pathToFileURL(realTarget).toString())
+      const response = await net.fetch(pathToFileURL(realTarget).toString())
+      const headers = new Headers(response.headers)
+      headers.set('Content-Security-Policy', contentSecurityPolicy())
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
     } catch {
       return new Response('Not Found', { status: 404 })
     }
