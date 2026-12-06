@@ -171,6 +171,22 @@ npm exec -- vite preview --host 127.0.0.1
 
 Не открывайте `dist/index.html` двойным щелчком: браузер не загрузит модули по протоколу `file://`. Нужен dev-сервер, `vite preview` или статический хостинг. Для публикации загрузите содержимое `dist/` — серверный код приложению не нужен.
 
+### Собрать AppImage и .deb (Linux)
+
+На Linux или в WSL:
+
+```bash
+npm ci
+npm run electron:linux
+```
+
+Готовые файлы появятся в `release/`. AppImage запускается без установки
+(`chmod +x` и запуск файла), `.deb` ставится через
+`sudo apt install ./release/*.deb`. CI собирает оба пакета на Ubuntu 22.04.
+AppImage запускает Electron с `--no-sandbox`; `.deb` настраивает
+`chrome-sandbox` и профиль AppArmor, поэтому на Ubuntu 24.04 предпочтителен
+`.deb`. Пакеты не подписаны — сверяйте `SHA256SUMS.txt`.
+
 ## 6. Запустить тесты
 
 ### Юнит-тесты

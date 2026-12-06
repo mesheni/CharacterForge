@@ -1,4 +1,4 @@
-name: Windows release asset
+name: Release assets
 
 on:
   release:
@@ -30,7 +30,7 @@ jobs:
             throw "Тег $env:GITHUB_REF_NAME не совпадает с version $version в package.json: обновите версию и CHANGELOG либо переставьте тег"
           }
       - run: npm.cmd run electron:exe -- --x64 --publish never
-      - name: Attach portable EXE and checksums to release
+      - name: Attach portable EXE to release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,14 +39,10 @@ jobs:
           if ($assets.Count -ne 1) {
             throw "Expected exactly one EXE in release/, found $($assets.Count)"
           }
-          $exe = $assets[0]
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe.FullName).Hash.ToLowerInvariant()
-          $line = "$hash  $($exe.Name)"
-          [System.IO.File]::WriteAllText((Join-Path 'release' 'SHA256SUMS.txt'), "$line`n", [System.Text.UTF8Encoding]::new($false))
-          gh release upload "$env:GITHUB_REF_NAME" "$($exe.FullName)" (Join-Path 'release' 'SHA256SUMS.txt') --repo "$env:GITHUB_REPOSITORY" --clobber
+          gh release upload "$env:GITHUB_REF_NAME" "$($assets[0].FullName)" --repo "$env:GITHUB_REPOSITORY" --clobber
 
   android:
-    needs: [verify, windows]
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,16 +76,53 @@ jobs:
       - name: Собрать debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
-      - name: Attach APK and extend checksums
+      - name: Attach debug APK to release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           OUT="CharacterForge-${VERSION}-debug.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$OUT"
-          HASH=$(sha256sum "$OUT" | cut -d' ' -f1)
-          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS.txt -O SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
-          grep -v "  $OUT$" SHA256SUMS.txt > SHA256SUMS.tmp || true
-          mv SHA256SUMS.tmp SHA256SUMS.txt
-          echo "$HASH  $OUT" >> SHA256SUMS.txt
-          gh release upload "$GITHUB_REF_NAME" "$OUT" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$GITHUB_REF_NAME" "$OUT" --repo "$GITHUB_REPOSITORY" --clobber
+
+  linux:
+    needs: verify
+    # Собираем на Ubuntu 22.04: бинарник получит более старую glibc и запустится
+    # и на 22.04, и на 24.04.
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Собрать AppImage и .deb
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Attach Linux packages to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" release/*.AppImage release/*.deb --repo "$GITHUB_REPOSITORY" --clobber
+
+  checksums:
+    needs: [windows, android, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Rebuild SHA256SUMS.txt from release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+          gh release download "$GITHUB_REF_NAME" -D release-assets --clobber \
+            -p '*.exe' -p '*.apk' -p '*.AppImage' -p '*.deb'
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

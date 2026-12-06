@@ -1,8 +1,13 @@
 {
   "name": "character-forge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Русскоязычный конструктор персонажей D&D",
   "license": "MIT",
+  "author": {
+    "name": "CharacterForge",
+    "email": "characterforge@users.noreply.github.com"
+  },
+  "desktopName": "characterforge.desktop",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -20,6 +25,8 @@
     "electron:start": "npm run build && electron .",
     "electron:pack": "npm run build && electron-builder --dir",
     "electron:appimage": "npm run build && electron-builder --linux AppImage",
+    "electron:linux": "npm run build && electron-builder --linux AppImage deb --x64",
+    "electron:deb": "npm run build && electron-builder --linux deb --x64",
     "electron:exe": "npm run build && electron-builder --win",
     "electron:dist": "npm run build && electron-builder --linux AppImage --win",
     "android:sync": "npm run build && cap sync android",

@@ -74,12 +74,13 @@ npm exec -- vite preview --host 127.0.0.1
 | --- | --- |
 | Веб-версия (`dist/`) | Работает в любом современном браузере, на десктопе, планшете и телефоне |
 | Windows x64, портативный `.exe` | Официальный бинарник: собирается CI из коммита тега и прикладывается к релизу |
-| Linux, macOS | Запуск из исходников (`./start.sh`) или веб-сборка. Таргеты AppImage и dmg прописаны в `electron-builder.yml`: AppImage собирается локально (`npm run electron:appimage`), dmg — только на macOS (`npm exec -- electron-builder --mac dmg`). CI их не собирает и не проверяет |
+| Linux x64 | AppImage и `.deb` прикладываются к релизу; CI собирает их на Ubuntu 22.04. AppImage запускается без установки, `.deb` ставится через `apt`/`dpkg`. Локально — `npm run electron:linux` |
+| macOS | `dmg` собирается только на macOS (`npm exec -- electron-builder --mac dmg`), CI его не публикует |
 | Android, `.apk` | Отладочный APK: тот же фронтенд, что у веб-версии и Electron, упакованный Capacitor. Собирается локально (`npm run android:apk`), CI проверяет сборку на каждом push и прикладывает APK к релизу |
 
-Если в будущем появится Linux- или macOS-бинарник в релизе, он должен быть
-добавлен в CI-сборку и хотя бы раз запущен вручную — иначе это обещание, которое
-никто не проверяет.
+Linux-бинарники собираются в CI на Ubuntu 22.04 и прикладываются к релизу.
+macOS-бинарник пока не публикуется: dmg можно собрать только на macOS, и без
+регулярной проверки это было бы необязательное обещание.
 
 ### Android (Capacitor)
 
@@ -105,12 +106,32 @@ npm run android:open   # открыть проект в Android Studio
 системное окно «Поделиться» (файл сохраняется во временный кэш приложения), а
 кнопка «Назад» закрывает диалоги и мобильную сводку, а не приложение.
 
+### Linux (AppImage и .deb)
+
+CI собирает пакеты на Ubuntu 22.04 и прикладывает к релизу. Локально:
+
+```bash
+npm ci
+npm run electron:linux
+```
+
+Готовые файлы появятся в `release/`.
+
+- AppImage: `chmod +x CharacterForge*.AppImage`, затем запустить файл.
+- .deb: `sudo apt install ./CharacterForge*.deb` (или `sudo dpkg -i`).
+
+AppImage запускает Electron с `--no-sandbox`: в образе AppImage нельзя сохранить
+setuid-бит `chrome-sandbox`. `.deb` настраивает `chrome-sandbox` и профиль
+AppArmor, поэтому на Ubuntu 24.04 предпочтителен `.deb`. Пакеты не подписаны
+сертификатом — сверяйте `SHA256SUMS.txt` из релиза.
+
 ### Релиз
 
 После публикации GitHub Release workflow собирает портативный Electron `.exe`
-для Windows x64 и отладочный Android `.apk` из коммита релизного тега и
-прикрепляет к релизу три файла: `.exe`, `.apk` и `SHA256SUMS.txt` с их
-контрольными суммами.
+для Windows x64, отладочный Android `.apk`, а также AppImage и `.deb` для
+Linux x64 из коммита релизного тега. К релизу прикрепляются пять файлов:
+`.exe`, `.apk`, `.AppImage`, `.deb` и `SHA256SUMS.txt` с их контрольными
+суммами.
 
 Порядок выпуска:
 
@@ -158,6 +179,8 @@ Workflow сам сверяет тег с `package.json` и падает, есл�
 | --- | --- |
 | `npm run dev` | Сервер разработки на `http://localhost:5173`, доступен и с других устройств в локальной сети |
 | `npm run build` | Проверка типов и сборка статики в `dist/` |
+| `npm run electron:exe` | Портативный `.exe` для Windows x64 в `release/` |
+| `npm run electron:linux` | AppImage и `.deb` для Linux x64 в `release/` |
 | `npm test` | Юнит-тесты движка правил, каталога и разбора описаний (Vitest) |
 | `npm run test:e2e` | Сквозные тесты интерфейса (Playwright) |
 | `npm run android:sync` | Собрать `dist/` и скопировать в нативный проект `android/` |

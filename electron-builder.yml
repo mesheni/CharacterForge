@@ -14,7 +14,13 @@ extraResources:
 linux:
   target:
     - AppImage
+    - deb
   category: Game
+  icon: build/icon.png
+  executableName: characterforge
+  syncDesktopName: true
+  maintainer: "CharacterForge <characterforge@users.noreply.github.com>"
+  synopsis: "Русскоязычный конструктор персонажей D&D"
 win:
   target:
     - portable
