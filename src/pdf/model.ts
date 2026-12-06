@@ -87,13 +87,16 @@ export type PdfItemEntry = {
   attuned: boolean
 }
 
-export const splitEquipment = (lines: string[], maxChars = 520) => {
+export const splitEquipment = (lines: string[], maxChars = 520, charsPerRow = 32, maxRows = 20) => {
   let end = 0
   let used = 0
+  let rows = 0
   while (end < lines.length) {
     const cost = lines[end].length + (end ? 1 : 0)
-    if (end && used + cost > maxChars) break
+    const rowCost = Math.max(1, Math.ceil(lines[end].length / charsPerRow))
+    if (end && (used + cost > maxChars || rows + rowCost > maxRows)) break
     used += cost
+    rows += rowCost
     end++
   }
   return [lines.slice(0, end), lines.slice(end)] as const
@@ -192,8 +195,8 @@ function shortRollNote(advantage: boolean, disadvantage: boolean) {
   return ''
 }
 
-const rollNoteText = (advantage: boolean, disadvantage: boolean) =>
-  advantage && disadvantage ? 'преимущество и помеха' : advantage ? 'преимущество' : 'помеха'
+export const rollNoteText = (advantage: boolean, disadvantage: boolean) =>
+  advantage && disadvantage ? 'преимущество и помеха отменяют друг друга' : advantage ? 'преимущество' : 'помеха'
 
 export function shortCastingTime(spell: {casting?: string; text?: string}) {
   const raw = spell.casting ?? spell.text?.match(/Casting Time:\s*(.*?)\s+Range:/i)?.[1] ?? ''

@@ -33,12 +33,8 @@ command -v npm >/dev/null 2>&1 || {
   exit 1
 }
 
-major="$(node -p "process.versions.node.split('.')[0]")"
-case "$major" in
-  ''|*[!0-9]*) echo "Не удалось определить версию Node.js." >&2; exit 1 ;;
-esac
-if [ "$major" -lt 22 ]; then
-  echo "Нужен Node.js 22 или новее, установлен $(node --version)." >&2
+if ! node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=12)?0:1)" >/dev/null 2>&1; then
+  echo "Нужен Node.js 22.12 или новее, установлен $(node --version)." >&2
   echo "Обновите Node.js: https://nodejs.org/en/download" >&2
   exit 1
 fi

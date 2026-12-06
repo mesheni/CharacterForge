@@ -12,9 +12,8 @@ if errorlevel 1 goto no_node
 where npm.cmd >nul 2>nul
 if errorlevel 1 goto no_npm
 
-for /f "delims=" %%v in ('node -p "process.versions.node.split('.')[0]"') do set "NODE_MAJOR=%%v"
-if not defined NODE_MAJOR goto no_node
-if %NODE_MAJOR% LSS 22 goto old_node
+node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=12)?0:1)" >nul 2>nul
+if errorlevel 1 goto old_node
 
 if /i "%MODE%"=="help" goto usage
 if /i "%MODE%"=="-h" goto usage
@@ -108,7 +107,7 @@ pause
 exit /b 1
 
 :old_node
-echo Нужен Node.js 22 или новее, установлен:
+echo Нужен Node.js 22.12 или новее, установлен:
 node --version
 echo Обновите Node.js: https://nodejs.org/en/download
 pause

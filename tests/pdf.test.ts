@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createDraft, derive } from '../src/rules'
-import { attackOverflowNotes, attunedLayout, buildPdfModel, hasMaterialComponent, preparedSpellRows, shortCastingTime, spellcastingModifier, splitEquipment } from '../src/pdf/model'
+import { attackOverflowNotes, attunedLayout, buildPdfModel, hasMaterialComponent, preparedSpellRows, rollNoteText, shortCastingTime, spellcastingModifier, splitEquipment } from '../src/pdf/model'
 import { defaultSectionLoader, loadPdfDescriptions } from '../src/pdf/descriptions'
 import {
   defaultPdfExportOptions,
@@ -129,7 +129,8 @@ describe('PDF export model & reference filtering', () => {
 
 
 describe('второй раунд аудита: PDF', () => {
-  it('делит снаряжение 2014 по бюджету символов без потерь и дублей', () => {
+  it('делит снаряжение 2014 по бюджету символов и строк без потерь и дублей', () => {
+    const rows=(lines:string[])=>lines.reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.length/32)),0)
     const short=Array.from({length:20},(_,index)=>'• Предмет '+index)
     const [firstShort,restShort]=splitEquipment(short)
     expect(firstShort).toEqual(short)
@@ -140,6 +141,13 @@ describe('второй раунд аудита: PDF', () => {
     expect(first.length).toBeGreaterThan(0)
     expect(rest.length).toBeGreaterThan(0)
     expect(first.join('\n').length).toBeLessThanOrEqual(520)
+    expect(rows(first)).toBeLessThanOrEqual(20)
+  })
+
+  it('помечает взаимную отмену преимущества и помехи', () => {
+    expect(rollNoteText(true,false)).toBe('преимущество')
+    expect(rollNoteText(false,true)).toBe('помеха')
+    expect(rollNoteText(true,true)).toBe('преимущество и помеха отменяют друг друга')
   })
 
   it('выносит скорости лазания и плавания в боевые заметки PDF', () => {
