@@ -121,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p release-assets
-          gh release download "$GITHUB_REF_NAME" -D release-assets --clobber \
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" -D release-assets --clobber \
             -p '*.exe' -p '*.apk' -p '*.AppImage' -p '*.deb'
           cd release-assets
           sha256sum * > SHA256SUMS.txt
