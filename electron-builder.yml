@@ -4,8 +4,7 @@ directories:
   output: release
 files:
   - dist/**/*
-  - electron/main.cjs
-  - electron/security.cjs
+  - electron/**/*
   - package.json
   - "!node_modules/**/*"
 extraResources:

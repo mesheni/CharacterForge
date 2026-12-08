@@ -587,3 +587,19 @@ details.disclosure > summary:hover { background:#ffffff05; }
 @media (max-width:540px) {
   .pdf-edition-grid { grid-template-columns:1fr; }
 }
+
+.update-panel { display:grid; gap:8px; margin:12px 0; padding:12px; border:1px solid #3e3a38; border-radius:8px; background:#201f22; }
+.update-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.update-head span { color:var(--muted); font-size:.78rem; }
+.update-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.update-actions .primary, .update-actions .secondary { margin:0; }
+.update-check { display:flex; align-items:center; gap:8px; color:var(--soft); font-size:.8rem; }
+.update-progress { height:6px; border-radius:3px; background:#2f2d2a; overflow:hidden; }
+.update-progress span { display:block; height:100%; background:var(--gold); transition:width .2s; }
+.link-button { background:none; border:0; padding:0; color:var(--gold); text-decoration:underline; cursor:pointer; font:inherit; }
+.library-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+.library-tools .secondary { margin:0; }
+.backup-status { font-size:.78rem; color:var(--muted); margin:0 0 8px; }
+.backup-import { position:relative; display:inline-flex; align-items:center; cursor:pointer; overflow:hidden; }
+.backup-import input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.update-badge { color:var(--gold); }

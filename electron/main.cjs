@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { contentSecurityPolicy, isAllowedNavigation, isInsideDirectory, isSafeExternalUrl } = require('./security.cjs')
+const { initUpdates } = require('./updates.cjs')
 
 const APP_SCHEME = 'app'
 const APP_HOST = 'character-forge'
@@ -102,6 +103,7 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -156,6 +158,7 @@ if (!gotSingleInstanceLock) {
     if (!DEV_URL) {
       registerAppProtocol()
     }
+    initUpdates()
     createWindow()
 
     app.on('activate', () => {

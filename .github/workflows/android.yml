@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Кэш ключа подписи живёт 7 дней без обращений. Еженедельная сборка
+  # восстанавливает его и не даёт ключу пропасть между релизами.
+  schedule:
+    - cron: '17 3 * * 1'
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.ref }}

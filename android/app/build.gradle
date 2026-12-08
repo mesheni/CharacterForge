@@ -25,6 +25,9 @@ android {
     }
     buildTypes {
         release {
+            // Подписываем release тем же debug-ключом, что и ранее выпущенные APK,
+            // чтобы обновление устанавливалось поверх без удаления приложения.
+            signingConfig signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

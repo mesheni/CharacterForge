@@ -79,3 +79,4 @@ export async function saveDraft(draft:Draft, baseline?:number) {
   })
 }
 export const deleteDraft = (id:string) => write(store=>{store.delete(id)})
+export const addDrafts = (drafts:Draft[]) => write(store=>{for(const draft of drafts) store.put(draft)})

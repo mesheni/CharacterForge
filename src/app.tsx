@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
   Activity, ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight,
   Compass, Dice5, Feather, Flame, Footprints, Gem, Heart, ImagePlus, Library, Minus,
@@ -6,7 +6,11 @@ import {
 } from 'lucide-react'
 import { abilities, abilityName, abilityShort, enabledContent, goldDice14, isLegacyItemAlias, itemLabel, packageLabel, type ClassInfo, type Edition, type Item, type Option } from './catalog'
 import { createDraft, derive, giantStrengthBelts, multiclassRequirements, pointCost, rollDie, rollScores, STANDARD, type Choice, type Draft, type Level, type Sheet } from './rules'
-import { deleteDraft, loadDrafts, saveDraft } from './storage'
+import { addDrafts, deleteDraft, loadDrafts, saveDraft } from './storage'
+import { saveFile } from './save-file'
+import { useUpdater } from './updates/use-updater'
+import { UpdatePanel } from './updates/panel'
+import { version as APP_VERSION } from '../package.json'
 import { DetailButton, DetailProvider, Dialog } from './detail-dialog'
 import { itemContext, type DetailSection } from './details'
 import { RuleMark, RuleModifier, RuleText } from './rule-display'
@@ -599,6 +603,31 @@ export function App() {
   const [showOverview,setShowOverview]=useState(false)
   const persistedAt=useRef(0)
   const saveQueue=useRef<Promise<unknown>>(Promise.resolve())
+  const draftRef=useRef(draft)
+  draftRef.current=draft
+  const gateRef=useRef(false)
+  const [backupStatus,setBackupStatus]=useState('')
+  const [savedAt,setSavedAt]=useState(0)
+  const flushDraft=useCallback(async():Promise<boolean>=>{
+    if(loading||gateRef.current)return false
+    gateRef.current=true
+    try{
+      const current=draftRef.current
+      if(persistedAt.current>=current.updated&&!conflict)return true
+      const saving=saveQueue.current=saveQueue.current.catch(()=>{}).then(()=>saveDraft(current,persistedAt.current))
+      const saved=await Promise.race([saving,new Promise<boolean>(resolve=>setTimeout(()=>resolve(false),10000))])
+      if(!saved){setStorageStatus('Не удалось сохранить последние изменения');return false}
+      persistedAt.current=Math.max(persistedAt.current,current.updated)
+      setSavedAt(persistedAt.current)
+      setConflict(false)
+      setStorageStatus('Сохранено в браузере')
+      return true
+    }catch{
+      setStorageStatus('Не удалось сохранить черновик')
+      return false
+    }finally{gateRef.current=false}
+  },[loading,conflict])
+  const updater=useUpdater({flush:flushDraft})
   useEffect(()=>{
     if(!showOverview)return
     const cancel=(event:KeyboardEvent)=>{if(event.key==='Escape')setShowOverview(false)}
@@ -633,6 +662,7 @@ export function App() {
       if(!active)return
       setDrafts(saved)
       if(saved[0]){setDraft(saved[0]);persistedAt.current=saved[0].updated}
+      updater.noticeHealthy()
     }).catch(()=>{if(active)setStorageStatus('Не удалось открыть черновики')}).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[])
@@ -642,7 +672,7 @@ export function App() {
     saveQueue.current=saveQueue.current
       .then(()=>saveDraft(draft,persistedAt.current))
       .then(saved=>{
-        if(saved)persistedAt.current=Math.max(persistedAt.current,draft.updated)
+        if(saved){persistedAt.current=Math.max(persistedAt.current,draft.updated);setSavedAt(persistedAt.current)}
         if(!active)return
         setConflict(!saved)
         if(saved)setStorageStatus('Сохранено в браузере')
@@ -650,7 +680,7 @@ export function App() {
       .catch(()=>{if(active)setStorageStatus('Не удалось сохранить черновик')})
     return ()=>{active=false}
   },[draft,loading])
-  const update:Change=action=>{if(loading)return;setDraft(previous=>({...action(previous),updated:Date.now()}))}
+  const update:Change=action=>{if(loading||gateRef.current)return;setDraft(previous=>({...action(previous),updated:Date.now()}))}
   const navigate=(step:string)=>{
     if(loading)return
     update(d=>({...d,step}))
@@ -666,6 +696,38 @@ export function App() {
   const previous=draft.step==='origin'?'setup':draft.step==='abilities'?'origin':level?level===1?'abilities':'level:'+(level-1):draft.step==='story'?'level:'+max:'story'
   const nextLabel=draft.step==='setup'?'К происхождению':draft.step==='origin'?'К характеристикам':draft.step==='abilities'?'К первому уровню':level?level<max?'К уровню '+(level+1):'К последним штрихам':'Открыть анкету'
   const heading=level?['Уровень '+level,level===1?'Выберите владения, снаряжение и классовые особенности.':'Распределите новые возможности героя и проверьте полученные способности.']:TITLES[draft.step]??TITLES.setup
+  const exportBackup=async()=>{
+    setBackupStatus('')
+    try{
+      const flushed=await flushDraft()
+      const {createBackup,serializeBackup,backupFileName}=await import('./backup')
+      const now=new Date()
+      const all=await loadDrafts()
+      await saveFile(new Blob([serializeBackup(createBackup(all,now))],{type:'application/json'}),backupFileName(now))
+      setBackupStatus(flushed?'Копия сохранена: персонажей — '+all.length+'.':'Копия сохранена, но последние изменения не удалось записать — повторите экспорт.')
+    }catch{setBackupStatus('Не удалось сохранить копию.')}
+  }
+  const importBackup=async(event:ChangeEvent<HTMLInputElement>)=>{
+    const file=event.target.files?.[0]
+    event.target.value=''
+    if(!file)return
+    setBackupStatus('')
+    try{
+      const {parseBackup,mergeDrafts}=await import('./backup')
+      const incoming=parseBackup(await file.text())
+      const existing=await loadDrafts()
+      const merged=mergeDrafts(existing,incoming)
+      const additions=merged.drafts.slice(existing.length)
+      if(additions.length)await addDrafts(additions)
+      setDrafts(await loadDrafts())
+      setBackupStatus('Импортировано: '+merged.added+(merged.skipped?', уже было: '+merged.skipped:'')+'.')
+    }catch(error){setBackupStatus(error instanceof Error?error.message:'Не удалось импортировать копию.')}
+  }
+  useEffect(()=>{
+    const automatic=updater.phase==='ready'&&updater.autoInstall&&(updater.mode==='portable'||updater.mode==='appimage')
+    const saved=!loading&&!conflict&&persistedAt.current>=draft.updated
+    updater.setAutoClose(Boolean(automatic&&saved))
+  },[updater.phase,updater.autoInstall,updater.mode,updater.setAutoClose,loading,conflict,draft,savedAt])
   const newCharacter=()=>{
     setDrafts(existing=>[draft,...existing.filter(entry=>entry.id!==draft.id)])
     setDraft(createDraft('2024'));persistedAt.current=0;setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)
@@ -724,6 +786,7 @@ export function App() {
     <header className="site-header"><div className="header-inner">
       <button className="brand-button" type="button" onClick={()=>navigate('setup')} aria-label="Кузница персонажей · кампания"><Brand/></button>
       <div className="header-actions"><button type="button" className="header-link" aria-label="Справочник" onClick={()=>setModal('reference')}><BookOpen size={17}/><span>Справочник</span></button>
+        {(updater.phase==='available'||updater.phase==='ready'||updater.phase==='downloading')&&<button type="button" className="header-link update-badge" onClick={openDrafts}><ArrowDownToLine size={17}/><span>{updater.phase==='downloading'?'Загрузка обновления':'Обновление '+updater.version}</span></button>}
         <button type="button" className="secondary header-library" onClick={openDrafts}><Users size={17}/><span>Мои персонажи</span></button></div>
     </div></header>
     <nav className="progress-nav" aria-label="Этапы создания"><div className="progress-inner">
@@ -772,12 +835,18 @@ export function App() {
       </div>
       <Overview draft={draft} sheet={preview} expanded={showOverview} close={()=>setShowOverview(false)}/>
     </main>
-    <footer className="site-footer"><div className="footer-inner"><span>Кузница персонажей</span><span className="footer-center">D&D {draft.edition} · SRD {draft.rules}</span><button type="button" onClick={()=>setModal('rules')}>Источники и лицензия <ChevronRight size={14}/></button></div></footer>
+    <footer className="site-footer"><div className="footer-inner"><span>Кузница персонажей · v{APP_VERSION}</span><span className="footer-center">D&D {draft.edition} · SRD {draft.rules}</span><button type="button" onClick={()=>setModal('rules')}>Источники и лицензия <ChevronRight size={14}/></button></div></footer>
     {modal==='level-up'&&<LevelUp draft={draft} sheet={sheet} close={()=>setModal('')} save={saveLevel}/>}
     {modal==='reference'&&<Dialog title="Справочник D&D" wide close={()=>setModal('')}><ReferenceBrowser initialEdition={draft.edition}/></Dialog>}
     {modal==='rules'&&<RulesDialog close={()=>setModal('')}/>}
     {modal==='pdf-export'&&<PdfExportDialog draft={draft} sheet={sheet} exporting={exporting} error={pdfError} onClose={()=>setModal('')} onExport={download}/>}
     {modal==='drafts'&&<Dialog title="Мои персонажи" close={()=>{setModal('');setConfirm('')}}>
+      <div className="library-tools">
+        <button type="button" className="secondary" onClick={()=>void exportBackup()}>Экспорт копии</button>
+        <label className="secondary backup-import">Импорт копии<input type="file" accept="application/json,.json" onChange={event=>void importBackup(event)}/></label>
+      </div>
+      {backupStatus&&<p className="backup-status" role="status">{backupStatus}</p>}
+      <UpdatePanel updater={updater}/>
       <div className="draft-list">{drafts.map(entry=><div key={entry.id} className="draft-row"><button type="button" className="draft-open" onClick={()=>{persistedAt.current=entry.updated;setDraft(entry);setModal('');setTried(false);setPdfError('');window.scrollTo(0,0)}}><strong>{entry.name||'Безымянный герой'}</strong><small>D&D {entry.edition} · уровень {entry.target}</small></button>
         {confirm===entry.id?<button type="button" className="secondary danger" onClick={()=>void removeDraft(entry.id)}>Удалить</button>:<button type="button" className="icon-button" aria-label={'Удалить '+(entry.name||'черновик')} onClick={()=>setConfirm(entry.id)}><Trash2 size={16}/></button>}</div>)}</div>
       <button type="button" className="primary" onClick={newCharacter}><Plus size={17}/> Новый персонаж</button>

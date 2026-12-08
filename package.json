@@ -1,6 +1,6 @@
 {
   "name": "character-forge",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Русскоязычный конструктор персонажей D&D",
   "license": "MIT",
   "author": {
@@ -29,6 +29,8 @@
     "electron:deb": "npm run build && electron-builder --linux deb --x64",
     "electron:exe": "npm run build && electron-builder --win",
     "electron:dist": "npm run build && electron-builder --linux AppImage --win",
+    "updates:keygen": "node scripts/update-keygen.mjs",
+    "updates:manifest": "node scripts/update-manifest.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run build && cap sync android && node scripts/android-apk.mjs",
     "android:open": "cap open android"

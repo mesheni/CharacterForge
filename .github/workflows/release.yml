@@ -1,0 +1,331 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm.cmd ci
+      - name: Сверить тег с версией в package.json
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "$env:GITHUB_REF_NAME") {
+            throw "Тег $env:GITHUB_REF_NAME не совпадает с version $version в package.json: обновите версию и CHANGELOG либо переставьте тег"
+          }
+      - name: Собрать портативный EXE
+        run: npm.cmd run electron:exe -- --x64 --publish never
+      - name: Сохранить EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    needs: verify
+    # Более старая glibc: бинарник запустится и на 22.04, и на 24.04.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Собрать AppImage и .deb
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Сохранить пакеты Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Восстановить постоянный ключ подписи
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+      - name: Проверить постоянный ключ подписи
+        run: |
+          set -euo pipefail
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            echo "::error::Постоянный ключ подписи Android не найден в кэше android-debug-keystore-v1."
+            echo "Сборка остановлена намеренно: непрерывность подписи важнее релиза. Новый ключ сделает установку обновления поверх невозможной."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew
+      - name: Собрать release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Переименовать APK
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Не найден $APK."
+            echo "Release-сборка должна подписываться постоянным ключом (signingConfig в android/app/build.gradle). Неподписанный APK не публикуется."
+            ls -la android/app/build/outputs/apk/release || true
+            exit 1
+          fi
+          mv "$APK" "CharacterForge-${VERSION}-release.apk"
+      - name: Сохранить APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: CharacterForge-*-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  finalize:
+    needs: [windows, linux, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Скачать собранные пакеты
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Сверить тег с версией в package.json
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Тег $GITHUB_REF_NAME не совпадает с version $VERSION в package.json"
+            exit 1
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "::error::Версия $VERSION должна иметь формат MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          if [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
+            echo "::error::minor и patch должны быть не больше 99: Android versionCode = major*10000 + minor*100 + patch"
+            exit 1
+          fi
+      - name: Проверить состав release-assets
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          exe=(release-assets/*.exe)
+          appimage=(release-assets/*.AppImage)
+          deb=(release-assets/*.deb)
+          apk=(release-assets/*.apk)
+          total=$(find release-assets -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')
+          other=$(find release-assets -mindepth 1 -maxdepth 1 ! -type f | wc -l | tr -d ' ')
+          if [ "${#exe[@]}" -ne 1 ] || [ "${#appimage[@]}" -ne 1 ] || [ "${#deb[@]}" -ne 1 ] || [ "${#apk[@]}" -ne 1 ] || [ "$total" -ne 4 ] || [ "$other" -ne 0 ]; then
+            echo "::error::В release-assets должен быть ровно один .exe, .AppImage, .deb и .apk и никаких других файлов."
+            find release-assets -mindepth 1 -maxdepth 1 -printf '%y %f\n' | sort
+            exit 1
+          fi
+      - name: Извлечь заметки версии
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          NOTES=NOTES.md
+          if awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { inside = 1; next }
+            inside && /^## / { exit }
+            inside { print }
+            END { if (!inside) exit 3 }
+          ' CHANGELOG.md > "$NOTES"; then
+            :
+          else
+            printf 'Обновление CharacterForge до версии %s.\n' "$VERSION" > "$NOTES"
+          fi
+          if ! grep -q '[^[:space:]]' "$NOTES"; then
+            printf 'Обновление CharacterForge до версии %s.\n' "$VERSION" > "$NOTES"
+          fi
+          echo "Заметки версии $VERSION:"
+          cat "$NOTES"
+      - name: Создать черновик релиза
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          list_releases() {
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+              --jq ".[] | select(.tag_name == \"$TAG\") | [.id, (.draft | tostring)] | @tsv"
+          }
+          RELEASES=$(list_releases)
+          if [ -z "$RELEASES" ]; then
+            VERSION=$(node -p "require('./package.json').version")
+            gh release create "$TAG" --verify-tag --draft \
+              --title "CharacterForge $VERSION" --notes-file NOTES.md
+            RELEASES=$(list_releases)
+          fi
+          COUNT=$(printf '%s\n' "$RELEASES" | awk 'NF { n++ } END { print n + 0 }')
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::Ожидался ровно один релиз для тега $TAG, найдено: $COUNT"
+            exit 1
+          fi
+          RELEASE_ID=$(printf '%s\n' "$RELEASES" | awk -F '\t' 'NF { print $1; exit }')
+          IS_DRAFT=$(printf '%s\n' "$RELEASES" | awk -F '\t' 'NF { print $2; exit }')
+          if [ "$IS_DRAFT" != "true" ]; then
+            echo "::error::Релиз $TAG уже опубликован. Пакеты опубликованной версии не заменяются: выпустите новую версию."
+            exit 1
+          fi
+          printf '%s\n' "$RELEASE_ID" > release-id.txt
+          echo "Черновик $TAG готов (release id $RELEASE_ID)."
+      - name: Загрузить пакеты в черновик
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(release-assets/*.exe release-assets/*.AppImage release-assets/*.deb release-assets/*.apk)
+          gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+      - name: Собрать и подписать манифест
+        env:
+          CF_UPDATE_SIGNING_KEY: ${{ secrets.CF_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CF_UPDATE_SIGNING_KEY:-}" ]; then
+            echo "::error::Секрет CF_UPDATE_SIGNING_KEY не задан. Создайте ключ через node scripts/update-keygen.mjs и добавьте его в секреты репозитория."
+            exit 1
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          node scripts/update-manifest.mjs \
+            --version "$VERSION" \
+            --dir release-assets \
+            --out release-assets/update-manifest.json \
+            --sig-out release-assets/update-manifest.sig \
+            --notes-file NOTES.md
+      - name: Загрузить манифест и подпись
+        run: |
+          set -euo pipefail
+          gh release upload "$GITHUB_REF_NAME" \
+            release-assets/update-manifest.json \
+            release-assets/update-manifest.sig \
+            --clobber
+      - name: Сформировать и загрузить SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum *.exe *.AppImage *.deb *.apk update-manifest.json update-manifest.sig > SHA256SUMS.txt
+          cd ..
+          gh release upload "$GITHUB_REF_NAME" release-assets/SHA256SUMS.txt --clobber
+      - name: Проверить состав черновика
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          RELEASE_ID=$(cat release-id.txt)
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100" --paginate \
+            --jq '.[] | [.id, .name] | @tsv' > assets.tsv
+          COUNT=$(awk 'NF { n++ } END { print n + 0 }' assets.tsv)
+          if [ "$COUNT" -ne 7 ]; then
+            echo "::error::В черновике должно быть ровно 7 файлов (4 пакета, манифест, подпись, SHA256SUMS.txt), найдено: $COUNT"
+            cat assets.tsv
+            exit 1
+          fi
+          awk -F '\t' 'NF { print $2 }' assets.tsv > asset-names.txt
+          check() {
+            pattern="$1"
+            count=$(grep -Ec "$pattern" asset-names.txt || true)
+            if [ "$count" -ne 1 ]; then
+              echo "::error::Ожидался ровно один файл по шаблону $pattern, найдено: $count"
+              cat asset-names.txt
+              exit 1
+            fi
+          }
+          check '\.exe$'
+          check '\.AppImage$'
+          check '\.deb$'
+          check '\.apk$'
+          check '^update-manifest\.json$'
+          check '^update-manifest\.sig$'
+          check '^SHA256SUMS\.txt$'
+          rm -rf verify-assets
+          mkdir verify-assets
+          while IFS=$'\t' read -r id name; do
+            [ -n "$id" ] || continue
+            case "$name" in
+              *[!A-Za-z0-9._-]*) echo "::error::Небезопасное имя файла: $name"; exit 1 ;;
+            esac
+            gh api -H 'Accept: application/octet-stream' \
+              "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "verify-assets/$name"
+          done < assets.tsv
+          (cd verify-assets && sha256sum -c SHA256SUMS.txt)
+          FILES=$(find verify-assets -maxdepth 1 -type f | wc -l | tr -d ' ')
+          if [ "$FILES" -ne 7 ]; then
+            echo "::error::После скачивания ожидалось 7 файлов, получено: $FILES"
+            exit 1
+          fi
+          node -e "
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const manifest = fs.readFileSync('verify-assets/update-manifest.json')
+          const signature = Buffer.from(fs.readFileSync('verify-assets/update-manifest.sig', 'utf8').trim(), 'base64')
+          const { spkiBase64 } = JSON.parse(fs.readFileSync('electron/update-public-key.json', 'utf8'))
+          if (!spkiBase64) {
+            console.error('::error::electron/update-public-key.json пуст: сначала включите канал обновлений')
+            process.exit(1)
+          }
+          const key = crypto.createPublicKey({ key: Buffer.from(spkiBase64, 'base64'), format: 'der', type: 'spki' })
+          const ok = crypto.verify('sha256', manifest, { key, padding: crypto.constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 }, signature)
+          if (!ok) {
+            console.error('::error::Подпись манифеста не совпадает с electron/update-public-key.json')
+            process.exit(1)
+          }
+          console.log('Подпись манифеста совпадает с открытым ключом сборки.')
+          "
+      - name: Опубликовать релиз
+        run: |
+          set -euo pipefail
+          gh release edit "$GITHUB_REF_NAME" --draft=false
