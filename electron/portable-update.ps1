@@ -22,7 +22,9 @@ for ($i = 0; $i -lt 60; $i++) {
 
 try {
   Remove-Item -LiteralPath $Marker -Force -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $Backup -Force -ErrorAction Stop
+  if (Test-Path -LiteralPath $Backup) {
+    Remove-Item -LiteralPath $Backup -Force -ErrorAction Stop
+  }
   Move-Item -LiteralPath $Target -Destination $Backup -Force -ErrorAction Stop
   try {
     [System.IO.File]::Copy($Replacement, $Target, $true)
@@ -34,6 +36,16 @@ try {
   Start-Process -FilePath $Target -WorkingDirectory (Split-Path -Parent $Target)
 } catch {
   Remove-Item -LiteralPath $Marker -Force -ErrorAction SilentlyContinue
+  # Fallback: keep a working app. Restore the old file if it was moved away,
+  # log how to replace it by hand, and relaunch the old version.
+  if (-not (Test-Path -LiteralPath $Target) -and (Test-Path -LiteralPath $Backup)) {
+    Move-Item -LiteralPath $Backup -Destination $Target -Force
+  }
+  $folder = Split-Path -Parent $Target
   $log = Join-Path $env:TEMP 'characterforge-update.log'
-  Add-Content -LiteralPath $log -Value ((Get-Date).ToString('o') + ' ' + $_.Exception.Message)
+  Add-Content -LiteralPath $log -Value ((Get-Date).ToString('o') + ' ' + $_.Exception.Message +
+    ' Replace manually in folder ' + $folder + ': ' + $Replacement + ' -> ' + $Target)
+  if (Test-Path -LiteralPath $Target) {
+    Start-Process -FilePath $Target -WorkingDirectory $folder
+  }
 }

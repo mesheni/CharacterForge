@@ -7,7 +7,26 @@ if (!versionMatch.find()) {
 }
 def appVersionCode = (versionMatch.group(1) as int) * 10000 + (versionMatch.group(2) as int) * 100 + (versionMatch.group(3) as int)
 
+// Ключ подписи передаётся путями и паролями из окружения: CI берёт его из секрета,
+// локальная сборка может указать свой. Секреты не попадают в командную строку.
+def signingStore = System.getenv('CF_ANDROID_KEYSTORE')
+def signingStorePassword = System.getenv('CF_ANDROID_STORE_PASSWORD')
+def signingKeyAlias = System.getenv('CF_ANDROID_KEY_ALIAS')
+def signingKeyPassword = System.getenv('CF_ANDROID_KEY_PASSWORD')
+def hasReleaseSigning = signingStore && signingStorePassword && signingKeyAlias && signingKeyPassword
+
 android {
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(signingStore)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+
     namespace = "app.characterforge.android"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -25,9 +44,11 @@ android {
     }
     buildTypes {
         release {
-            // Подписываем release тем же debug-ключом, что и ранее выпущенные APK,
-            // чтобы обновление устанавливалось поверх без удаления приложения.
-            signingConfig signingConfigs.debug
+            // Существующий постоянный ключ из секрета: подпись должна совпадать с
+            // ранее выпущенными APK, иначе Android откажется ставить обновление поверх.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

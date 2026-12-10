@@ -59,7 +59,9 @@ const manifest = Buffer.from(JSON.stringify({
 }, null, 2) + '\n')
 
 const privateKey = Buffer.from(key.trim(), 'base64')
-const signature = sign('sha256', manifest, { key: privateKey, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 })
+const signature = sign('sha256', manifest, {
+  key: privateKey, format: 'der', type: 'pkcs8', padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32,
+})
 
 writeFileSync(out, manifest)
 writeFileSync(sigOut, signature.toString('base64') + '\n')

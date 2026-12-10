@@ -23,6 +23,7 @@ function checkDraft(value:unknown, index:number):Draft {
   }
   if (!isRecord(value)) fail('не объект')
   if (typeof value.id !== 'string' || !value.id.trim()) fail('нет идентификатора')
+  if (typeof value.step !== 'string' || !value.step.trim()) fail('нет шага')
   if (value.schema !== 1) fail('неподдерживаемая схема')
   if (value.edition !== '2014' && value.edition !== '2024') fail('неизвестное издание')
   if (!isIntegerBetween(value.target, 1, 20)) fail('неверная цель')
@@ -60,6 +61,16 @@ const stable = (value:unknown):string => {
   return JSON.stringify(value) ?? 'undefined'
 }
 
+type StoredDraft = Draft & { importedFrom?:string }
+
+const contentRevision = (draft:Draft):string => {
+  const content = {...draft} as Record<string, unknown>
+  delete content.id
+  delete content.updated
+  delete content.importedFrom
+  return stable(content)
+}
+
 export function mergeDrafts(existing:Draft[], incoming:Draft[], newId:()=>string = () => crypto.randomUUID(), now:()=>number = Date.now):{drafts:Draft[];added:number;skipped:number} {
   const drafts = [...existing]
   const byId = new Map(drafts.map(draft => [draft.id, draft]))
@@ -70,8 +81,11 @@ export function mergeDrafts(existing:Draft[], incoming:Draft[], newId:()=>string
       drafts.push(draft); byId.set(draft.id, draft); added++
     } else if (stable(current) === stable(draft)) {
       skipped++
+    } else if (drafts.some(candidate =>
+      (candidate as StoredDraft).importedFrom === draft.id && contentRevision(candidate) === contentRevision(draft))) {
+      skipped++
     } else {
-      const copy = {...draft, id:newId(), updated:Math.max(draft.updated, now())}
+      const copy:StoredDraft = {...draft, id:newId(), updated:Math.max(draft.updated, now()), importedFrom:draft.id}
       drafts.push(copy); byId.set(copy.id, copy); added++
     }
   }

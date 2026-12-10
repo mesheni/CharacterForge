@@ -86,26 +86,40 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Восстановить постоянный ключ подписи
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
-      - name: Проверить постоянный ключ подписи
-        run: |
-          set -euo pipefail
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            echo "::error::Постоянный ключ подписи Android не найден в кэше android-debug-keystore-v1."
-            echo "Сборка остановлена намеренно: непрерывность подписи важнее релиза. Новый ключ сделает установку обновления поверх невозможной."
-            exit 1
-          fi
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
       - run: chmod +x android/gradlew
-      - name: Собрать release APK
+      - name: Собрать release APK с постоянным ключом
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        env:
+          CF_ANDROID_KEYSTORE_BASE64: ${{ secrets.CF_ANDROID_KEYSTORE_BASE64 }}
+          CF_ANDROID_STORE_PASSWORD: ${{ secrets.CF_ANDROID_STORE_PASSWORD }}
+          CF_ANDROID_KEY_ALIAS: ${{ secrets.CF_ANDROID_KEY_ALIAS }}
+          CF_ANDROID_KEY_PASSWORD: ${{ secrets.CF_ANDROID_KEY_PASSWORD }}
+          CF_ANDROID_SIGNING_CERT_SHA256: ${{ secrets.CF_ANDROID_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CF_ANDROID_KEYSTORE_BASE64:-}" ] || [ -z "${CF_ANDROID_SIGNING_CERT_SHA256:-}" ]; then
+            echo "::error::Задайте секреты CF_ANDROID_KEYSTORE_BASE64 и CF_ANDROID_SIGNING_CERT_SHA256 (см. README). Сборка остановлена: непрерывность подписи важнее релиза."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$CF_ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export CF_ANDROID_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ./gradlew assembleRelease --no-daemon
+          APK="app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools"
+          APKSIGNER=$(ls -d "$BUILD_TOOLS"/*/apksigner | sort -V | tail -1)
+          APKSIGNER_VERIFIED="$("$APKSIGNER" verify --print-certs "$APK")"
+          echo "$APKSIGNER_VERIFIED"
+          ACTUAL=$(printf '%s\n' "$APKSIGNER_VERIFIED" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d ':[:space:]' | tr 'A-F' 'a-f')
+          EXPECTED=$(printf '%s' "$CF_ANDROID_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr 'A-F' 'a-f')
+          if [ -z "$ACTUAL" ] || [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Сертификат APK не совпадает с постоянным ключом из CF_ANDROID_SIGNING_CERT_SHA256."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/release.keystore"
       - name: Переименовать APK
         run: |
           set -euo pipefail

@@ -102,6 +102,14 @@ describe('валидация полей черновика', () => {
     expect(() => parseBackup(rawBackup({base:[15,14]}))).toThrow(BackupError)
     expect(() => parseBackup(rawBackup({bonusGear:[{name:'меч'}]}))).toThrow(BackupError)
   })
+
+  it('отклоняет черновик без строкового шага', () => {
+    const withoutStep:Record<string,unknown> = {...makeDraft()}
+    delete withoutStep.step
+    expect(() => parseBackup(JSON.stringify({format:BACKUP_FORMAT,version:1,exportedAt:'',drafts:[withoutStep]}))).toThrow(BackupError)
+    expect(() => parseBackup(rawBackup({step:3}))).toThrow(BackupError)
+    expect(() => parseBackup(rawBackup({step:null}))).toThrow(BackupError)
+  })
 })
 
 describe('слияние черновиков', () => {
@@ -133,6 +141,34 @@ describe('слияние черновиков', () => {
     expect(result.drafts[1].name).toBe('Новый')
     expect(result.added).toBe(1)
     expect(result.skipped).toBe(0)
+  })
+
+  it('не создаёт вторую копию при повторном импорте того же конфликта', () => {
+    const existing = makeDraft({id:'a',name:'Старый',updated:100})
+    const incoming = makeDraft({id:'a',name:'Новый',updated:50})
+    let next = 0
+    const newId = () => 'copy-'+(++next)
+    const first = mergeDrafts([existing],[incoming],newId,()=>500)
+    const second = mergeDrafts(first.drafts,[incoming],newId,()=>600)
+    expect(first.added).toBe(1)
+    expect(second.drafts.map(draft => draft.id)).toEqual(['a','copy-1'])
+    expect(second.added).toBe(0)
+    expect(second.skipped).toBe(1)
+  })
+
+  it('копирует новую версию конфликтующего персонажа, но не повторяет её', () => {
+    const existing = makeDraft({id:'a',name:'Старый'})
+    const secondVersion = makeDraft({id:'a',name:'Новый'})
+    const thirdVersion = makeDraft({id:'a',name:'Новейший'})
+    let next = 0
+    const newId = () => 'copy-'+(++next)
+    const first = mergeDrafts([existing],[secondVersion],newId,()=>500)
+    const second = mergeDrafts(first.drafts,[thirdVersion],newId,()=>600)
+    const third = mergeDrafts(second.drafts,[thirdVersion],newId,()=>700)
+    expect(second.drafts.map(draft => draft.id)).toEqual(['a','copy-1','copy-2'])
+    expect(third.drafts.map(draft => draft.id)).toEqual(['a','copy-1','copy-2'])
+    expect(third.added).toBe(0)
+    expect(third.skipped).toBe(1)
   })
 
   it('поднимает updated копии до now, но не опускает ниже исходного', () => {
