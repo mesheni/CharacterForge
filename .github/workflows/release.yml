@@ -224,7 +224,12 @@ jobs:
             VERSION=$(node -p "require('./package.json').version")
             gh release create "$TAG" --verify-tag --draft \
               --title "CharacterForge $VERSION" --notes-file NOTES.md
-            RELEASES=$(list_releases)
+            # API может показать только что созданный черновик не сразу.
+            for _ in $(seq 1 12); do
+              RELEASES=$(list_releases)
+              [ -n "$RELEASES" ] && break
+              sleep 5
+            done
           fi
           COUNT=$(printf '%s\n' "$RELEASES" | awk 'NF { n++ } END { print n + 0 }')
           if [ "$COUNT" -ne 1 ]; then
