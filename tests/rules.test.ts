@@ -1377,6 +1377,121 @@ describe('второй раунд аудита: правила', () => {
   })
 })
 
+describe('высокоуровневые умения и производные значения', () => {
+  it('повышает Силу и Телосложение Первобытным чемпионом на 20-м уровне', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.base=[15,14,13,10,10,10]
+      draft.target=20
+      draft.levels=Array.from({length:20},()=>({classId:'barbarian',choices:{}}))
+      const sheet=derive(draft)
+      expect(sheet.values.str,edition).toBe(19)
+      expect(sheet.values.con,edition).toBe(17)
+      expect(sheet.mods.str,edition).toBe(4)
+      expect(sheet.mods.con,edition).toBe(3)
+      expect(sheet.hp,edition).toBe(205)
+    }
+  })
+
+  it('даёт монаху владение всеми спасбросками с 14-го уровня', () => {
+    for(const edition of ['2014','2024'] as const){
+      for(const target of [13,14]){
+        const draft=createDraft(edition)
+        draft.base=[12,14,14,10,16,10]
+        draft.target=target
+        draft.levels=Array.from({length:target},()=>({classId:'monk',choices:{}}))
+        const proficient=derive(draft).saves.filter(save=>save.proficient).map(save=>save.id)
+        expect(proficient.length,edition+' '+target).toBe(target>=14?6:2)
+      }
+    }
+  })
+
+  it('повышает Ловкость и Мудрость Телом и разумом только в редакции 2024', () => {
+    const draft=createDraft('2024')
+    draft.base=[12,20,14,10,20,10]
+    draft.target=20
+    draft.levels=Array.from({length:20},()=>({classId:'monk',choices:{}}))
+    const sheet=derive(draft)
+    expect(sheet.values.dex).toBe(24)
+    expect(sheet.values.wis).toBe(24)
+    expect(sheet.mods.dex).toBe(7)
+    const old=createDraft('2014')
+    old.base=[12,20,14,10,20,10]
+    old.target=20
+    old.levels=Array.from({length:20},()=>({classId:'monk',choices:{}}))
+    const oldSheet=derive(old)
+    expect(oldSheet.values.dex).toBe(20)
+    expect(oldSheet.values.wis).toBe(20)
+  })
+
+  it('даёт плуту дополнительные владения спасбросками на 15-м уровне', () => {
+    for(const [edition,expected] of [['2014',['dex','int','wis']],['2024',['dex','int','wis','cha']]] as const){
+      const draft=createDraft(edition)
+      draft.base=[10,16,12,14,10,14]
+      draft.target=15
+      draft.levels=Array.from({length:15},()=>({classId:'rogue',choices:{}}))
+      const proficient=derive(draft).saves.filter(save=>save.proficient).map(save=>save.id).sort()
+      expect(proficient,edition).toEqual([...expected].sort())
+    }
+  })
+
+  it('даёт варвару преимущество на инициативу с 7-го уровня', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.base=[16,14,14,10,10,10]
+      draft.target=6
+      draft.levels=Array.from({length:6},()=>({classId:'barbarian',choices:{}}))
+      expect(derive(draft).initiativeAdvantage,edition).toBe(false)
+      draft.target=7
+      draft.levels.push({classId:'barbarian',choices:{}})
+      expect(derive(draft).initiativeAdvantage,edition).toBe(true)
+    }
+  })
+
+  it('добавляет половину бонуса мастерства к инициативе барда только в редакции 2014', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.base=[10,14,12,10,12,16]
+      draft.target=9
+      draft.levels=Array.from({length:9},()=>({classId:'bard',choices:{}}))
+      const sheet=derive(draft)
+      expect(sheet.proficiency,edition).toBe(4)
+      expect(sheet.initiative,edition).toBe(edition==='2014'?sheet.mods.dex+2:sheet.mods.dex)
+    }
+  })
+
+  it('даёт прибавку Устойчивого монаху, у которого уже все спасброски во владении', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.options.feats=true
+      draft.base=[10,14,14,10,16,10]
+      draft.target=16
+      draft.levels=Array.from({length:16},()=>({classId:'monk',choices:{}}))
+      draft.levels[15].choices={advancement:['resilient'],'Монах · 16-feat-increase':['str']}
+      const sheet=derive(draft)
+      const increase=sheet.choices[16]?.find(choice=>choice.id==='Монах · 16-feat-increase')
+      expect(increase?.value,edition).toEqual(['str'])
+      expect(sheet.values.str,edition).toBe(11)
+    }
+  })
+
+  it('не складывает половину бонуса мастерства барда и чемпиона в 2014', () => {
+    const levels=[...Array.from({length:7},()=>({classId:'fighter',choices:{} as Record<string,string[]>})),
+      ...Array.from({length:6},()=>({classId:'bard',choices:{} as Record<string,string[]>}))]
+    levels[2].choices={subclass:['default']}
+    const draft=createDraft('2014')
+    draft.options.multiclass=true
+    draft.base=[13,14,13,10,10,13]
+    draft.target=13
+    draft.levels=levels
+    const sheet=derive(draft)
+    expect(sheet.proficiency).toBe(5)
+    expect(sheet.skills.find(skill=>skill.id==='acrobatics')?.value).toBe(sheet.mods.dex+3)
+    expect(sheet.skills.find(skill=>skill.id==='athletics')?.value).toBe(sheet.mods.str+3)
+    expect(sheet.skills.find(skill=>skill.id==='arcana')?.value).toBe(sheet.mods.int+2)
+  })
+})
+
 describe('магазин', () => {
   it('скрывает неприсованные боеприпасы-заглушки, но оставляет наборы', () => {
     expect(isUnpricedAmmoAlias({id:'arrow',cost:undefined})).toBe(true)
