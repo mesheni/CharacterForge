@@ -556,7 +556,7 @@ export function derive(draft:Draft) {
       const first=select(source+'-initiate-spell','Заклинание черты 1-го уровня',1,spellOpts(spells.filter(spell=>spell.level===1)))
       if(ability) {addSpells(source,title,ability,cantrips,'Заговор'); addSpells(source,title,ability,first,'1/долгий отдых')}
     }
-    const boost = id==='resilient'?abilities.filter(ability=>!saves.has(ability)):ref?.abilityOptions?.length?ref.abilityOptions:
+    const boost = id==='resilient'?abilities:ref?.abilityOptions?.length?ref.abilityOptions:
       !old&&id==='grappler'||id==='boon-of-irresistible-offense'?['str','dex']:id==='boon-of-spell-recall'?['int','wis','cha']:id.startsWith('boon-')?abilities:[]
     const ceiling = id.startsWith('boon-')||ref?.category==='Epic Boon'?30:20
     const ability=select(source+'-feat-increase','Прибавка характеристики от черты',boost.length?1:0,
@@ -944,6 +944,10 @@ export function derive(draft:Draft) {
     }
     const has=(name:string)=>automatic.some(feature=>feature.toLowerCase().includes(name))
     if(cls.id==='pugilist'&&at===20){values.str=Math.min(23,values.str+2);values.con=Math.min(23,values.con+2)}
+    if(cls.id==='barbarian'&&at===20){const cap=old?24:25;values.str=Math.min(cap,values.str+4);values.con=Math.min(cap,values.con+4)}
+    if(!old&&cls.id==='monk'&&at===20){values.dex=Math.min(25,values.dex+4);values.wis=Math.min(25,values.wis+4)}
+    if(cls.id==='monk'&&at>=14)for(const ability of abilities)saves.add(ability)
+    if(cls.id==='rogue'&&at>=15){saves.add('wis');if(!old)saves.add('cha')}
     if(has('fighting style')||cls.id==='fighter'&&at===1||cls.id==='fighter'&&at===(old?10:7)&&srdSubclass('fighter')){
       const available=fightingStylePool(cls.id)
       const style=select('style','Боевой стиль',1,available)[0]
@@ -1553,7 +1557,10 @@ export function derive(draft:Draft) {
     const drValue=Number(bonusFeatures.get('primal-order')==='magician'&&['arcana','nature'].includes(id))*Math.max(1,mods.wis)
     const disadvantage=armorDisadvantage(skillAbility[id])||id==='stealth'&&!!wornArmor&&(wornArmor.referenceStats?.stealth===true||wornArmor.referenceStats?.stealth==='Disadvantage')
     const advantage=id==='stealth'&&(elvenBoots||elvenCloak)||!old&&id==='athletics'&&srdSubclass('fighter')&&clazz.fighter>=3
-    return {id,name:skillNames[id],value:mods[skillAbility[id]]+(expert.has(id)?2*proficiency:skillSet.has(id)?proficiency:clazz.bard>=2?Math.floor(proficiency/2):0)+(old&&srdSubclass('fighter')&&clazz.fighter>=7&&['str','dex','con'].includes(skillAbility[id])&&!skillSet.has(id)&&!expert.has(id)?Math.ceil(proficiency/2):0)+clValue+drValue+Number(luckstone)+(id==='deception'&&eyesOfDeceit?5:0)+(id==='intimidation'&&!old&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='piss-and-vinegar'?Math.max(1,mods.str):0),proficient:skillSet.has(id),expert:expert.has(id),advantage,disadvantage}
+    const jackOfAllTrades=clazz.bard>=2?Math.floor(proficiency/2):0
+    const remarkableAthlete=old&&srdSubclass('fighter')&&clazz.fighter>=7&&['str','dex','con'].includes(skillAbility[id])?Math.ceil(proficiency/2):0
+    const halfProficiency=Math.max(jackOfAllTrades,remarkableAthlete)
+    return {id,name:skillNames[id],value:mods[skillAbility[id]]+(expert.has(id)?2*proficiency:skillSet.has(id)?proficiency:halfProficiency)+clValue+drValue+Number(luckstone)+(id==='deception'&&eyesOfDeceit?5:0)+(id==='intimidation'&&!old&&clazz.pugilist>=3&&selectedSubclasses.pugilist?.id==='piss-and-vinegar'?Math.max(1,mods.str):0),proficient:skillSet.has(id),expert:expert.has(id),advantage,disadvantage}
   })
   const magicSources:MagicSource[]=[...magic].filter(([,book])=>book.spells.size).map(([source,book])=>{
     const applicable=focusItems.filter(({effect})=>!effect.spell?.source||effect.spell.source===source)
@@ -1577,7 +1584,7 @@ export function derive(draft:Draft) {
   return {
     name:draft.name.trim()||'Безымянный герой',catalog,edition:draft.edition,level:target,completedLevel,issues,choices,gained,classLevels,subclasses,
     species,background,lineage:bonusFeatures.get('lineage'),size,values,baseValues,originValues,progressionValues,mods,proficiency,experience:XP[target-1], hp,hitDice,armor:Math.max(0,acOf(armorId)+(custom?.ac??0)+protectionBonus),
-    armorId,armorItems,magicArmors,magicArmorWornId:magicArmorVariantOf(armorId)?.id,magicArmorBonus:magicArmorBonusOf(armorId),shieldEquipped:shield,shieldBonus:acWithShield,magicShieldId,magicShieldBonus,armorTrainingPenalty,pugilistFisticuffsActive,landDefense:!old&&clazz.druid>=10&&srdSubclass('druid')?landResistance24[bonusFeatures.get('circle-land')??'']?.name:undefined,initiative:mods.dex+(custom?.initiative??0)+(initiate?old?5:proficiency:0)+(old&&srdSubclass('fighter')&&clazz.fighter>=7?Math.ceil(proficiency/2):0)+Number(luckstone),initiativeAdvantage:!old&&srdSubclass('fighter')&&clazz.fighter>=3,
+    armorId,armorItems,magicArmors,magicArmorWornId:magicArmorVariantOf(armorId)?.id,magicArmorBonus:magicArmorBonusOf(armorId),shieldEquipped:shield,shieldBonus:acWithShield,magicShieldId,magicShieldBonus,armorTrainingPenalty,pugilistFisticuffsActive,landDefense:!old&&clazz.druid>=10&&srdSubclass('druid')?landResistance24[bonusFeatures.get('circle-land')??'']?.name:undefined,initiative:mods.dex+(custom?.initiative??0)+(initiate?old?5:proficiency:0)+Math.max(old&&clazz.bard>=2?Math.floor(proficiency/2):0,old&&srdSubclass('fighter')&&clazz.fighter>=7?Math.ceil(proficiency/2):0)+Number(luckstone),initiativeAdvantage:(!old&&srdSubclass('fighter')&&clazz.fighter>=3)||clazz.barbarian>=7,
     speed,climbSpeed:roving||!old&&featIds.has('athlete')?speed:0,swimSpeed:Math.max(roving?speed:0,swimmingRing?40:0),initiativeDisadvantage:armorDisadvantage('dex'),passive:10+(skills.find(skill=>skill.id==='perception')?.value??mods.wis)+(old&&featIds.has('observant')?5:0), skills,
     saves:abilities.map(id=>({id,name:abilityName[id],proficient:saves.has(id),advantage:(clazz.pugilist??0)>=14&&(['str','dex','con'] as Ability[]).includes(id),disadvantage:armorDisadvantage(id),value:mods[id]+(saves.has(id)?proficiency:0)+aura+protectionBonus+Number(luckstone)})),protectionRing,protectionCloak,luckstone,eyesOfDeceit,stridingBoots,swimmingRing,elvenBoots,elvenCloak,healthAmulet,intellectHeadband,ogreGauntlets,activeGiantBelts,genericGiantBeltScore,bracersDefense,bracersDefenseActive,attunedItems,attunementCount,attunementLimit,itemEffects,resources,
     profs:[...profs].map(id=>equipmentProfs[id]??(catalog.items.find(item=>item.id===id)?.name??id)),tools:[...tools,...(custom?.proficiencies.split(/[,\n]/).map(x=>x.trim()).filter(Boolean)??[])],languages:[...languages],
