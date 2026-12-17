@@ -135,7 +135,16 @@ function DetailDialog({request,close}:{request:DetailRequest;close:()=>void}) {
   const descriptionBlocks = useMemo(() => description ? parseDescription(description) : [], [description])
   const hideSummary = Boolean(description) && (entry?.section === 'spells' || entry?.section === 'items') &&
     descriptionBlocks.some(block => block.type === 'meta' || block.type === 'section')
-  const normLabel = (label: string) => label.trim().toLocaleLowerCase('ru').replace(/^требование$/, 'требования')
+  const labelAliases: Record<string, string> = {
+    'требование': 'требования', 'характеристики на выбор': 'характеристики', 'навыки на выбор': 'навыки',
+    'владение навыками': 'навыки', 'инструмент': 'инструменты', 'инструменты на выбор': 'инструменты',
+    'владение инструментами': 'инструменты', 'стартовое снаряжение': 'снаряжение',
+    'языки на выбор': 'языки', 'владение языками': 'языки',
+  }
+  const normLabel = (label: string) => {
+    const normalized = label.trim().toLocaleLowerCase('ru')
+    return labelAliases[normalized] ?? normalized
+  }
   const metaLabels = new Set(descriptionBlocks.flatMap(block =>
     block.type === 'meta'
       ? block.fields.map(([label]) => normLabel(label))

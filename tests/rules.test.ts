@@ -1492,6 +1492,127 @@ describe('высокоуровневые умения и производные 
   })
 })
 
+describe('предыстории', () => {
+  it('применяет выбор навыков skillChoices у предыстории 2014', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.background='haunted-one'
+    draft.origin={'background-skill':['arcana','survival']}
+    const sheet=derive(draft)
+    expect(sheet.skills.find(skill=>skill.id==='arcana')?.proficient).toBe(true)
+    expect(sheet.skills.find(skill=>skill.id==='survival')?.proficient).toBe(true)
+    expect(sheet.choices[0]?.find(choice=>choice.id==='background-skill')?.value).toEqual(['arcana','survival'])
+  })
+
+  it('заполняет карточку Дворянина Глубоководья навыками, инструментом и умением', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'fighter',choices:{'background-tool':['Лютня']}}]
+    draft.species='human'
+    draft.background='waterdhavian-noble'
+    const sheet=derive(draft)
+    expect(sheet.skills.find(skill=>skill.id==='history')?.proficient).toBe(true)
+    expect(sheet.skills.find(skill=>skill.id==='persuasion')?.proficient).toBe(true)
+    expect(sheet.tools).toContain('Лютня')
+    expect(sheet.features.some(feature=>feature.name==='Поддержание стиля')).toBe(true)
+    expect(sheet.choices[0]?.find(choice=>choice.id==='languages')?.count).toBe(2)
+  })
+
+  it('даёт Наследнику фиксированный навык, выбор второго и один инструмент на выбор', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'fighter',choices:{'background-tool':['Игральные кости']}}]
+    draft.background='inheritor'
+    draft.origin={'background-skill':['history']}
+    const sheet=derive(draft)
+    expect(sheet.skills.find(skill=>skill.id==='survival')?.proficient).toBe(true)
+    expect(sheet.skills.find(skill=>skill.id==='history')?.proficient).toBe(true)
+    expect(sheet.skills.find(skill=>skill.id==='arcana')?.proficient).toBe(false)
+    expect(sheet.skills.find(skill=>skill.id==='religion')?.proficient).toBe(false)
+    expect(sheet.tools).toEqual(['Игральные кости'])
+  })
+
+  it('требует ровно два инструмента у Городского охотника за головами', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.background='urban-bounty-hunter'
+    draft.origin={'background-skill':['deception','insight']}
+    const withoutTools=derive(draft)
+    expect(withoutTools.tools).toEqual([])
+    expect(withoutTools.issues.some(issue=>issue.message.includes('Инструменты предыстории'))).toBe(true)
+    draft.levels[0].choices={'background-tool':['Игральные кости','Воровские инструменты']}
+    const sheet=derive(draft)
+    expect(sheet.tools).toEqual(['Игральные кости','Воровские инструменты'])
+    expect(sheet.skills.find(skill=>skill.id==='deception')?.proficient).toBe(true)
+    expect(sheet.skills.find(skill=>skill.id==='insight')?.proficient).toBe(true)
+  })
+
+  it('добавляет Великаний от Великаньего подкидыша вместе с выбором ещё одного языка', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'fighter',choices:{}}]
+    draft.species='human'
+    draft.background='giant-foundling'
+    const sheet=derive(draft)
+    expect(sheet.languages).toContain('Великаний')
+    expect(sheet.choices[0]?.find(choice=>choice.id==='languages')?.count).toBe(2)
+  })
+
+  it('открывает боевой стиль барду Коллегии мечей и применяет выбранный стиль', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=3
+    draft.levels=Array.from({length:3},(_,i)=>({classId:'bard',choices:(i===2?{subclass:['swords'],style:['dueling']}:{}) as Record<string,string[]>}))
+    const sheet=derive(draft)
+    const style=sheet.choices[3]?.find(choice=>choice.id==='style')
+    expect(style?.options.map(option=>option.id)).toEqual(['dueling','two-weapon-fighting'])
+    expect(style?.value).toEqual(['dueling'])
+    expect(sheet.features.some(feature=>feature.name==='Дуэлянт')).toBe(true)
+  })
+
+  it('даёт Броннику владение тяжёлыми доспехами в обеих редакциях', () => {
+    for(const edition of ['2014','2024'] as const){
+      const draft=createDraft(edition)
+      draft.options.content='all'
+      draft.base=[15,14,13,12,10,8]
+      draft.target=3
+      draft.levels=Array.from({length:3},(_,i)=>({classId:'artificer',choices:(i===2?{subclass:['armorer']}:{}) as Record<string,string[]>}))
+      const sheet=derive(draft)
+      expect(sheet.profs,edition).toContain('Тяжёлые доспехи')
+    }
+  })
+
+  it('даёт жрецу Домена порядка владение тяжёлыми доспехами в 2014', () => {
+    const draft=createDraft('2014')
+    draft.base=[15,14,13,12,10,8]
+    draft.target=1
+    draft.levels=[{classId:'cleric',choices:{subclass:['order']}}]
+    const sheet=derive(draft)
+    expect(sheet.profs).toContain('Тяжёлые доспехи')
+  })
+
+  it('подготавливает заклинания домена войны с апострофом в названии', () => {
+    const draft=createDraft('2014')
+    draft.options.content='all'
+    draft.base=[15,14,13,12,10,8]
+    draft.target=5
+    draft.levels=Array.from({length:5},(_,i)=>({classId:'cleric',choices:(i===0?{subclass:['war']}:{}) as Record<string,string[]>}))
+    draft.species='human'
+    draft.background='acolyte'
+    draft.origin={'boost-method':['2-1'],'boost-2':['wis'],'boost-1':['str'],'languages':['Эльфийский','Дварфский']}
+    const sheet=derive(draft)
+    const cleric=sheet.magic.find(source=>source.id==='cleric')
+    expect(cleric?.spells.some(entry=>entry.spell.id==='crusaders-mantle')).toBe(true)
+  })
+})
+
 describe('магазин', () => {
   it('скрывает неприсованные боеприпасы-заглушки, но оставляет наборы', () => {
     expect(isUnpricedAmmoAlias({id:'arrow',cost:undefined})).toBe(true)

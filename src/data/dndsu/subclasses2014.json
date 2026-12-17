@@ -4847,7 +4847,7 @@
             "gaseous-form",
             "speak-with-dead",
             "spirit-guardians",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -5087,7 +5087,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "spirit-guardians",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -5643,7 +5643,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "magic-weapon",
-            "nystul-s-magic-aura"
+            "arcanists-magic-aura"
           ]
         }
       ],
@@ -5666,7 +5666,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "arcane-eye",
-            "leomund-s-secret-chest"
+            "secret-chest"
           ]
         }
       ],
@@ -5912,7 +5912,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "aura-of-purity",
-            "otiluke-s-resilient-sphere"
+            "resilient-sphere"
           ]
         }
       ],
@@ -5926,7 +5926,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "greater-restoration",
-            "rary-s-telepathic-bond"
+            "telepathic-bond"
           ]
         }
       ],
@@ -6065,7 +6065,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "aura-of-vitality",
-            "leomund-s-tiny-hut"
+            "tiny-hut"
           ]
         }
       ],
@@ -6146,7 +6146,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "crusader-s-mantle",
+            "crusaders-mantle",
             "beacon-of-hope"
           ]
         }
@@ -6561,7 +6561,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "guardian-of-faith",
-            "otiluke-s-resilient-sphere"
+            "resilient-sphere"
           ]
         }
       ],
@@ -6604,7 +6604,7 @@
         {
           "name": "Заклинания домена",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "heroism"
           ]
         },
@@ -6687,7 +6687,7 @@
           "name": "Заклинания домена",
           "spellIds": [
             "command",
-            "dissonant-whisper"
+            "dissonant-whispers"
           ]
         },
         {
@@ -6976,7 +6976,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "tasha-s-hideous-laughter",
+            "hideous-laughter",
             "sleep"
           ]
         }
@@ -7424,7 +7424,7 @@
           "spellIds": [
             "fear",
             "bestow-curse",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7516,7 +7516,7 @@
             "create-food-and-water",
             "fear",
             "stinking-cloud",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7602,7 +7602,7 @@
             "fear",
             "meld-into-stone",
             "sleet-storm",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7685,7 +7685,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "fear",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7769,7 +7769,7 @@
           "spellIds": [
             "bestow-curse",
             "nondetection",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7831,7 +7831,7 @@
           "spellIds": [
             "alarm",
             "expeditious-retreat",
-            "dissonant-whisper",
+            "dissonant-whispers",
             "divine-favor",
             "shield-of-faith"
           ]
@@ -7858,7 +7858,7 @@
             "nondetection",
             "fear",
             "stinking-cloud",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -7913,7 +7913,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "faerie-fire",
             "guiding-bolt",
             "shield-of-faith"
@@ -7942,7 +7942,7 @@
           "spellIds": [
             "fear",
             "hypnotic-pattern",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8003,7 +8003,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "grease",
-            "tenser-s-floating-disk",
+            "floating-disk",
             "shield-of-faith"
           ]
         }
@@ -8029,7 +8029,7 @@
           "spellIds": [
             "glyph-of-warding",
             "haste",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8043,7 +8043,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "fabricate",
-            "leomund-s-secret-chest",
+            "secret-chest",
             "freedom-of-movement"
           ]
         }
@@ -8085,7 +8085,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "fog-cloud",
             "speak-with-animals",
             "shield-of-faith"
@@ -8115,7 +8115,7 @@
             "fear",
             "gaseous-form",
             "water-breathing",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8130,7 +8130,7 @@
           "spellIds": [
             "blight",
             "conjure-minor-elementals",
-            "evard-s-black-tentacles",
+            "black-tentacles",
             "freedom-of-movement"
           ]
         }
@@ -8173,7 +8173,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "hunter-s-mark",
+            "hunters-mark",
             "longstrider",
             "shield-of-faith"
           ]
@@ -8200,11 +8200,11 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "leomund-s-tiny-hut",
+            "tiny-hut",
             "speak-with-plants",
             "fear",
             "stinking-cloud",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8217,7 +8217,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "mordenkainen-s-faithful-hound",
+            "faithful-hound",
             "power-word-pain",
             "freedom-of-movement"
           ]
@@ -8289,7 +8289,7 @@
           "spellIds": [
             "mass-healing-word",
             "hypnotic-pattern",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8303,7 +8303,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "confusion",
-            "otiluke-s-resilient-sphere",
+            "resilient-sphere",
             "freedom-of-movement"
           ]
         }
@@ -8349,7 +8349,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "divine-favor",
             "alarm",
             "shield-of-faith"
@@ -8379,7 +8379,7 @@
             "fear",
             "counterspell",
             "slow",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8466,7 +8466,7 @@
           "spellIds": [
             "gaseous-form",
             "vampiric-touch",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8526,7 +8526,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "comprehend-languages",
             "longstrider",
             "shield-of-faith"
@@ -8556,7 +8556,7 @@
             "fear",
             "haste",
             "water-walk",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8639,7 +8639,7 @@
           "spellIds": [
             "haste",
             "slow",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8721,7 +8721,7 @@
           "spellIds": [
             "call-lightning",
             "fear",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8734,7 +8734,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "mordenkainen-s-faithful-hound",
+            "faithful-hound",
             "freedom-of-movement"
           ]
         }
@@ -8776,7 +8776,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "sleep",
             "divine-favor",
             "shield-of-faith"
@@ -8804,7 +8804,7 @@
             "nondetection",
             "fear",
             "stinking-cloud",
-            "crusader-s-mantle"
+            "crusaders-mantle"
           ]
         }
       ],
@@ -8903,7 +8903,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "guardian-of-faith",
-            "otiluke-s-resilient-sphere"
+            "resilient-sphere"
           ]
         }
       ],
@@ -8983,7 +8983,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "divination",
-            "mordenkainen-s-faithful-hound"
+            "faithful-hound"
           ]
         }
       ],
@@ -9062,7 +9062,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "banishment",
-            "mordenkainen-s-faithful-hound"
+            "faithful-hound"
           ]
         }
       ],
@@ -9071,7 +9071,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "mass-cure-wounds",
-            "rary-s-telepathic-bond"
+            "telepathic-bond"
           ]
         }
       ],
@@ -9114,7 +9114,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "flaming-sphere",
-            "melf-s-acid-arrow"
+            "acid-arrow"
           ]
         }
       ],
@@ -9598,7 +9598,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dragon-s-breath",
+            "dragons-breath",
             "warding-wind"
           ]
         }
@@ -9811,8 +9811,8 @@
         {
           "name": "Расширенный список заклинаний",
           "spellIds": [
-            "dissonant-whisper",
-            "tasha-s-hideous-laughter"
+            "dissonant-whispers",
+            "hideous-laughter"
           ],
           "spellMode": "expanded"
         },
@@ -9850,7 +9850,7 @@
           "name": "Расширенный список заклинаний",
           "spellIds": [
             "dominate-beast",
-            "evard-s-black-tentackles"
+            "black-tentacles"
           ],
           "spellMode": "expanded"
         }
@@ -10187,7 +10187,7 @@
         {
           "name": "Расширенный список заклинаний",
           "spellIds": [
-            "bigby-s-hand",
+            "arcane-hand",
             "cone-of-cold"
           ],
           "spellMode": "expanded"
@@ -12137,7 +12137,7 @@
         {
           "name": "Заклинания клятвы",
           "spellIds": [
-            "hunter-s-mark",
+            "hunters-mark",
             "bane"
           ]
         },
@@ -12394,7 +12394,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "otiluke-s-resilient-sphere",
+            "resilient-sphere",
             "stoneskin"
           ]
         }
@@ -12928,7 +12928,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "melf-s-acid-arrow",
+            "acid-arrow",
             "ray-of-enfeeblement"
           ]
         }
@@ -12989,7 +12989,7 @@
         {
           "name": "Заклинания клятвы",
           "spellIds": [
-            "hunter-s-mark",
+            "hunters-mark",
             "detect-evil-and-good"
           ]
         },
@@ -13271,7 +13271,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "evard-s-black-tentacles",
+            "black-tentacles",
             "blight",
             "confusion"
           ]
@@ -15196,7 +15196,7 @@
         {
           "name": "Псионические заклинания",
           "spellIds": [
-            "dissonant-whisper",
+            "dissonant-whispers",
             "mind-sliver",
             "arms-of-hadar"
           ]
@@ -15236,7 +15236,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "summon-aberration",
-            "evard-s-black-tentackles"
+            "black-tentacles"
           ]
         }
       ],
@@ -15244,7 +15244,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "rary-s-telepathic-bond",
+            "telepathic-bond",
             "telekinesis"
           ]
         }
@@ -19730,7 +19730,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "rary-s-telepathic-bond"
+            "telepathic-bond"
           ]
         }
       ],
@@ -19782,7 +19782,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "leomund-s-tiny-hut"
+            "tiny-hut"
           ]
         }
       ],
@@ -20091,7 +20091,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "nystul-s-magic-aura",
+            "arcanists-magic-aura",
             "rope-trick"
           ]
         }
@@ -20115,7 +20115,7 @@
           "name": "Заклинания подкласса",
           "spellIds": [
             "arcane-eye",
-            "mordenkainen-s-private-sanctum"
+            "private-sanctum"
           ]
         }
       ],
@@ -20165,7 +20165,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "melf-s-acid-arrow",
+            "acid-arrow",
             "cordon-of-arrows"
           ]
         }
@@ -20396,7 +20396,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "dragon-s-breath",
+            "dragons-breath",
             "warding-bond"
           ]
         }
@@ -20496,7 +20496,7 @@
         {
           "name": "Заклинания подкласса",
           "spellIds": [
-            "mordenkainen-s-faithful-hound",
+            "faithful-hound",
             "death-ward"
           ]
         }

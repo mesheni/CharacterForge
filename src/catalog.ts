@@ -148,7 +148,7 @@ const species14: Species[] = [
   {id:'half-orc',name:'Полуорк',description:'Сила +2, Телосложение +1. Стойкость и свирепость.',speed:30,size:'Средний',traits:['Тёмное зрение 60 фт.','Угрожающий вид','Непоколебимая стойкость','Свирепые атаки'],bonuses:{str:2,con:1},languages:['Орочий']},
   {...findSpecies('tiefling'),size:'Средний',bonuses:{int:1,cha:2},traits:['Тёмное зрение 60 фт.','Адское сопротивление','Инфернальное наследие'],lineages:undefined,languages:['Инфернальный'],description:'Интеллект +1, Харизма +2. Магия Нижних планов.'},
 ]
-export type Background = Option & { skills:Skill[]; scores:Ability[]; feat?:string; featCategory?:string; tool?:string; pack:Package; reference?:ReferenceBackground; languageCount?:number; trait?:string; cash?:number }
+export type Background = Option & { skills:Skill[]; skillChoices?:{count:number; options:Skill[]}; toolChoices?:{count:number; options:string[]}; languages?:string[]; scores:Ability[]; feat?:string; featCategory?:string; tool?:string; pack:Package; reference?:ReferenceBackground; languageCount?:number; trait?:string; cash?:number }
 const backgrounds24: Background[] = [
   {id:'acolyte',name:'Послушник',description:'Герой, воспитанный в храме или религиозном ордене.',skills:['insight','religion'],scores:['int','wis','cha'],feat:'initiate-cleric',tool:'Инструменты каллиграфа',pack:pk(8,'calligraphers-supplies|book|holy-symbol|parchment*10|robe')},
   {id:'criminal',name:'Преступник',description:'Уличная школа ловкости и тихих дел.',skills:['sleight','stealth'],scores:['dex','con','int'],feat:'alert',tool:'Воровские инструменты',pack:pk(16,'dagger*2|thieves-tools|crowbar|pouch*2|travelers-clothes')},
@@ -294,14 +294,15 @@ export function catalogFor(edition:Edition,requested?:ContentMode):Catalog {
   const backgrounds=new Map(base.backgrounds.map(entry=>[entry.id,entry]))
   for(const card of ref.backgrounds){
     const current=backgrounds.get(card.id)
-    if(current)backgrounds.set(card.id,{...current,...withSource(card),reference:card,cash:card.cashGold,
+    if(current)backgrounds.set(card.id,{...current,...withSource(card),reference:card,cash:card.cashGold,skillChoices:card.skillChoices??current.skillChoices,
+      toolChoices:card.toolChoices??current.toolChoices,languages:card.languages??current.languages,
       name:card.ru||current.name,trait:card.feature??card.trait??current.trait})
     else if(inMode(card,mode)&&!card.referenceOnly)backgrounds.set(card.id,{id:card.id,name:card.ru,...withSource(card),reference:card,
-      skills:card.skills??[],scores:card.scores??[],feat:card.feat,featCategory:card.featCategory,tool:card.tool,trait:card.feature??card.trait,languageCount:card.languageCount,cash:card.cashGold,
-      pack:{gold:card.gold??0,items:card.items??[]},manual:card.skills?.length!==2||edition==='2024'&&card.scores?.length!==3})
+      skills:card.skills??[],skillChoices:card.skillChoices,toolChoices:card.toolChoices,languages:card.languages,scores:card.scores??[],feat:card.feat,featCategory:card.featCategory,tool:card.tool,trait:card.feature??card.trait,languageCount:card.languageCount,cash:card.cashGold,
+      pack:{gold:card.gold??0,items:card.items??[]},manual:(card.skills?.length??0)+(card.skillChoices?.count??0)!==2||edition==='2024'&&card.scores?.length!==3})
   }
   const active = (mode==='srd'?base.classes:[...base.classes,artificer(edition),...(edition==='2024'&&mode==='all'?[pugilist()]:[])]).map(cls=>{
-    const match=ref.classes.find(entry=>entry.id===cls.id&&inMode(entry,'official'))
+    const match=ref.classes.find(entry=>entry.id===cls.id&&(inMode(entry,'official')||mode==='all'))
     return match?{...cls,...withSource(match),name:match.ru||cls.name}:cls
   })
   const subclassOptions={...base.subclassOptions}

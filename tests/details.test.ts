@@ -480,3 +480,43 @@ it('переводит поля заклинаний 2014 для листа и P
   const casting = detailFor('2014', 'spells', 'feather-fall')?.fields.find(([label]) => label === 'Накладывание')?.[1]
   expect(casting).toBe('1 реакция (особое условие)')
 })
+
+describe('описания предысторий и классов', () => {
+  it('показывает русское название синтетической черты предыстории 2024', () => {
+    const fields = detailFor('2024', 'backgrounds', 'acolyte')!.fields
+    expect(fields).toContainEqual(['Черта', 'Посвящённый в магию жреца'])
+    expect(fields.some(([, value]) => String(value).includes('initiate-'))).toBe(false)
+  })
+
+  it('показывает снаряжение, инструменты и выборы предысторий по-русски', () => {
+    const soldier = detailFor('2024', 'backgrounds', 'soldier')!.fields
+    const gear = soldier.find(([label]) => label === 'Стартовое снаряжение')?.[1] ?? ''
+    expect(gear).toContain('Копьё')
+    expect(gear).toContain('Стрела × 20')
+    expect(gear).not.toContain('spear')
+    expect(soldier).toContainEqual(['Инструмент', 'Игровой набор'])
+    const noble = detailFor('2014', 'backgrounds', 'waterdhavian-noble')!.fields
+    expect(noble).toContainEqual(['Навыки', 'История, Убеждение'])
+    expect(noble).toContainEqual(['Инструменты на выбор', '1 из: Музыкальный инструмент, Игровой набор'])
+    expect(noble).toContainEqual(['Языки на выбор', '1'])
+  })
+
+  it('не дублирует строки уровней в карточке Кулачника', () => {
+    const fields = detailFor('2024', 'classes', 'pugilist')!.fields
+    expect(fields.filter(([label]) => label === '1 ур.')).toHaveLength(1)
+    expect(fields.filter(([label]) => label === 'Умения · 1 ур.')).toHaveLength(1)
+  })
+
+  it('показывает умения Артефактора 2024 по-русски', () => {
+    const fields = detailFor('2024', 'classes', 'artificer')!.fields
+    expect(fields).toContainEqual(['1 ур.', 'Использование заклинаний, Магия вещей'])
+    expect(fields.some(([, value]) => String(value).includes("Tinker's Magic"))).toBe(false)
+  })
+
+  it('показывает источник и ссылку Кулачника в каталоге', () => {
+    const catalog = catalogFor('2024', 'all')
+    const pugilist = catalog.classes.find(cls => cls.id === 'pugilist')
+    expect(pugilist?.source).toBeTruthy()
+    expect(pugilist?.url).toBe('https://next.dnd.su/class/pugilist')
+  })
+})
