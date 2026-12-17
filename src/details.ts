@@ -1,7 +1,7 @@
 import featureNames from './data/features-ru.json'
 import pugilist24 from './data/pugilist2024.json'
-import { abilityName, canonicalItemId, catalogFor, itemLabel, masteryLabel, skillNames, spellLabel, type Edition } from './catalog'
-import { featureLabel, giantStrengthBelts, sign, type Sheet } from './rules'
+import { abilityName, canonicalItemId, catalogFor, itemLabel, masteryLabel, packageLabel, packageNames, skillNames, spellLabel, type Edition } from './catalog'
+import { featName, featureLabel, giantStrengthBelts, sign, type Sheet } from './rules'
 import { categoryLabel, displaySource, isPlaceholderFeature, reference, referenceIdFor, spellIdFor, subclassKey } from './reference'
 
 export type DetailSection = 'spells' | 'items' | 'classes' | 'subclasses' | 'species' | 'backgrounds' | 'feats' | 'features'
@@ -155,7 +155,7 @@ function indexFor(edition: Edition) {
     add(fields, 'Выбор подкласса', cls.subclassAt + ' ур.')
     for (const [level,names] of Object.entries(catalog.features[cls.id] ?? {})) {
       const listed = edition==='2024'?names:names.filter(name=>!isPlaceholderFeature(name))
-      add(fields, level + ' ур.', listed.map(name=>edition==='2024'?(/Subclass feature/i.test(name)?'Умение подкласса':/Subclass$/i.test(name)?'Выбор подкласса':featureLabel(name)):featureLabel(name)).join(', '))
+      if(!(edition==='2024'&&cls.id==='pugilist')) add(fields, level + ' ур.', listed.map(name=>edition==='2024'?(/Subclass feature/i.test(name)?'Умение подкласса':/Subclass$/i.test(name)?'Выбор подкласса':featureLabel(name)):featureLabel(name)).join(', '))
       for (const name of names) {
         if (edition==='2024' && /Subclass feature|Subclass$|^Подкласс кулачника$|^Умение подкласса$/i.test(name)) continue
         if (edition!=='2024' && isPlaceholderFeature(name)) continue
@@ -209,15 +209,16 @@ function indexFor(edition: Edition) {
       if ('bonuses' in entry) add(fields, 'Характеристики', Object.entries(entry.bonuses ?? {}).map(([id, value]) => abilityName[id as keyof typeof abilityName] + ' +' + value).join(', '))
       if ('traits' in entry) add(fields, 'Особенности', entry.traits?.join(', '))
       if ('skills' in entry) add(fields, 'Навыки', entry.skills?.map(id => skillNames[id]).join(', '))
+      if ('skillChoices' in entry && entry.skillChoices) add(fields, 'Навыки на выбор', entry.skillChoices.count + ' из: ' + entry.skillChoices.options.map(id => skillNames[id]).join(', '))
       if ('scores' in entry) add(fields, 'Характеристики на выбор', entry.scores?.map(id => abilityName[id]).join(', '))
-      if ('feat' in entry) add(fields, 'Черта', catalog.referenceFeats.find(feat => feat.id === entry.feat)?.ru ?? entry.feat)
-      if ('tool' in entry) add(fields, 'Инструмент', entry.tool)
-      if ('languageCount' in entry) add(fields, 'Языки на выбор', entry.languageCount)
+      if ('feat' in entry && entry.feat) add(fields, 'Черта', catalog.referenceFeats.find(feat => feat.id === entry.feat)?.ru ?? featName(entry.feat) ?? entry.feat)
+      if ('tool' in entry && entry.tool) add(fields, 'Инструмент', packageNames[entry.tool] ?? entry.tool)
+      if ('tools' in entry && entry.tools?.length && !('toolChoices' in entry && entry.toolChoices?.options?.length === entry.tools.length)) add(fields, 'Инструменты', entry.tools.map(tool => packageNames[tool] ?? tool).join(', '))
+      if ('toolChoices' in entry && entry.toolChoices) add(fields, 'Инструменты на выбор', entry.toolChoices.count + ' из: ' + entry.toolChoices.options.map(tool => packageNames[tool] ?? tool).join(', '))
+      if ('languages' in entry && entry.languages?.length) add(fields, 'Языки', entry.languages.join(', '))
+      if ('languageCount' in entry && entry.languageCount) add(fields, 'Языки на выбор', entry.languageCount)
       if ('hpPerLevel' in entry) add(fields, 'Дополнительные хиты за уровень', entry.hpPerLevel)
-      if ('items' in entry) add(fields, 'Стартовое снаряжение', entry.items?.map(id => {
-        const item = catalog.items.find(item => item.id === id)
-        return item ? itemLabel(item) : id.replace(/^text:/, '')
-      }).join(', '))
+      if ('items' in entry) add(fields, 'Стартовое снаряжение', entry.items?.map(id => packageLabel(id,catalog)).join(', '))
       if ('prerequisite' in entry) add(fields, 'Требования', entry.prerequisite)
       if ('minimumLevel' in entry) add(fields, 'Минимальный уровень', entry.minimumLevel)
       if ('abilityOptions' in entry) add(fields, 'Характеристики на выбор', entry.abilityOptions?.map(id => abilityName[id]).join(', '))

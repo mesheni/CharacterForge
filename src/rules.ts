@@ -108,6 +108,7 @@ const uniq = <T,>(values:T[]) => [...new Set(values)]
 const sum = (values:number[]) => values.reduce((a,b)=>a+b,0)
 const samePool = (a:number[],b:number[]) => a.length===b.length && [...a].sort((x,y)=>x-y).every((x,index)=>x===[...b].sort((y,z)=>y-z)[index])
 const featNames:Record<string,string> = { alert:'Бдительный','savage-attacker':'Свирепый атакующий',skilled:'Умелый','magic-initiate':'Посвящённый в магию',grappler:'Борец','initiate-cleric':'Посвящённый в магию жреца','initiate-druid':'Посвящённый в магию друида','initiate-wizard':'Посвящённый в магию волшебника' }
+export const featName = (id:string) => featNames[id]
 const schoolLevel = (spell:Spell) => spell.level === 0 ? 'Заговор' : 'Уровень '+spell.level
 const schoolNames:Record<string,string>={abjuration:'Ограждение',conjuration:'Вызов',divination:'Прорицание',enchantment:'Очарование',evocation:'Воплощение',illusion:'Иллюзия',necromancy:'Некромантия',transmutation:'Преобразование'}
 const spellOpts = (spells:Spell[]) => spells.map(spell=>opt(spell.id,spellLabel(spell),[schoolLevel(spell),schoolNames[spell.school?.toLowerCase()??''],spell.ritual?'ритуал':undefined,spell.concentration?'концентрация':undefined,spell.source].filter(Boolean).join(' · '),'spells'))
@@ -294,7 +295,9 @@ export function derive(draft:Draft) {
   for(const id of abilities) values[id]=Math.min(values[id],20)
   const originValues = {...values}
   const languages=new Set(['Общий',...(species?.languages??[])])
+  for(const language of background?.languages??[])languages.add(language)
   const skillSet=new Set<Skill>(background?.skills)
+  if(background?.skillChoices)for(const id of origin('background-skill','Навыки предыстории',background.skillChoices.count,formatSkills(background.skillChoices.options.filter(skill=>!skillSet.has(skill)))) as Skill[])skillSet.add(id)
   const expert=new Set<Skill>()
   const tools=new Set<string>()
   const profs = new Set<string>()
@@ -351,6 +354,8 @@ export function derive(draft:Draft) {
       ? ['archery','defense','great-weapon-fighting','two-weapon-fighting']
       : clsId === 'ranger'
         ? ['archery','defense','dueling','two-weapon-fighting', ...(draft.options.content !== 'srd' ? ['blind-fighting','thrown-weapon-fighting'] : [])]
+        : clsId === 'bard'
+          ? ['dueling','two-weapon-fighting']
         : clsId === 'paladin'
           ? ['defense','dueling','great-weapon-fighting','protection', ...(draft.options.content !== 'srd' ? ['blind-fighting','interception'] : [])]
           : [...baseIds, ...tceIds]
@@ -776,13 +781,24 @@ export function derive(draft:Draft) {
       const clericChoice=old&&cls.id==='cleric'?row.choices.subclass?.[0]:undefined
       const armorOrWeapon=initialClass?.profs.includes('martial')||initialClass?.profs.includes('heavy')||!!clericChoice&&['default','nature','tempest','war','forge'].includes(clericChoice)
       if(background){
-        const selectedTools=uniq([background.tool,...(background.reference?.tools??[])].filter((tool):tool is string=>!!tool))
-        for(const tool of selectedTools){
-          const choicesByTool:Record<string,string[]>={game:games,instrument:instruments,artisan:artisanTools}
-          const pool=choicesByTool[tool]
-          if(!pool){tools.add(tool);continue}
-          const field=tool===background.tool?'background-tool':'background-tool-'+tool
-          for(const chosen of select(field,packageLabel(tool,catalog)+' · предыстория',1,only(pool)))tools.add(tool==='artisan'?'Инструменты '+chosen.toLowerCase():chosen)
+        if(background.toolChoices?.count){
+          const pool:Option[]=[]
+          for(const token of background.toolChoices.options){
+            if(token==='game')pool.push(...games.map(name=>opt(name,name)))
+            else if(token==='instrument')pool.push(...instruments.map(name=>opt(name,name)))
+            else if(token==='artisan')pool.push(...artisanTools.map(name=>opt(name,'Инструменты '+name.toLowerCase())))
+            else pool.push(opt(token,token))
+          }
+          for(const chosen of select('background-tool','Инструменты предыстории',background.toolChoices.count,uniq(pool)))tools.add(artisanTools.includes(chosen)?'Инструменты '+chosen.toLowerCase():chosen)
+        } else {
+          const selectedTools=uniq([background.tool,...(background.reference?.tools??[])].filter((tool):tool is string=>!!tool))
+          for(const tool of selectedTools){
+            const choicesByTool:Record<string,string[]>={game:games,instrument:instruments,artisan:artisanTools}
+            const pool=choicesByTool[tool]
+            if(!pool){tools.add(tool);continue}
+            const field=tool===background.tool?'background-tool':'background-tool-'+tool
+            for(const chosen of select(field,packageLabel(tool,catalog)+' · предыстория',1,only(pool)))tools.add(tool==='artisan'?'Инструменты '+chosen.toLowerCase():chosen)
+          }
         }
       }
       const skillPool=cls.skills.filter(id=>!skillSet.has(id))
@@ -875,7 +891,7 @@ export function derive(draft:Draft) {
           if(chosen)bonusFeatures.set('pugilist-devils-bargain',chosen)
         }
         if(old&&cls.id==='cleric'&&at===1){
-          if(['nature','tempest','war','forge','twilight'].includes(specialization.id))profs.add('heavy')
+          if(['nature','tempest','war','forge','twilight','order'].includes(specialization.id))profs.add('heavy')
           if(['tempest','war','death','twilight'].includes(specialization.id))profs.add('martial')
           if(specialization.id==='knowledge'){
             for(const lang of select('knowledge-languages','Языки домена знаний',2,only(languages14.filter(lang=>!languages.has(lang)))))languages.add(lang)
@@ -894,6 +910,7 @@ export function derive(draft:Draft) {
           if(old&&specialization.id==='swords'){profs.add('medium');profs.add('scimitar')}
         }
         if(cls.id==='artificer'&&at===3&&(specialization.id==='battle-smith'||specialization.id==='battlesmith'))profs.add('martial')
+        if(cls.id==='artificer'&&at===3&&specialization.id==='armorer')profs.add('heavy')
         if(old&&cls.id==='wizard'&&at===2&&specialization.id==='bladesinging'){
           profs.add('light')
           const oneHanded=catalog.items.filter(item=>item.kind==='weapon'&&!item.category?.includes('ranged')&&!/Two-Handed/.test(String(item.properties??''))&&!weaponProficient(profs,item.id,item.category,item.properties)).map(item=>opt(item.id,itemLabel(item),item.damage,'items'))
@@ -948,7 +965,8 @@ export function derive(draft:Draft) {
     if(!old&&cls.id==='monk'&&at===20){values.dex=Math.min(25,values.dex+4);values.wis=Math.min(25,values.wis+4)}
     if(cls.id==='monk'&&at>=14)for(const ability of abilities)saves.add(ability)
     if(cls.id==='rogue'&&at>=15){saves.add('wis');if(!old)saves.add('cha')}
-    if(has('fighting style')||cls.id==='fighter'&&at===1||cls.id==='fighter'&&at===(old?10:7)&&srdSubclass('fighter')){
+    const subclassFightingStyle=!!specialization?.features?.[String(at)]?.some(feature=>/^(боевой стиль|fighting style)$/i.test(feature.name.trim()))
+    if(has('fighting style')||subclassFightingStyle||cls.id==='fighter'&&at===1||cls.id==='fighter'&&at===(old?10:7)&&srdSubclass('fighter')){
       const available=fightingStylePool(cls.id)
       const style=select('style','Боевой стиль',1,available)[0]
       if(style)addFightingStyle(style,cls.id,step,select,available,(name,detail,url)=>{

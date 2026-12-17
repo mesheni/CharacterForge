@@ -28,7 +28,7 @@ export type ReferenceSpecies = ReferenceEntry & {
   abilityBoost?:{count:number;amount:number;exclude?:Ability[]}; abilityPatterns?:number[][]; innateSpells?:{id:string;level:number;ability:Ability}[]; traits?:string[]; bonuses?:Partial<Record<Ability,number>>; languages?:string[]; lineages?:Option[];
 }
 export type ReferenceBackground = ReferenceEntry & {
-  skills?:Skill[]; scores?:Ability[]; feat?:string; featCategory?:string; tool?:string; tools?:string[]; gold?:number; cashGold?:number; items?:string[]; languageCount?:number; feature?:string; trait?:string;
+  skills?:Skill[]; skillChoices?:{count:number; options:Skill[] }; toolChoices?:{count:number; options:string[]}; languages?:string[]; scores?:Ability[]; feat?:string; featCategory?:string; tool?:string; tools?:string[]; gold?:number; cashGold?:number; items?:string[]; languageCount?:number; feature?:string; trait?:string;
 }
 export type ReferenceFeat = ReferenceEntry & { prerequisite?:string; minimumLevel?:number; abilityOptions?:Ability[]; requirementTags?:string[]; category?:string }
 export type ReferenceItem = ReferenceEntry & { rarity?:string; attunement?:boolean; cost?:number|string; damage?:string; ac?:number|string; mastery?:string; properties?:string; category?:string }
@@ -114,8 +114,17 @@ const sourceTitles:Record<string,string> = {
   'The Pugilist Class':'Класс «Кулачник»',
   'Adventurers League':'Лига приключений',
   'Planescape: Adventures in the Multiverse':'Плейнскейп: Приключения в Мультивселенной',
-  'Acquisition Incorporated':'Acquisition Incorporated',
+  'Acquisition Incorporated':'Acquisition Incorporated','AI':'Acquisitions Incorporated',
   'laserllama':'laserllama',
+  'RLW':'Эберрон: Восход из Последней войны','SDQ':'Dragonlance: Тень Королевы драконов',
+  'SAS':'Спеллджаммер: Приключения в космосе','PAM':'Плейнскейп: Приключения в Мультивселенной',
+  'SCC':'Стриксхейвен: Учебный план хаоса','HDQ':'Клад Королевы драконов',
+  'Unearthed Arcana':'Неопубликованные арканы (UA)','HB':'Домашнее содержимое',
+  'Dungeon Masters Guild':'Гильдия мастеров подземелий','Exploring Eberron':'Исследуя Эберрон',
+  'Chronicles of Eberron':'Хроники Эберрона','Morgrave Miscellany':'Сборник Моргрейва',
+  'Odyssey of the Dragonlords':'Одиссея повелителей драконов','Plane Shift: Amonkhet':'Сдвиг планов: Амонхет',
+  'Plane Shift: Kaladesh':'Сдвиг планов: Каладеш','Taverns & Tankards':'Таверны и кружки',
+  'Mundus forge':'Кузница Мундуса','Dread Metrol: Into the Mists':'Дред Метрол: В туман',
 }
 export function sourceLabel(source:string) {
   return source.replace(/’/g,"'").split(' · ').map(part=>part.trim()).map(part=>sourceTitles[part]??part).filter(Boolean).join(' · ')
